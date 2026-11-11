@@ -7,7 +7,9 @@ import { useAllReveals } from '@/lib/useReveal'
 import { PlateFrame } from './PlateFrame'
 import styles from './Hero.module.css'
 
-const LETTERS = [...COLLECTION_NAME]
+/** El título se parte en dos bloques (REVE / RENZA): una fila en escritorio, dos líneas en móvil. */
+const SPLIT = 4
+const WORDS = [[...COLLECTION_NAME].slice(0, SPLIT), [...COLLECTION_NAME].slice(SPLIT)]
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
 /** Prenda que abre la campaña (vista posterior: la estampa dorada sobre negro). */
 const HERO_ID = 'blake-ancient'
@@ -32,21 +34,28 @@ export function Hero() {
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference) and (min-height: 561px)', () => {
       const q = gsap.utils.selector(el)
-      const letters = q('[data-letter]')
-      const n = letters.length
+      const mobile = window.innerWidth < 900
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true },
       })
-      // Las letras se separan desde el centro y se atenúan; la prenda avanza y crece; el marco se abre.
-      const spread = window.innerWidth < 900 ? 0.55 : 1.6
-      tl.to(letters, { x: (i) => `${(i - (n - 1) / 2) * spread}cqi`, duration: 0.5 }, 0)
-        .to(q('[data-wordmark]'), { opacity: 0.22, yPercent: -6, duration: 0.5 }, 0)
-        .fromTo(q('[data-garment]'), { scale: 0.86, yPercent: 10 }, { scale: 1, yPercent: 0, duration: 0.5, ease: 'power1.out' }, 0)
-        .fromTo(q('[data-plate]'), { scale: 0.94 }, { scale: 1, duration: 0.5 }, 0)
-        .fromTo(q('[data-index]'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.25 }, 0.5)
-        .fromTo(q('[data-index] li'), { opacity: 0 }, { opacity: 1, duration: 0.08, stagger: 0.03 }, 0.52)
-        .to(q('[data-cue]'), { opacity: 0, duration: 0.15 }, 0.05)
+      const spread = mobile ? 0.5 : 1.5
+      // Una sola secuencia. A (0–.1): título pleno, prenda en penumbra. B (.1–.58): la prenda avanza y se
+      // enciende, el título pasa a contorno y queda DETRÁS de ella. C (.58–1): la prenda cede y emerge el índice.
+      const all = q('[data-letter]')
+      tl.to(all, { x: (i) => `${(i - (all.length - 1) / 2) * spread}cqi`, duration: 0.5 }, 0.08)
+        .to(all, { color: 'rgba(236,230,216,0)', duration: 0.3 }, 0.1)
+        .to(q('[data-wordmark]'), { yPercent: mobile ? -4 : -10, opacity: 0.6, duration: 0.5 }, 0.08)
+        .to(q('[data-wordmark]'), { opacity: 0.16, duration: 0.3 }, 0.58)
+        .fromTo(q('[data-garment]'), { scale: 0.8, yPercent: 8, filter: 'brightness(0.5)' }, { scale: 1.06, yPercent: 0, filter: 'brightness(1)', duration: 0.46, ease: 'power2.out' }, 0.1)
+        .to(q('[data-garment]'), { scale: 0.97, yPercent: -3, duration: 0.3 }, 0.58)
+        .fromTo(q('[data-glow]'), { opacity: 0.25, scale: 0.7 }, { opacity: 1, scale: 1.15, duration: 0.46, ease: 'power2.out' }, 0.1)
+        .to(q('[data-glow]'), { opacity: 0.55, duration: 0.3 }, 0.58)
+        .fromTo(q('[data-plate]'), { scale: 0.92 }, { scale: 1, duration: 0.5 }, 0.08)
+        .fromTo(q('[data-index]'), { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.2 }, 0.6)
+        .fromTo(q('[data-index] li'), { opacity: 0 }, { opacity: 1, duration: 0.06, stagger: 0.03 }, 0.62)
+        .to(q('[data-caption]'), { opacity: 0, duration: 0.1 }, 0.56)
+        .to(q('[data-cue]'), { opacity: 0, duration: 0.1 }, 0.05)
         .set({}, {}, 1) // duración = 1 → posiciones literales en el recorrido
     })
     return () => mm.revert()
@@ -67,19 +76,24 @@ export function Hero() {
             {COLLECTION_NAME} — {BRAND}
           </span>
           <span className={styles.wordmark} data-wordmark aria-hidden="true">
-            {LETTERS.map((l, i) => (
-              <span key={i} className={styles.letter} data-letter>
-                <span className={styles.mask}>
-                  <span className={styles.letterIn} style={{ '--i': i } as React.CSSProperties}>
-                    {l}
+            {WORDS.map((w, wi) => (
+              <span key={wi} className={styles.word} data-word>
+                {w.map((l, i) => (
+                  <span key={i} className={styles.letter} data-letter>
+                    <span className={styles.mask}>
+                      <span className={styles.letterIn} style={{ '--i': i + wi * SPLIT } as React.CSSProperties}>
+                        {l}
+                      </span>
+                    </span>
                   </span>
-                </span>
+                ))}
               </span>
             ))}
           </span>
         </h1>
 
         <figure className={styles.plate} data-plate style={{ '--ratio': shot.width / shot.height } as React.CSSProperties}>
+          <span className={styles.glow} data-glow aria-hidden="true" />
           <PlateFrame />
           <div className={styles.garment} data-garment>
             <div className={styles.lift}>
@@ -98,7 +112,7 @@ export function Hero() {
               )}
             </div>
           </div>
-          <figcaption className={styles.plateCaption}>
+          <figcaption className={styles.plateCaption} data-caption>
             <span>Lámina I</span>
             <span>{heroRevealed ? hero.name : hero.teaser}</span>
           </figcaption>
