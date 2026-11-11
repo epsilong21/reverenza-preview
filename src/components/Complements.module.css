@@ -1,0 +1,14 @@
+.section { background: var(--bone-2); color: var(--ink); padding: clamp(4rem, 12svh, 8rem) var(--gutter); container-type: inline-size; overflow: clip; }
+.eyebrow { margin: 0 0 1.2rem; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; }
+.eyebrow span { display: inline-block; margin-right: 1rem; padding-right: 1rem; border-right: 1px solid currentColor; }
+.title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(1.8rem, 6.4cqi, 5rem); line-height: 1; letter-spacing: 0.04em; }
+.lede { margin: 0.8rem 0 clamp(2rem, 6svh, 3.5rem); opacity: 0.75; max-width: 44ch; }
+.grid { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(1.5rem, 4cqi, 3rem) clamp(1.5rem, 4cqi, 3rem); }
+.item { rotate: var(--r); }
+.item figure { margin: 0; display: grid; gap: 0.6rem; filter: drop-shadow(0 16px 18px rgb(12 10 9 / 0.2)); }
+.item figcaption {
+  display: flex; justify-content: space-between; gap: 1rem; padding-top: 0.5rem; border-top: 1px solid rgb(12 10 9 / 0.4);
+  font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase;
+}
+.proto { margin: 2rem 0 0; font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--blood); }
+@media (min-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

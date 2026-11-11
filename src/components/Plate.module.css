@@ -1,0 +1,243 @@
+/* ───────── LÁMINA (V2): base compartida sellada / revelada ───────── */
+.plate {
+  position: relative;
+  background: var(--bg);
+  color: var(--fg);
+  --hair: color-mix(in srgb, var(--fg) 32%, transparent);
+}
+.revealed { height: 300svh; }
+.sealed { height: 150svh; }
+
+.stage {
+  position: sticky; top: 0;
+  height: 100svh; min-height: 560px;
+  container-type: inline-size;
+  overflow: clip;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  row-gap: clamp(0.5rem, 1.5svh, 1rem);
+  padding: calc(64px + env(safe-area-inset-top, 0px)) var(--gutter) calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Numeral romano fantasma: la lámina está numerada */
+.numeral {
+  position: absolute; z-index: 0; pointer-events: none;
+  right: -2cqi; top: 50%; translate: 0 -50%;
+  font-family: var(--font-display); font-weight: 500;
+  font-size: clamp(9rem, 30cqi, 22rem); line-height: 1;
+  color: transparent; -webkit-text-stroke: 1px var(--hair);
+  opacity: 0.8;
+}
+.light {
+  position: absolute; inset: -20% -10%; z-index: 0; pointer-events: none;
+  background: radial-gradient(42% 46% at 50% 56%, color-mix(in srgb, var(--accent) 46%, transparent), transparent 70%);
+  opacity: 0.55;
+}
+
+.head { grid-row: 1; z-index: 3; display: grid; gap: 0.5rem; align-content: start; }
+.kicker {
+  margin: 0; display: flex; gap: 1.2rem; flex-wrap: wrap;
+  font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.85;
+}
+.kicker span:first-child { color: var(--accent); }
+.title {
+  margin: 0; display: flex; flex-wrap: wrap; column-gap: 0.28em;
+  font-family: var(--font-display); font-weight: 500; font-style: italic;
+  font-size: clamp(2.4rem, 9.5cqi, 8.5rem); line-height: 0.92; letter-spacing: 0.005em;
+}
+.word { display: inline-flex; }
+.mask { display: inline-block; overflow: clip; padding: 0.06em 0.02em 0.14em; margin: -0.06em -0.02em -0.14em; }
+.letter { display: inline-block; will-change: transform; }
+.caption { margin: 0; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; }
+
+/* Título redactado (sellada): tres trazos */
+.redacted, .veilRedacted { display: inline-flex; gap: 0.18em; align-items: center; height: 0.9em; }
+.redacted i, .veilRedacted i { display: block; height: 0.08em; width: 1.6em; background: var(--fg); opacity: 0.8; }
+.redacted i:nth-child(2), .veilRedacted i:nth-child(2) { width: 2.6em; }
+.redacted i:nth-child(3), .veilRedacted i:nth-child(3) { width: 1.1em; }
+
+/* Figura: marco + prenda + señalizaciones */
+.figure {
+  grid-row: 2; z-index: 2; position: relative; margin: 0;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 0.6rem;
+  min-height: 0;
+}
+.frameBox {
+  position: relative;
+  /* Tamaño determinista: ancho derivado del alto disponible (svh) y del ratio; nunca % de una fila indefinida. */
+  width: min(calc(var(--fh, 56svh) * var(--ratio) * 1.06), 100%);
+  aspect-ratio: calc(var(--ratio) * 1.06);
+  padding: 2.5%;
+}
+.garment { position: absolute; inset: 3% 3%; transform-origin: 50% 55%; filter: drop-shadow(0 26px 40px rgb(0 0 0 / 0.45)); }
+.face { position: absolute; inset: 0; transform-origin: 50% 50%; backface-visibility: hidden; }
+.face img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+
+/* Con scrub: los estados INICIALES de cada tween viven también en CSS. Así, si ScrollTrigger revierte los
+   estilos en línea al hacer refresh (o antes del primer render de un tween posterior al punto de scroll),
+   la lámina no "salta" al estado final. GSAP sobrescribe estos valores en línea al animar. */
+.plate[data-scrub='true'] [data-frame] { stroke-dashoffset: 1; }
+.plate[data-scrub='true'] [data-numeral] { opacity: 0; }
+.plate[data-scrub='true'] [data-garment] { opacity: 0; }
+.plate[data-scrub='true'] .letter { transform: translateY(112%); }
+.plate[data-scrub='true'] [data-fade] { opacity: 0; }
+.plate[data-scrub='true'] .callouts li { opacity: 0; }
+.plate[data-scrub='true'] .face[data-face='back'] { transform: scaleX(0); }
+.plate[data-scrub='true'] .detail { opacity: 0; }
+.plate[data-scrub='true'] [data-light] { transform: translateX(-18%); }
+
+/* Sin scrub (movimiento reducido / pantallas bajas): el giro se hace por CSS con el botón */
+.plate[data-scrub='false'] .face { transition: transform 0.55s var(--ease-io); }
+.plate[data-scrub='false'][data-side='front'] .face[data-face='back'] { transform: scaleX(0); }
+.plate[data-scrub='false'][data-side='back'] .face[data-face='front'] { transform: scaleX(0); }
+.plate[data-scrub='false'] .callouts[data-callouts='back'] { opacity: 0; }
+.plate[data-scrub='false'][data-side='back'] .callouts[data-callouts='back'] { opacity: 1; }
+.plate[data-scrub='false'][data-side='back'] .callouts[data-callouts='front'] { opacity: 0; }
+.plate[data-scrub='false'] .detail { opacity: 0; transition: opacity 0.5s; }
+.plate[data-scrub='false'][data-side='back'] .detail { opacity: 1; }
+
+/* Señalizaciones: punto numerado + línea guía + etiqueta (etiqueta solo en escritorio) */
+.callouts { position: absolute; inset: 3% 3%; margin: 0; padding: 0; list-style: none; pointer-events: none; container-type: size; }
+.callouts li { position: absolute; left: calc(var(--xn) * 1%); top: calc(var(--yn) * 1%); display: flex; align-items: center; translate: -50% -50%; }
+.dot {
+  display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; flex: none;
+  font: 500 0.6rem/1 var(--font-mono); font-style: normal; color: var(--bg); background: var(--fg);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--bg) 55%, transparent);
+}
+/* La línea guía va del punto al borde del marco (+ un pequeño saliente); la etiqueta queda en el margen,
+   como en una lámina técnica, sin tapar la prenda. */
+.lead { display: none; height: 1px; background: var(--hair); flex: none; }
+.callouts li[data-side='right'] .lead { width: calc(100cqw * (100 - var(--xn)) / 100 - 9px + 2.2cqw); }
+.callouts li[data-side='left'] .lead { width: calc(100cqw * var(--xn) / 100 - 9px + 2.2cqw); }
+.label {
+  display: none; width: max-content; max-width: 14ch; font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.35;
+  color: var(--fg); padding: 0 0.4rem;
+}
+@media (min-width: 900px) {
+  .lead, .label { display: block; }
+  .callouts li[data-side='left'] { flex-direction: row-reverse; translate: calc(-100% + 9px) -50%; }
+  .callouts li[data-side='left'] .label { text-align: right; }
+  .callouts li[data-side='right'] { translate: -9px -50%; }
+  .legend { display: none; }
+}
+
+.legend {
+  margin: 0; padding: 0; list-style: none; width: 100%; display: grid; gap: 0.25rem;
+  font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; line-height: 1.35;
+}
+.legend li { display: flex; gap: 0.45rem; align-items: baseline; min-width: 0; }
+.legend li span { flex: none; }
+.legend li span { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--fg); color: var(--bg); font-size: 0.55rem; }
+
+.flip {
+  position: absolute; z-index: 5; top: 0; right: 0;
+  min-height: 44px; min-width: 44px; padding: 0 14px;
+  font: 500 0.66rem/1 var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--fg); background: color-mix(in srgb, var(--bg) 70%, transparent);
+  border: 1px solid var(--hair); border-radius: 999px; backdrop-filter: blur(6px); cursor: pointer;
+}
+@media (hover: hover) { .flip:hover { background: var(--fg); color: var(--bg); } }
+
+/* Detalle de estampa: aparece al girar */
+.detail {
+  position: absolute; z-index: 4; margin: 0;
+  right: var(--gutter); bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  width: clamp(84px, 18cqi, 240px);
+  display: grid; gap: 0.35rem;
+  filter: drop-shadow(0 16px 24px rgb(0 0 0 / 0.4));
+}
+.detail img { display: block; width: 100%; height: auto; border: 1px solid var(--hair); background: #000; }
+.detail figcaption { font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; }
+
+/* Datos de ficha */
+.facts { grid-row: 3; z-index: 3; display: grid; gap: 0.4rem; }
+.facts dl {
+  margin: 0; display: grid; grid-template-columns: auto auto minmax(0, 1.6fr); gap: 0.3rem clamp(1rem, 4cqi, 3rem); align-items: start;
+  font-size: 0.8rem; line-height: 1.35; max-width: 1000px;
+}
+.facts dt { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.6; margin-bottom: 2px; }
+.facts dd { margin: 0; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.wide dd { display: block; }
+.swatch { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--hair); flex: none; }
+.sheet { font-size: 0.8rem; }
+.sheet summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 40px; font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase; list-style: none; }
+.sheet summary::-webkit-details-marker { display: none; }
+.sheet summary::after { content: '+'; margin-left: 0.6rem; }
+.sheet[open] summary::after { content: '–'; }
+.sheet ul { margin: 0 0 0.4rem; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 0.5rem; }
+.sheet li { padding: 3px 9px; border: 1px solid var(--hair); border-radius: 999px; font-size: 0.72rem; }
+.proto { margin: 0; font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+
+/* ───────── Sellada ───────── */
+.hatch { position: absolute; inset: 3% 3%; }
+.hatchFill {
+  position: absolute; inset: 0; display: block;
+  -webkit-mask: var(--sil) center / contain no-repeat; mask: var(--sil) center / contain no-repeat;
+  background:
+    repeating-linear-gradient(115deg, color-mix(in srgb, var(--fg) 16%, transparent) 0 1px, transparent 1px 7px),
+    color-mix(in srgb, var(--fg) 9%, var(--bg));
+}
+.scan {
+  position: absolute; left: 0; right: 0; top: 0; height: 1px; display: block;
+  background: var(--accent); box-shadow: 0 0 18px 2px color-mix(in srgb, var(--accent) 60%, transparent);
+  opacity: 0; animation-play-state: paused;
+}
+.plate[data-inview='true'] .scan { animation-play-state: running; }
+@media (prefers-reduced-motion: no-preference) {
+  .scan { animation: scan 5.2s var(--ease-io) infinite; }
+  .sealed[data-intense] .scan { animation-duration: 3s; }
+}
+@keyframes scan { 0% { top: 0; opacity: 0; } 8% { opacity: 0.9; } 92% { opacity: 0.9; } 100% { top: 100%; opacity: 0; } }
+
+.count { grid-row: 3; z-index: 3; display: grid; gap: 0.5rem; justify-items: start; --cd-size: clamp(2.4rem, 9cqi, 6rem); --cd-size-intense: clamp(2.8rem, 12cqi, 8rem); }
+.countCopy { margin: 0; font-size: 0.9rem; opacity: 0.7; max-width: 40ch; }
+.tba { margin: 0; font-family: var(--font-display); font-style: italic; font-size: clamp(1.8rem, 6cqi, 3.2rem); }
+
+/* ───────── Velo del desbloqueo en vivo (sobre la lámina revelada ya montada) ───────── */
+.veil { position: absolute; inset: 0; z-index: 20; pointer-events: none; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; row-gap: clamp(0.5rem, 1.5svh, 1rem); padding: inherit; background: var(--bg); }
+.veilRedacted { grid-row: 1; align-self: end; margin-top: calc(1.1rem + 0.7rem); font-size: clamp(2.4rem, 9.5cqi, 8.5rem); }
+.veilBox { grid-row: 2; position: relative; justify-self: center; align-self: center; width: min(calc(var(--fh, 56svh) * var(--ratio) * 1.06), 100%); aspect-ratio: calc(var(--ratio) * 1.06); padding: 2.5%; }
+.veilFrame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.veilFrame rect { fill: none; stroke: var(--accent); stroke-width: 2px; }
+.veilBox .hatchFill { inset: 3% 3%; }
+.beam { position: absolute; left: 0; right: 0; top: 50%; height: 2px; translate: 0 -50%; background: var(--fg); box-shadow: 0 0 30px 6px color-mix(in srgb, var(--accent) 80%, transparent); transform-origin: 50% 50%; transform: scaleX(0); }
+.zero { grid-row: 3; font-family: var(--font-display); font-weight: 500; font-size: clamp(2.8rem, 12cqi, 8rem); line-height: 0.9; font-variant-numeric: tabular-nums; }
+
+/* ───────── Escritorio: cabecera a la izquierda, lámina centrada-derecha, datos abajo-izquierda ───────── */
+@media (min-width: 900px) {
+  .stage {
+    grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.4fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 3cqi;
+    --fh: calc(100svh - 190px);
+  }
+  .head { grid-column: 1; grid-row: 1 / 3; align-content: start; align-self: start; }
+  .title { font-size: clamp(2.6rem, 6.4cqi, 7.5rem); }
+  .figure { grid-column: 2; grid-row: 1 / 4; align-self: center; }
+  .facts { grid-column: 1; grid-row: 3; align-self: end; }
+  .count { grid-column: 1; grid-row: 2 / 4; align-self: end; }
+  .numeral { right: 1cqi; top: 64%; }
+  .detail { right: auto; left: var(--gutter); bottom: calc(176px + env(safe-area-inset-bottom, 0px)); width: clamp(120px, 15cqi, 220px); }
+  .veil { grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.4fr); column-gap: 3cqi; }
+  .veilRedacted { grid-column: 1; grid-row: 1; align-self: start; margin-top: calc(1.1rem + 0.7rem); font-size: clamp(2.6rem, 6.4cqi, 7.5rem); }
+  .veilBox { grid-column: 2; grid-row: 1 / 4; }
+  .zero { grid-column: 1; grid-row: 3; align-self: end; }
+}
+@media (max-width: 899.98px) {
+  .stage { --fh: 46svh; }
+  .numeral { font-size: clamp(8rem, 44cqi, 14rem); right: -6cqi; top: 46%; }
+  .detail { display: none; } /* en móvil la espalda ya muestra la estampa; el detalle duplicaría y taparía la prenda */
+  .facts dl { grid-template-columns: 1fr 1fr; font-size: 0.76rem; }
+  .wide { grid-column: 1 / -1; }
+}
+/* Viewport muy bajo (móvil horizontal): sin sticky */
+@media (max-height: 560px) {
+  .revealed, .sealed { height: auto; }
+  .stage { position: relative; height: auto; min-height: 0; --fh: 70svh; padding-block: 72px 32px; row-gap: 1rem; }
+  .figure { min-height: 60svh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .revealed { height: auto; }
+  .stage { position: relative; height: auto; min-height: 100svh; }
+}

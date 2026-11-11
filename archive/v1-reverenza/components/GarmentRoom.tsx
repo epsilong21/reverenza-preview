@@ -1,0 +1,27 @@
+'use client'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { Garment } from '@/data/garments'
+import { useReveal } from '@/lib/useReveal'
+import { RevealedRoom } from './RevealedRoom'
+import { SealedRoom } from './SealedRoom'
+
+/**
+ * Punto único de presentación de una prenda: elige sala sellada o revelada según el estado
+ * (derivado de la fecha) y detecta el paso en vivo de sellada → revelada.
+ */
+export function GarmentRoom({ garment }: { garment: Garment }) {
+  const reveal = useReveal(garment)
+  const revealed = reveal.state === 'revealed'
+  const was = useRef(revealed)
+  const [liveUnlock, setLiveUnlock] = useState(false)
+
+  useEffect(() => {
+    // performance.now() > 3 s: solo es desbloqueo EN VIVO si ocurre con la página ya abierta (no al cargar).
+    if (revealed && !was.current && performance.now() > 3000) setLiveUnlock(true)
+    was.current = revealed
+  }, [revealed])
+
+  const done = useCallback(() => setLiveUnlock(false), [])
+
+  return revealed ? <RevealedRoom garment={garment} liveUnlock={liveUnlock} onUnlockDone={done} /> : <SealedRoom garment={garment} reveal={reveal} />
+}

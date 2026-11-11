@@ -1,0 +1,6 @@
+.frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hair {
+  fill: none; stroke: var(--hair, currentColor); stroke-width: 1px;
+  stroke-dasharray: 1 1; stroke-dashoffset: 0;
+}
+.progress { fill: none; stroke: var(--accent); stroke-width: 2px; stroke-dasharray: 0 1; transition: stroke-dasharray 1s linear; }

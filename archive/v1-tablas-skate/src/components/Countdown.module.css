@@ -1,0 +1,47 @@
+.root {
+  display: inline-block;
+  font-family: var(--font-mono);
+  color: inherit;
+  --size: var(--cd-size, clamp(2rem, 9vw, 4.25rem));
+}
+.intense { --size: var(--cd-size-intense, clamp(2.6rem, 13vw, 7rem)); }
+
+.cells { display: inline-flex; align-items: flex-start; gap: 0; }
+.cellWrap { display: inline-flex; align-items: flex-start; }
+.cell { display: inline-flex; flex-direction: column; align-items: center; gap: 0.5em; }
+
+.digits {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--size);
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
+}
+.tick { animation: tick 0.5s var(--ease-out); }
+@keyframes tick {
+  from { transform: translateY(0.18em); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.sep {
+  font-family: var(--font-display);
+  font-size: var(--size);
+  line-height: 0.9;
+  padding-inline: 0.18em;
+  opacity: 0.45;
+}
+.intense .sep { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0.1; } }
+
+.label {
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tick, .intense .sep { animation: none; }
+}
