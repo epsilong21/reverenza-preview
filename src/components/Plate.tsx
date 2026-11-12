@@ -9,10 +9,8 @@ import { PlateFrame } from './PlateFrame'
 import styles from './Plate.module.css'
 
 const INTENSE = 48 * 3600 * 1000
-/** Punto del recorrido (0–1) en el que la lámina revelada está "asentada" de frente. */
-const SETTLED = 0.26
-/** Punto a partir del cual la prenda muestra la espalda. */
-const TURN = 0.44
+/** Puntos del recorrido (0–1): lámina "asentada" de frente y giro a la espalda. Por variante. */
+const FLOW = { plate: { SETTLED: 0.26, TURN: 0.44 }, fragment: { SETTLED: 0.3, TURN: 0.56 } }
 
 type Side = 'front' | 'back'
 interface Props {
@@ -34,6 +32,8 @@ interface Props {
  */
 export function Plate({ garment, plate, reveal, liveUnlock, onUnlockDone }: Props) {
   const revealed = reveal.state === 'revealed'
+  const variant = plate.variant ?? 'plate'
+  const { SETTLED, TURN } = FLOW[variant]
   const root = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const veil = useRef<HTMLDivElement>(null)
@@ -68,6 +68,8 @@ export function Plate({ garment, plate, reveal, liveUnlock, onUnlockDone }: Prop
       const letters = q('[data-l]')
       const frontCallouts = q('[data-callouts="front"] li')
       const backCallouts = q('[data-callouts="back"] li')
+      const pdFront = q('[data-pd="front"]')
+      const pdBack = q('[data-pd="back"]')
       let cur: Side = 'front'
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
@@ -85,6 +87,11 @@ export function Plate({ garment, plate, reveal, liveUnlock, onUnlockDone }: Prop
           },
         },
       })
+      if (plate.variant === 'fragment') {
+        buildFragment(tl, q, TURN)
+        tl.set({}, {}, 1)
+        return () => setScrubActive(false)
+      }
       tl.fromTo(q('[data-frame]'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.14, ease: 'power1.inOut' }, 0)
         .fromTo(q('[data-numeral]'), { opacity: 0, yPercent: 10 }, { opacity: 1, yPercent: 0, duration: 0.18 }, 0.02)
         .fromTo(q('[data-garment]'), { opacity: 0, yPercent: 9, scale: 0.94 }, { opacity: 1, yPercent: 0, scale: 1, duration: 0.16, ease: 'power2.out' }, 0.02)
@@ -98,15 +105,20 @@ export function Plate({ garment, plate, reveal, liveUnlock, onUnlockDone }: Prop
         .fromTo(q('[data-light]'), { xPercent: -18, x: 0 }, { xPercent: 18, x: 0, duration: 0.16, ease: 'sine.inOut' }, 0.35)
         .fromTo(q('[data-face="back"]'), { scaleX: 0 }, { scaleX: 1, duration: 0.07, ease: 'power2.out' }, TURN)
         .fromTo(backCallouts, { opacity: 0 }, { opacity: 1, duration: 0.06, stagger: 0.03 }, 0.53)
-        .fromTo(q('[data-detail]'), { opacity: 0, x: -30, rotate: -2 }, { opacity: 1, x: 0, rotate: 1.5, duration: 0.12, ease: 'power2.out' }, 0.56)
         // Ancla la duración a 1: así cada posición del timeline es literalmente una fracción del recorrido de scroll
         // (y coincide con TURN/SETTLED, que se usan para el estado y el botón).
         .set({}, {}, 1)
+      // Detalles reales de la ficha (V2.3): el del frente aparece con las señalizaciones y se retira antes del giro; el del reverso entra tras él.
+      // Solo si la prenda los define (el resto de láminas no cambia).
+      const art = q('[data-detail]') // recorte antiguo (Head of Christ); Blake ya usa `details`
+      if (art.length) tl.fromTo(art, { opacity: 0, x: -30, rotate: -2 }, { opacity: 1, x: 0, rotate: 1.5, duration: 0.12, ease: 'power2.out' }, 0.56)
+      if (pdFront.length) tl.fromTo(pdFront, { opacity: 0, x: -24, rotate: -2 }, { opacity: 1, x: 0, rotate: -1, duration: 0.1, ease: 'power2.out' }, 0.2).to(pdFront, { opacity: 0, duration: 0.05 }, 0.33)
+      if (pdBack.length) tl.fromTo(pdBack, { opacity: 0, x: -24, rotate: 2 }, { opacity: 1, x: 0, rotate: 1, duration: 0.1, ease: 'power2.out' }, 0.56)
       return () => setScrubActive(false)
     })
     ScrollTrigger.refresh()
     return () => mm.revert()
-  }, [revealed, liveUnlock])
+  }, [revealed, liveUnlock, plate.variant, TURN])
 
   // ── Desbloqueo en vivo: el velo de la lámina sellada se abre sobre la prenda ya montada debajo.
   useEffect(() => {
@@ -147,7 +159,7 @@ export function Plate({ garment, plate, reveal, liveUnlock, onUnlockDone }: Prop
     return () => {
       tl.kill()
     }
-  }, [liveUnlock, onUnlockDone])
+  }, [liveUnlock, onUnlockDone, SETTLED])
 
   const flip = () => {
     const el = root.current
@@ -174,6 +186,8 @@ export function Plate({ garment, plate, reveal, liveUnlock, onUnlockDone }: Prop
       className={`${styles.plate} ${revealed ? styles.revealed : styles.sealed}`}
       style={themeVars}
       data-side={side}
+      data-variant={plate.variant}
+      data-slug={garment.id}
       data-inview={inView}
       data-scrub={scrubActive}
       data-intense={reveal.intense || undefined}
@@ -229,6 +243,7 @@ export function Plate({ garment, plate, reveal, liveUnlock, onUnlockDone }: Prop
         <figure className={styles.figure}>
           <div className={styles.frameBox} data-garment-box>
             <PlateFrame progress={revealed ? 0 : intenseProgress} />
+            {revealed && plate.variant === 'fragment' && <span className={styles.seam} data-seam aria-hidden="true" />}
             {revealed ? (
               <>
                 <div className={styles.garment} data-garment>
@@ -280,6 +295,19 @@ export function Plate({ garment, plate, reveal, liveUnlock, onUnlockDone }: Prop
             </>
           )}
         </figure>
+
+        {revealed &&
+          (['front', 'back'] as const).map((k) => {
+            const d = plate.details?.[k]
+            return (
+              d && (
+                <figure key={k} className={`${styles.detail} ${styles.pd}`} data-pd={k} style={{ '--pdw': d.size } as React.CSSProperties}>
+                  <Image src={d.src} alt={d.alt} width={d.width} height={d.height} sizes="(min-width: 900px) 20vw, 1px" loading="lazy" draggable={false} />
+                  <figcaption>{d.caption}</figcaption>
+                </figure>
+              )
+            )
+          })}
 
         {revealed && plate.art && (
           <figure className={styles.detail} data-detail>
@@ -367,4 +395,33 @@ function Callouts({ items, face }: { items: Callout[]; face: Side }) {
       ))}
     </ul>
   )
+}
+
+/**
+ * Coreografía de Crucifixion (V2.2.1). I aparición (0–.26): el marco se dibuja, el nombre sube letra a letra
+ * (siempre una sola palabra legible, fuera de la prenda) y la prenda se desvela de abajo arriba. II detalles
+ * (.3–.5): cada señalización se enciende sola. III reverso: una costura de luz recorre la prenda y el frente
+ * se retira dejando ver la espalda completa; luego los detalles del reverso, uno a uno.
+ * La prenda nunca se deforma ni se escala; el texto no la cubre en ningún punto.
+ */
+function buildFragment(tl: gsap.core.Timeline, q: (s: string) => Element[], turn: number) {
+  const spot = (items: Element[], from: number, step: number, keepLast: boolean) =>
+    items.forEach((el, i) => {
+      const t = from + i * step
+      tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: step * 0.35 }, t)
+      if (!(keepLast && i === items.length - 1)) tl.to(el, { opacity: 0, duration: step * 0.3 }, t + step * 0.7)
+    })
+  tl.fromTo(q('[data-frame]'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.2, ease: 'power1.inOut' }, 0)
+    .fromTo(q('[data-l]'), { yPercent: 112, y: 0 }, { yPercent: 0, y: 0, duration: 0.14, stagger: 0.012, ease: 'power3.out' }, 0.02)
+    .fromTo(q('[data-garment]'), { opacity: 0, yPercent: 7, clipPath: 'inset(100% 0% 0% 0%)' }, { opacity: 1, yPercent: 0, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.22, ease: 'power2.out' }, 0.04)
+    .fromTo(q('[data-fade]'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.1, stagger: 0.02 }, 0.14)
+  spot(q('[data-callouts="front"] li'), 0.3, 0.075, false)
+  // Detalles reales (V2.3): el delantero acompaña a las señalizaciones del frente y se retira con la costura; el trasero entra tras el giro.
+  tl.fromTo(q('[data-pd="front"]'), { opacity: 0, x: -24, rotate: -2 }, { opacity: 1, x: 0, rotate: -1, duration: 0.08, ease: 'power2.out' }, 0.26)
+    .to(q('[data-pd="front"]'), { opacity: 0, duration: 0.04 }, turn - 0.08)
+    .fromTo(q('[data-pd="back"]'), { opacity: 0, x: -24, rotate: 2 }, { opacity: 1, x: 0, rotate: 1, duration: 0.08, ease: 'power2.out' }, turn + 0.06)
+  tl.fromTo(q('[data-seam]'), { left: '3%', opacity: 0 }, { left: '97%', opacity: 1, duration: 0.1, ease: 'power1.inOut' }, turn - 0.06)
+    .to(q('[data-seam]'), { opacity: 0, duration: 0.03 }, turn + 0.04)
+    .fromTo(q('[data-face="front"]'), { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 100%)', duration: 0.1, ease: 'power1.inOut' }, turn - 0.06)
+  spot(q('[data-callouts="back"] li'), turn + 0.07, 0.085, true)
 }

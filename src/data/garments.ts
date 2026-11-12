@@ -27,7 +27,22 @@ export interface PlateSpec {
   caption: string
   /** Detalle de estampa (recorte de la ficha) que se muestra al girar. Opcional. */
   art?: GarmentImage
+  /** Detalles reales de la ficha (V2.3): uno por cara, visibles solo mientras esa cara está a la vista. */
+  details?: { front?: PlateDetail; back?: PlateDetail }
+  /** Variante de coreografía. Sin definir = lámina estándar (Blake, Head of Christ). */
+  variant?: 'fragment'
   callouts: { front: Callout[]; back: Callout[] }
+}
+
+/** Detalle real extraído de la ficha (public/reverenza/assets/<prenda>/detail-*.webp). */
+export interface PlateDetail {
+  src: string
+  width: number
+  height: number
+  alt: string
+  caption: string
+  /** Ancho en cqi del escenario (escritorio). */
+  size: number
 }
 
 export interface GarmentImage {
@@ -67,6 +82,13 @@ export interface Garment {
   href?: string
 }
 
+/** Vistas del lote V2.3 (public/reverenza/assets): recortes ajustados al contenido, WebP. La silueta sigue siendo la anterior. */
+const assetViews = (slug: string, f: [number, number], b: [number, number]) => ({
+  front: { src: `/reverenza/assets/${slug}/front-trim.webp`, width: f[0], height: f[1] },
+  back: { src: `/reverenza/assets/${slug}/back-trim.webp`, width: b[0], height: b[1] },
+  silhouette: `/reverenza/${slug}-silhouette.webp`,
+})
+
 const imgs = (slug: string, f: [number, number], b: [number, number]) => ({
   front: { src: `/reverenza/${slug}-front.webp`, width: f[0], height: f[1] },
   back: { src: `/reverenza/${slug}-back.webp`, width: b[0], height: b[1] },
@@ -86,7 +108,7 @@ export const garments: Garment[] = [
     fit: 'Oversize',
     teaser: 'Prenda 01',
     fabric: { name: 'Candem', color: '#242625' },
-    views: imgs('blake-ancient', [1162, 1211], [932, 991]),
+    views: assetViews('blake-ancient', [1288, 1342], [1288, 1370]),
     print: {
       front: 'Texto sólido en semialta y demás detalles en plano.',
       back: 'Texto sólido en semialta; números y MNFSTO con textura; obra de tacto suave.',
@@ -111,15 +133,18 @@ export const garments: Garment[] = [
       plate: {
         numeral: 'I',
         caption: 'Blake · Ancient of Days · 1794',
-        art: { src: '/reverenza/blake-ancient-art.webp', width: 534, height: 718 },
+        details: {
+          front: { src: '/reverenza/assets/blake-ancient/detail-03-label-streetwear-tag.webp', width: 800, height: 480, size: 15, alt: 'Parche delantero negro de Blake Ancient (imagen de la ficha técnica)', caption: 'Parche delantero' },
+          back: { src: '/reverenza/assets/blake-ancient/detail-02-print-back.webp', width: 534, height: 718, size: 14, alt: 'Obra trasera de Blake Ancient: Ancient of Days (recorte de la ficha técnica)', caption: 'Obra trasera · 41 cm' },
+        },
         callouts: {
           front: [
             { x: 50, y: 27, side: 'left', label: 'MNFSTO · Reverenza Collezione, sólido en semialta' },
             { x: 93, y: 34, side: 'right', label: 'Manga: MSTO (6 cm)' },
-            { x: 19, y: 86, side: 'left', label: 'Marquilla delantera (parche)' },
+            { x: 30, y: 86, side: 'left', label: 'Marquilla delantera (parche)' },
           ],
           back: [
-            { x: 50, y: 6, side: 'right', label: 'Aplique en cuero negro' },
+            { x: 50, y: 9.5, side: 'right', label: 'Aplique en cuero negro' },
             { x: 50, y: 22, side: 'left', label: 'MNFSTO con textura' },
             { x: 50, y: 48, side: 'right', label: 'Obra · tacto suave (41 cm)' },
             { x: 50, y: 70, side: 'left', label: '1794 · números con textura' },
@@ -137,7 +162,7 @@ export const garments: Garment[] = [
     fit: 'Oversize',
     teaser: 'Prenda 02',
     fabric: { name: 'Suiza', color: '#d2d1c3' },
-    views: imgs('crucifixion', [944, 1018], [980, 1028]),
+    views: assetViews('crucifixion', [1280, 1380], [1288, 1354]),
     print: {
       front: 'Texto degradé en semialta y demás detalles en plano.',
       back: 'Texto negro sólido en semialta; números en desgastado; obra en plano.',
@@ -155,7 +180,32 @@ export const garments: Garment[] = [
     plannedUnits: 120,
     revealAt: '2026-11-05T00:00:00Z', // DEMO (pasada → revelada)
     theme: { bg: '#1b0f0a', fg: '#efe6d3', accent: '#c4561b' },
-    presentation: { layout: 'right', effect: 'curtain' },
+    presentation: {
+      layout: 'right',
+      effect: 'curtain',
+      plate: {
+        numeral: 'II',
+        variant: 'fragment',
+        caption: 'Crucifixion · Francis Bacon · 1933 (texto de la estampa)',
+        details: {
+          front: { src: '/reverenza/assets/crucifixion/detail-01-print-front.webp', width: 692, height: 818, size: 13, alt: 'Estampado delantero de Crucifixion (recorte de la ficha técnica)', caption: 'Estampado delantero' },
+          back: { src: '/reverenza/assets/crucifixion/detail-04-label-leather-patch.webp', width: 800, height: 533, size: 17, alt: 'Aplique de cuero negro trasero de Crucifixion (imagen de la ficha técnica)', caption: 'Aplique en cuero trasero' },
+        },
+        callouts: {
+          front: [
+            { x: 50, y: 6, side: 'right', label: 'Marquilla delantera negra (parche)' },
+            { x: 50, y: 45, side: 'left', label: 'Texto degradé en semialta; resto en plano' },
+            { x: 99, y: 48, side: 'right', label: 'Manga: MSTO (6 cm)' },
+          ],
+          back: [
+            { x: 50, y: 10, side: 'right', label: 'Aplique en cuero negro' },
+            { x: 50, y: 36, side: 'left', label: 'Obra en plano' },
+            { x: 69, y: 54, side: 'right', label: 'Números en desgastado' },
+            { x: 70, y: 85, side: 'right', label: 'Texto negro sólido en semialta' },
+          ],
+        },
+      },
+    },
   },
   {
     id: 'head-of-christ',

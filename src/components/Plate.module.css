@@ -241,3 +241,55 @@
   .revealed { height: auto; }
   .stage { position: relative; height: auto; min-height: 100svh; }
 }
+
+/* ───────── Variante «fragment» (Crucifixion · V2.2.1) ─────────
+   Aislada con [data-variant]: no afecta a Blake Ancient ni a Head of Christ.
+   Misma disposición editorial que la lámina base (nombre en la columna izquierda, prenda a la derecha, sin
+   texto sobre la prenda). Lo propio de la variante: el revelado de la prenda y el barrido frente → espalda. */
+.plate[data-variant='fragment'].revealed { height: 340svh; }
+.plate[data-variant='fragment'] [data-numeral] { display: none; }
+.plate[data-variant='fragment'] .title { font-size: clamp(2.4rem, 9.5cqi, 5rem); }
+@media (min-width: 900px) {
+  .plate[data-variant='fragment'] .title { font-size: clamp(2.6rem, 5.4cqi, 6rem); }
+  .plate[data-variant='fragment'] .legend { display: none; } /* las etiquetas ya están en los márgenes */
+}
+/* El reverso queda debajo del frente; el frente se retira con un recorte (sin giro ni deformación) */
+.plate[data-variant='fragment'] .face[data-face='back'],
+.plate[data-variant='fragment'][data-scrub='true'] .face[data-face='back'] { transform: none; }
+.plate[data-variant='fragment'] .face[data-face='front'] { z-index: 1; }
+.plate[data-variant='fragment'][data-scrub='true'] [data-garment] { clip-path: inset(100% 0 0 0); }
+.plate[data-variant='fragment'][data-scrub='true'] .face { backface-visibility: visible; }
+/* Sin scrub (botón / movimiento reducido): el reverso se desvela con el mismo recorte */
+.plate[data-variant='fragment'][data-scrub='false'] .face { transition: clip-path 0.6s var(--ease-io); transform: none; }
+.plate[data-variant='fragment'][data-scrub='false'][data-side='back'] .face[data-face='front'] { clip-path: inset(0 0 0 100%); transform: none; }
+
+/* Costura de luz que recorre la prenda durante el cambio */
+.seam { position: absolute; top: 2%; bottom: 2%; left: 3%; width: 2px; z-index: 6; opacity: 0; pointer-events: none; background: var(--accent); box-shadow: 0 0 22px 4px color-mix(in srgb, var(--accent) 60%, transparent); }
+
+@media (max-height: 560px) {
+  .plate[data-variant='fragment'].revealed { height: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate[data-variant='fragment'].revealed { height: auto; }
+}
+@media (max-width: 899.98px) {
+  .plate[data-variant='fragment'] .stage { --fh: min(50svh, calc(100svh - 370px)); } /* pantallas bajas: la prenda no invade el nombre */
+  .plate[data-variant='fragment'] .caption { display: none; } /* en móvil la lista de detalles hace de leyenda; evita choques a 320px */
+}
+
+/* ───────── V2.3 · Detalles reales por cara (Blake Ancient, Crucifixion) ─────────
+   Solo escritorio (en móvil .detail ya está oculto). Uno visible por vez: el de la cara que se ve. */
+.pd { width: calc(var(--pdw, 14) * 1cqi); max-width: 260px; min-width: 120px; }
+.pd img { height: auto; background: transparent; border: 0; }
+.plate[data-scrub='true'] .pd { opacity: 0; }
+.plate[data-scrub='false'] .pd[data-pd='front'] { opacity: 1; }
+.plate[data-scrub='false'][data-side='back'] .pd[data-pd='front'] { opacity: 0; }
+.plate[data-scrub='false'] .pd[data-pd='back'] { opacity: 0; }
+.plate[data-scrub='false'][data-side='back'] .pd[data-pd='back'] { opacity: 1; }
+/* Las etiquetas ya están en los márgenes: la leyenda numerada solo hace falta en móvil (Blake no la ocultaba en escritorio) */
+@media (min-width: 900px) {
+  .plate[data-slug='blake-ancient'] .legend { display: none; }
+}
+@media (max-width: 899.98px) {
+  .plate[data-slug='blake-ancient'] .stage { --fh: min(46svh, calc(100svh - 390px)); } /* pantallas bajas: la prenda no invade el nombre */
+}

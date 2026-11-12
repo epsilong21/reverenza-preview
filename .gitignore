@@ -11,3 +11,6 @@ references/FICHA*.pdf
 # Capturas de QA
 docs/capturas/
 .claude/
+
+# PNG maestros de REVERENZA (trabajo local, fuera de public/ y de Git)
+assets-src/

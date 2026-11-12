@@ -1,6 +1,6 @@
 'use client'
 import Image from 'next/image'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BRAND, COLLECTION_NAME, garments } from '@/data/garments'
 import { getGsap } from '@/lib/gsap'
 import { useAllReveals } from '@/lib/useReveal'
@@ -26,6 +26,16 @@ export function Hero() {
   const heroRevealed = reveals[hero.id].state === 'revealed'
   const revealedCount = garments.filter((g) => reveals[g.id].state === 'revealed').length
   const shot = hero.views.back
+  const [live, setLive] = useState(true)
+
+  // Movimiento ambiental: las animaciones CSS solo corren mientras el hero está en pantalla.
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setLive(e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
   useEffect(() => {
     const el = root.current
@@ -40,18 +50,22 @@ export function Hero() {
         scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true },
       })
       const spread = mobile ? 0.5 : 1.5
-      // Una sola secuencia. A (0–.1): título pleno, prenda en penumbra. B (.1–.58): la prenda avanza y se
-      // enciende, el título pasa a contorno y queda DETRÁS de ella. C (.58–1): la prenda cede y emerge el índice.
+      // UNA secuencia = un movimiento de cámara. Planos (de atrás hacia delante): resplandor · título · prenda · marco · luz.
+      // A (0–.1): título pleno, prenda en penumbra. B (.1–.58): la cámara avanza: el título (plano lejano) crece despacio y
+      // se abre a contorno, la prenda (plano medio) avanza más rápido, el marco (plano cercano) aún más, y la luz barre la tela.
+      // C (.58–1): reordenación: la prenda retrocede un paso, el marco la envuelve y el índice emerge en la misma rejilla que la introducción.
       const all = q('[data-letter]')
       tl.to(all, { x: (i) => `${(i - (all.length - 1) / 2) * spread}cqi`, duration: 0.5 }, 0.08)
         .to(all, { color: 'rgba(236,230,216,0)', duration: 0.3 }, 0.1)
-        .to(q('[data-wordmark]'), { yPercent: mobile ? -4 : -10, opacity: 0.6, duration: 0.5 }, 0.08)
-        .to(q('[data-wordmark]'), { opacity: 0.16, duration: 0.3 }, 0.58)
+        .to(q('[data-wordmark]'), { yPercent: mobile ? -4 : -10, scale: mobile ? 1 : 1.12, opacity: 0.6, transformOrigin: '50% 100%', duration: 0.5 }, 0.08)
+        .to(q('[data-wordmark]'), { opacity: 0.16, scale: mobile ? 1 : 1.2, duration: 0.3 }, 0.58)
         .fromTo(q('[data-garment]'), { scale: 0.8, yPercent: 8, filter: 'brightness(0.5)' }, { scale: 1.06, yPercent: 0, filter: 'brightness(1)', duration: 0.46, ease: 'power2.out' }, 0.1)
         .to(q('[data-garment]'), { scale: 0.97, yPercent: -3, duration: 0.3 }, 0.58)
         .fromTo(q('[data-glow]'), { opacity: 0.25, scale: 0.7 }, { opacity: 1, scale: 1.15, duration: 0.46, ease: 'power2.out' }, 0.1)
         .to(q('[data-glow]'), { opacity: 0.55, duration: 0.3 }, 0.58)
-        .fromTo(q('[data-plate]'), { scale: 0.92 }, { scale: 1, duration: 0.5 }, 0.08)
+        .fromTo(q('[data-plate]'), { scale: 0.9 }, { scale: 1.03, duration: 0.5 }, 0.08)
+        .to(q('[data-plate]'), { scale: mobile ? 1.04 : 1.1, duration: 0.3 }, 0.58)
+        .fromTo(q('[data-band]'), { xPercent: -45 }, { xPercent: 45, duration: 0.5, ease: 'sine.inOut' }, 0.1)
         .fromTo(q('[data-index]'), { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.2 }, 0.6)
         .fromTo(q('[data-index] li'), { opacity: 0 }, { opacity: 1, duration: 0.06, stagger: 0.03 }, 0.62)
         .to(q('[data-caption]'), { opacity: 0, duration: 0.1 }, 0.56)
@@ -62,8 +76,9 @@ export function Hero() {
   }, [])
 
   return (
-    <section ref={root} className={styles.hero} id="top" aria-labelledby="hero-title">
+    <section ref={root} className={styles.hero} data-live={live} id="top" aria-labelledby="hero-title">
       <div className={styles.stage}>
+        <span className={styles.shaft} aria-hidden="true" />
         <div className={styles.meta}>
           <span>{BRAND}</span>
           <span>
@@ -93,6 +108,7 @@ export function Hero() {
         </h1>
 
         <figure className={styles.plate} data-plate style={{ '--ratio': shot.width / shot.height } as React.CSSProperties}>
+          <span className={styles.ember} aria-hidden="true" />
           <span className={styles.glow} data-glow aria-hidden="true" />
           <PlateFrame />
           <div className={styles.garment} data-garment>
@@ -111,6 +127,13 @@ export function Hero() {
                 <span className={styles.sil} role="img" aria-label={`${hero.teaser}: prenda aún oculta`} style={{ '--sil': `url(${hero.views.silhouette})` } as React.CSSProperties} />
               )}
             </div>
+            {heroRevealed && (
+              <span className={styles.lightMask} aria-hidden="true" style={{ '--shot': `url(${shot.src})` } as React.CSSProperties}>
+                <span className={styles.lightTrack} data-band>
+                  <span className={styles.lightBand} />
+                </span>
+              </span>
+            )}
           </div>
           <figcaption className={styles.plateCaption} data-caption>
             <span>Lámina I</span>

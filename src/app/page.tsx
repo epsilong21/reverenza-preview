@@ -1,6 +1,6 @@
 import { Agenda } from '@/components/Agenda'
 import { Collection } from '@/components/Collection'
-import { Complements } from '@/components/Complements'
+import { Installation } from '@/components/Installation'
 import { DevTools } from '@/components/DevTools'
 import { Footer } from '@/components/Footer'
 import { GarmentRoom } from '@/components/GarmentRoom'
@@ -22,7 +22,7 @@ export default function Home() {
           <GarmentRoom key={g.id} garment={g} />
         ))}
         <Agenda />
-        <Complements />
+        <Installation />
       </main>
       <Footer />
       <DevTools />
