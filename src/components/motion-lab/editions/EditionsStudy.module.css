@@ -1,0 +1,127 @@
+/* Base = alternativa ESTÁTICA (sin JS, movimiento reducido, pantallas muy bajas). [data-scrub] activa el escenario con cámara. */
+.root { position: relative; background: #0e0907; color: var(--bone); overflow: clip; }
+.root[data-scrub='true'] { height: 900svh; }
+
+.stage { display: none; }
+.root[data-scrub='true'] .stage {
+  display: block; position: sticky; top: 0; height: 100svh; overflow: clip; isolation: isolate; background: #1a1210;
+  /* colocación (escritorio): orbe a la izquierda, Blake colgando a la derecha */
+  --oh: 106svh; --ox: 35%; --ot: -4svh; --gh: 60svh; --bw: min(38vw, 860px);
+  --bl-x: 71%; --bl-y: 15svh; --cr-x: 66%; --cr-y: 15svh; --fx: 36%; --fy: 31svh;
+}
+.stage > * { position: absolute; }
+@media (max-width: 699px), (max-aspect-ratio: 1/1) {
+  /* móvil: coreografía propia — título en banda de cielo libre, orbe más pequeño y bajo, prenda detrás-de/delante-del orbe sin taparlo entero */
+  .root[data-scrub='true'] .stage { --oh: 60svh; --ox: 40%; --ot: 14svh; --gh: 35svh; --bw: min(66vw, 860px); --bl-x: 56%; --bl-y: 42svh; --cr-x: 54%; --cr-y: 41svh; --fx: 43%; --fy: 33svh; }
+}
+
+/* ───── Capas pictóricas ───── */
+.skyA, .skyB, .fgA { inset: -6%; }
+.skyB { filter: saturate(1.05) brightness(0.8) contrast(1.04); }
+.paint { object-fit: cover; object-position: 50% 100%; }
+.skyB .paint { object-position: 50% 40%; }
+.skyA .paint { object-position: 50% 100%; }
+/* --h: radio (en % de la altura del orbe) del agujero que se abre en su centro de zoom; --hf: ancho del difuminado. Con --h negativo el orbe está entero. */
+.orb {
+  left: var(--ox); top: var(--ot); height: var(--oh); aspect-ratio: 900 / 1177; margin-left: calc(var(--oh) * -0.3825); transform-origin: 53% 32%; pointer-events: none;
+  --h: -14; --hf: 12;
+  -webkit-mask-image: radial-gradient(circle at 53% 32%, transparent calc(var(--h) * var(--oh) / 100), #000 calc((var(--h) + var(--hf)) * var(--oh) / 100));
+  mask-image: radial-gradient(circle at 53% 32%, transparent calc(var(--h) * var(--oh) / 100), #000 calc((var(--h) + var(--hf)) * var(--oh) / 100));
+}
+.orbImg { display: block; width: 100%; height: 100%; }
+.shade { inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(14, 8, 5, 0.34) 0%, transparent 20%, transparent 58%, rgba(14, 8, 5, 0.66) 100%); }
+@media (max-width: 699px), (max-aspect-ratio: 1/1) {
+  .shade { background: linear-gradient(180deg, rgba(14, 8, 5, 0.3) 0%, transparent 16%, transparent 52%, rgba(14, 8, 5, 0.76) 100%); }
+}
+
+/* ───── Título integrado en la pintura (detrás de la prenda, delante del orbe) ───── */
+.titleWrap { inset: 0; pointer-events: none; }
+/* ancho acotado: en escritorio termina antes de donde cuelga la prenda; en móvil cabe entero con margen a ambos lados */
+.title {
+  position: absolute; left: 3.5vw; bottom: 30svh; margin: 0; white-space: nowrap; font: 500 clamp(44px, 7.8vw, 160px) / 0.88 var(--font-display); letter-spacing: 0.02em;
+  color: #1c0b06; -webkit-text-stroke: 1.2px #1c0b06; opacity: 1; text-shadow: 0 0 30px rgba(255, 238, 200, 0.6), 0 0 4px rgba(255, 238, 200, 0.45);
+}
+@media (max-width: 699px), (max-aspect-ratio: 1/1) {
+  .title { left: 0; right: 0; text-align: center; bottom: auto; top: 6svh; font-size: clamp(30px, 12.4vw, 76px); -webkit-text-stroke-width: 0.8px; text-shadow: 0 0 22px rgba(255, 238, 200, 0.7), 0 0 3px rgba(255, 238, 200, 0.5); }
+}
+
+/* ───── Prendas colgadas del techo ───── */
+.g { left: var(--gl); top: var(--gt); height: var(--gh); width: calc(var(--gh) * var(--ar)); --bl: 0; --br: 1; will-change: transform; }
+.sway { position: relative; width: 100%; height: 100%; transform-origin: 50% -118svh; }
+/* charco de luz cálida detrás de la prenda: la despega del fresco y sugiere que la ilumina la misma luz de la pintura (arriba a la derecha) */
+.sway::before { content: ''; position: absolute; z-index: -1; inset: -16% -30% -22% -30%; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 226, 170, 0.34) 0%, rgba(255, 214, 150, 0.14) 55%, transparent 100%); }
+.cord { position: absolute; left: 50%; bottom: 100%; width: 2px; height: 130svh; margin-left: -1px; background: linear-gradient(180deg, #1d130d, #3b2a1d); box-shadow: 1px 0 0 rgba(255, 238, 205, 0.18); }
+.ring { position: absolute; left: 50%; top: -9px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid #c79b55; background: transparent; box-sizing: border-box; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+.tee {
+  display: block; width: 100%; height: 100%; max-width: none; user-select: none;
+  /* luz desde arriba a la derecha → sombra arrojada hacia abajo-izquierda (larga y suave + contacto corto) y filo de luz en el contorno superior-derecho */
+  filter: blur(calc(var(--bl) * 1px)) brightness(var(--br)) sepia(0.1) drop-shadow(1px -1px 0 rgba(255, 238, 205, 0.32)) drop-shadow(-12px 30px 28px rgba(18, 8, 3, 0.52)) drop-shadow(-3px 8px 7px rgba(18, 8, 3, 0.4));
+}
+.g[data-g='cruci'] { --gl: var(--cr-x); }
+
+/* ───── Tablas ───── */
+.board { left: 50%; top: 50%; width: var(--bw); opacity: 0; will-change: transform; }
+/* --d (0 lejos … 1 cerca): las cercanas, más nítidas y con la sombra más separada del fresco; las lejanas, ligeramente más veladas */
+.boardImg {
+  display: block; width: 100%; height: auto; user-select: none;
+  filter: brightness(calc(0.9 + var(--d) * 0.1)) saturate(calc(0.92 + var(--d) * 0.08))
+    drop-shadow(1px -1px 0 rgba(255, 238, 205, 0.3))
+    drop-shadow(calc(-5px - var(--d) * 9px) calc(12px + var(--d) * 24px) calc(10px + var(--d) * 18px) rgba(14, 6, 2, 0.55))
+    drop-shadow(-2px 4px 4px rgba(14, 6, 2, 0.4));
+}
+
+/* acento breve y localizado en el punto de zoom (no cubre el encuadre: las esquinas conservan la pintura) */
+.flash { inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(circle at var(--fx) var(--fy), #fff7dc 0%, rgba(249, 207, 134, 0.7) 22%, rgba(217, 138, 52, 0.22) 48%, transparent 72%); }
+
+/* ───── Interfaz editorial ───── */
+.meta { left: var(--gutter); right: var(--gutter); top: 14px; z-index: 5; display: flex; justify-content: space-between; margin: 0; font: 500 11px/1.3 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bone); text-shadow: 0 1px 8px rgba(10, 5, 2, 0.7); }
+.credit { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 1.2svh; z-index: 6; margin: 0; font: 400 9px/1.2 var(--font-mono); letter-spacing: 0.04em; color: rgba(236, 230, 216, 0.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; text-shadow: 0 1px 6px rgba(10, 5, 2, 0.9); }
+.ui { left: var(--gutter); right: var(--gutter); bottom: 5.6svh; z-index: 5; display: grid; gap: 8px; pointer-events: none; }
+.ui[data-ui='s1'] { opacity: 0; }
+.ui > * { margin: 0; }
+.root[data-scrub='true'] .two > *, .root[data-scrub='true'] .three > * { opacity: 0; }
+.three { pointer-events: auto; }
+.cap { color: var(--bone); font: 400 clamp(22px, 2.9vw, 42px) / 1.05 var(--font-display); text-shadow: 0 1px 16px rgba(10, 5, 2, 0.75); }
+.cap b { font: 500 11px/1 var(--font-mono); letter-spacing: 0.12em; margin-right: 10px; color: #ff7468; }
+.cap span { display: block; margin-top: 6px; font: 500 11px/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85; }
+.kicker { font: 500 11px/1.3 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: #ffd9a0; text-shadow: 0 1px 10px rgba(10, 5, 2, 0.8); }
+.closing { color: var(--bone); font: 400 clamp(30px, 4.4vw, 64px) / 1 var(--font-display); text-shadow: 0 2px 22px rgba(10, 5, 2, 0.8); }
+.closing em { font-style: italic; opacity: 0.85; }
+.back { justify-self: start; font: 500 11px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bone); padding: 10px 0; text-shadow: 0 1px 8px rgba(10, 5, 2, 0.8); }
+.back:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
+@media (min-width: 700px) and (min-aspect-ratio: 1/1) {
+  .two { grid-auto-flow: column; justify-content: start; gap: 5vw; }
+  .three { bottom: 6svh; }
+}
+
+/* ───── Movimiento ambiental (independiente del scroll) ───── */
+@media (prefers-reduced-motion: no-preference) {
+  .root[data-scrub='true'] .sway { animation: sway 7.5s ease-in-out infinite alternate; }
+  .root[data-scrub='true'] .swayB { animation-duration: 9s; animation-delay: -3s; }
+  .root[data-scrub='true'] .orbImg { animation: breathe 8s ease-in-out infinite alternate; }
+  .root[data-scrub='true'] .skyA .paint { animation: drift 40s ease-in-out infinite alternate; }
+  .root[data-scrub='true'] .skyB .paint { animation: drift 46s ease-in-out infinite alternate-reverse; }
+  .root[data-scrub='true'] .bob { animation: bob 6.5s ease-in-out infinite alternate; }
+  .root[data-live='false'] * { animation-play-state: paused !important; }
+}
+@keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+@keyframes breathe { from { filter: brightness(0.96) saturate(1); } to { filter: brightness(1.14) saturate(1.12); } }
+@keyframes drift { from { transform: translate3d(-1.2%, 0, 0) scale(1.03); } to { transform: translate3d(1.2%, -0.6%, 0) scale(1.03); } }
+@keyframes bob { from { transform: translateY(-5px) rotate(-0.6deg); } to { transform: translateY(6px) rotate(0.8deg); } }
+
+/* ───── Alternativa estática ───── */
+.fallback { display: block; }
+.root[data-scrub='true'] .fallback { display: none; }
+.sec { position: relative; min-height: 100svh; overflow: clip; display: grid; place-items: center; padding: 56px var(--gutter) 90px; }
+.sec .paint { z-index: 0; }
+.sec > * { position: relative; z-index: 1; }
+.sec > .paint { position: absolute; }
+.fbOrb { position: absolute !important; left: 4%; top: -4%; height: 78%; width: auto; max-width: none; z-index: 1; }
+.fbTitle { position: absolute; left: 0; right: 0; top: 8svh; margin: 0; text-align: center; font: 400 clamp(40px, 13vw, 200px) / 0.9 var(--font-display); color: #2a120b; mix-blend-mode: multiply; z-index: 1; }
+.fbTee { margin-top: 14svh; width: min(78vw, 52svh, 520px); height: auto; max-width: none; filter: drop-shadow(0 22px 26px rgba(18, 8, 3, 0.5)); z-index: 2; }
+.fbCap { position: absolute; left: var(--gutter); bottom: 4svh; z-index: 3; margin: 0; }
+.fbBoards { display: grid; gap: 14px; width: min(86vw, 640px); z-index: 2; }
+.fbBoards img { width: 100%; height: auto; filter: drop-shadow(0 16px 18px rgba(14, 6, 2, 0.5)); }
+.sec .back { position: absolute; right: var(--gutter); bottom: 4svh; z-index: 3; }
+
+.creditLink { pointer-events: auto; color: inherit; text-decoration: underline; text-underline-offset: 2px; }

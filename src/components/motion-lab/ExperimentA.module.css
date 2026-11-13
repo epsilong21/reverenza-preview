@@ -1,0 +1,81 @@
+/* Base = composición ESTÁTICA (sin JS, movimiento reducido o pantallas bajas). [data-scrub] activa el escenario fijo. */
+.root { position: relative; background: var(--ink); color: var(--bone); padding-top: 56px; overflow: clip; }
+.root[data-scrub='true'] { height: 400svh; padding-top: 0; }
+.stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 36px; padding: 48px var(--gutter) 64px; }
+.root[data-scrub='true'] .stage { position: sticky; top: 0; height: 100svh; display: block; padding: 0; overflow: clip; }
+
+.light {
+  position: absolute; left: 50%; top: 46%; width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax; pointer-events: none; display: none;
+  background: radial-gradient(closest-side, rgba(214, 150, 64, 0.34), rgba(150, 40, 20, 0.12) 45%, transparent 72%);
+}
+.root[data-scrub='true'] .light { display: block; }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .root[data-scrub='true'] .light { animation: breathe 9s ease-in-out infinite alternate; }
+  .root[data-live='false'] .light { animation-play-state: paused; }
+}
+@keyframes breathe { to { filter: brightness(1.25); } } /* solo filtro: no compite con el transform de GSAP */
+
+.meta { display: flex; justify-content: space-between; gap: 16px; width: 100%; margin: 0; font: 500 11px/1.3 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.7; }
+.root[data-scrub='true'] .meta { position: absolute; left: var(--gutter); right: var(--gutter); top: 64px; width: auto; z-index: 3; }
+
+.wordWrap { width: 100%; text-align: center; }
+.root[data-scrub='true'] .wordWrap { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.word { margin: 0; font: 400 clamp(36px, 15vw, 270px) / 0.9 var(--font-display); letter-spacing: 0.01em; white-space: nowrap; color: var(--bone); }
+.root[data-scrub='true'] .word { opacity: 0.95; }
+
+.cam { position: relative; width: min(88vw, calc(74svh * 0.94), 640px); aspect-ratio: 1 / var(--ar); z-index: 2; }
+.root[data-scrub='true'] .cam {
+  position: absolute; left: 50%; top: 50%;
+  margin-left: calc(min(88vw, 74svh * 0.94, 640px) / -2);
+  margin-top: calc(min(88vw, 74svh * 0.94, 640px) * var(--ar) / -2);
+}
+/* --m: 0 = prenda entera · 1 = solo la caja de la estampa (la tela se apaga alrededor, sin recortar letras) */
+.shirt {
+  display: block; width: 100%; height: auto; --m: 0;
+  --l: calc(var(--m) * 20.96); --r: calc(100 - var(--m) * 20.0); --t: calc(var(--m) * 9.85); --b: calc(100 - var(--m) * 15.62); --ft: 7%;
+  -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--l) * 1% - var(--ft) * var(--m)), #000 calc(var(--l) * 1%), #000 calc(var(--r) * 1%), transparent calc(var(--r) * 1% + var(--ft) * var(--m))),
+    linear-gradient(180deg, transparent calc(var(--t) * 1% - var(--ft) * var(--m)), #000 calc(var(--t) * 1%), #000 calc(var(--b) * 1%), transparent calc(var(--b) * 1% + var(--ft) * var(--m)));
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent calc(var(--l) * 1% - var(--ft) * var(--m)), #000 calc(var(--l) * 1%), #000 calc(var(--r) * 1%), transparent calc(var(--r) * 1% + var(--ft) * var(--m))),
+    linear-gradient(180deg, transparent calc(var(--t) * 1% - var(--ft) * var(--m)), #000 calc(var(--t) * 1%), #000 calc(var(--b) * 1%), transparent calc(var(--b) * 1% + var(--ft) * var(--m)));
+  mask-composite: intersect;
+}
+
+.notes { display: grid; gap: 6px; text-align: left; width: min(100%, 420px); }
+.root[data-scrub='true'] .notes { position: absolute; z-index: 3; left: 62%; right: var(--gutter); top: 50%; margin-top: -90px; width: auto; }
+.notes > * { margin: 0; }
+.kicker, .line, .cap { font: 500 11px/1.5 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.kicker { color: #e0453b; }
+.title { font: 400 clamp(34px, 5vw, 76px) / 1 var(--font-display); }
+.line { opacity: 0.75; }
+.root[data-scrub='true'] .notes > * { opacity: 0; }
+
+.indexWrap { width: 100%; }
+.root[data-scrub='true'] .indexWrap { position: absolute; z-index: 1; left: var(--gutter); right: var(--gutter); bottom: 14svh; width: auto; }
+.closing { margin: 0 0 20px; text-align: center; font: 400 clamp(22px, 3.2vw, 44px) / 1.1 var(--font-display); }
+.closing em { font-style: italic; opacity: 0.8; }
+.root[data-scrub='true'] .closing { opacity: 0; }
+.index { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 10px; }
+@media (min-width: 900px) { .index { grid-template-columns: repeat(8, 1fr); gap: 0 14px; } }
+.slot { min-width: 0; }
+/* Casilla = camiseta entera (misma relación que el mockup posterior, 1288:1370). Las reveladas llevan un fondo de piedra claro para que
+   la silueta de la prenda (negra o cruda) siempre se distinga; las selladas, trama oscura. */
+.win {
+  margin: 0; position: relative; aspect-ratio: 1288 / 1370; overflow: hidden; border: 1px solid rgba(236, 230, 216, 0.22);
+  background: repeating-linear-gradient(135deg, rgba(236, 230, 216, 0.06) 0 1px, transparent 1px 7px), #14100e;
+}
+.slot[data-rev='true'] .win { border-color: var(--blood); background: radial-gradient(120% 95% at 50% 28%, #8b7d6b 0%, #5d5144 62%, #43392f 100%); }
+.slotImg { width: 100%; height: 100%; object-fit: contain; display: block; }
+/* estados iniciales también en CSS: ScrollTrigger puede revertir los estilos en línea */
+.root[data-scrub='true'] .win { opacity: 0; clip-path: inset(100% 0 0 0); }
+.root[data-scrub='true'] .slot:first-child .win { clip-path: none; }
+.root[data-scrub='true'] .slot:first-child .slotImg { display: none; } /* en el recorrido la imagen es la obra que viaja */
+.cap { display: flex; gap: 8px; margin: 8px 0 0; opacity: 0.8; font-size: 10px; }
+.cap b { font-weight: 500; color: var(--bone); }
+.cap span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.root[data-scrub='true'] .cap { opacity: 0; }
+@media (max-width: 899px) {
+  .cap span { display: none; }
+  .cap { justify-content: center; }
+  .root[data-scrub='true'] .notes { left: var(--gutter); top: auto; bottom: 8svh; margin-top: 0; }
+}
