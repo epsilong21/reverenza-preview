@@ -1,6 +1,6 @@
 # Editions study (`/motion-lab/editions-study`) — experimento, sin aprobar
 
-Rama `experiment/reverenza-motion-lab`. No forma parte de la landing. Sin commit/push.
+Rama `experiment/reverenza-motion-lab`. No forma parte de la landing. Checkpoints locales: V1.1 = `866bdb1`; V1.2 en su propio commit (ver `git log`). Sin push; la demo pública (`reverenza-preview`) sigue en V1.1.
 
 ## Concepto
 Un **techo pintado** visto desde abajo. Las prendas **cuelgan de él con un cable**; la cámara empuja hacia el orbe de Blake, **lo atraviesa** y emerge en otro cielo donde cuelgan Blake (plano lejano) y Crucifixion (plano cercano). Las cuerdas se recogen y cuatro tablas cruzan el cielo en distintos planos.
@@ -54,3 +54,22 @@ Demo pública: https://epsilong21.github.io/reverenza-preview/ · repo público 
 1. `PAGES_BASE_PATH=/reverenza-preview npm run build` (en Git Bash anteponer `MSYS_NO_PATHCONV=1`). Activa `basePath` + `trailingSlash` y escribe en `.next-pages/` (no pisa `out/`); `NEXT_PUBLIC_BASE_PATH` prefija a mano los `src` de `<Image unoptimized>` y `NEXT_PUBLIC_PREVIEW` oculta «← Motion Lab» y muestra «Vista previa experimental».
 2. Copiar a la carpeta del repo público solo: `motion-lab/editions-study/**`, `404.html`, `icon.svg`, los archivos de `_next/static` alcanzables desde esas páginas (cierre transitivo por nombre) y los assets de `public/` realmente usados (`editions-study/*`, `prototype/*.webp`, `reverenza/assets/{blake-ancient,crucifixion}/front-trim.webp`). Añadir `.nojekyll`, `robots.txt` (Disallow), `index.html` de redirección relativa a `motion-lab/editions-study/`, README y CREDITS.
 3. Borrar `.next-pages/` tras copiar (ESLint lo escanea) y probar con un servidor con prefijo antes del push. Créditos de la demo: `/motion-lab/editions-study/creditos/`.
+
+## V1.2 — profundidad pictórica (escena inicial, 0 – .30)
+Dirección conservada (V1.1 gustó al propietario). Solo cambia el tramo anterior a la transición; en p = .30 cielo, orbe, primer plano y título quedan exactamente como en V1.1 (la transición entre cielos no se toca).
+
+**Defecto de V1.1 corregido.** `fg-a` es la misma fotografía que `sky-a` con la mitad superior transparente. En V1.1 el primer plano empezaba más bajo y pequeño que el cielo, que contiene las mismas figuras: en p = 0 se veían **figuras duplicadas** (dos mástiles, dos jinetes apilados, dos querubines, un loro doble). Desaparecía hacia p = .14, cuando ambas capas se alineaban.
+
+**Solución sin recortes automáticos.** `sky-a-fill.webp` (21 KB) es un parche de nubes, sin figuras, que viaja dentro del contenedor del cielo y tapa las figuras del fondo; se sintetiza reflejando y desenfocando (σ = 26) las nubes que hay justo encima del grupo, con grano, y se funde en la banda .55–.63. `fg-a.webp` ahora es opaco a partir de la fila .64 (ninguna figura queda translúcida) con una rampa .595–.64 sobre nubes. Resultado: cielo y primer plano pueden moverse a distinta velocidad sin gemelos ni halos. `sky-a`, `sky-b` y `orb` no cambian (el script los regenera idénticos). Fondo = la fotografía completa; no se separó ninguna figura aislada porque no hay máscara de calidad.
+
+**Planos y velocidades** (más lejos = menos recorrido): cielo 1,12 → 1,16 (x −1,6 %) · orbe 1 → 1,1 (sin cambios) · cornisa y figuras: entran subiendo un 5 % y luego crecen 1 → 1,1 con deriva lateral de −3,4 % (−2 % en móvil) · camiseta: x −1,4 vw (−1 vw móvil), escala 1,04, y sombra 1 → 1,35 (`--sd`, vuelve a 1 al retirarse). Antes cielo y primer plano subían la misma escala (+0,10).
+
+**Luz.** `.light`: resplandor cálido sobre el orbe + viñeteado radial suave que lleva la mirada hacia él (opacidad .10 → .28, se apaga .30 → .40). La camiseta sube a `--br` 1,06.
+
+**Camiseta y cámara.** El balanceo ambiental baja de ±1,2° a ±0,8°. Un impulso por velocidad de scroll (`--sv`, ≤ 1,1°; 0,8° en móvil; propiedad `rotate`, se suma al balanceo sin tocar `transform`) retrasa un poco la prenda al empujar la cámara y vuelve a 0 al parar. Se pausa fuera de pantalla (sin scroll no hay velocidad; el ambiental ya se pausaba).
+
+**Bugs encontrados al validar:** `--sd` sin valor por defecto en `.g` hacía que GSAP la animara desde 0 (la sombra saltaba y la vuelta atrás dejaba la prenda sin sombra): corregido (`--sd: 1`).
+
+**Validación (12-nov-2026, sobre `out/`):** typecheck y lint limpios; barrido de scroll ida y vuelta en 320/390/430/844×390/1440/1920: sin overflow, sin errores de consola ni peticiones fallidas, título siempre dentro del viewport, ningún fotograma plano; Δ ida/vuelta con animaciones congeladas 0,0–0,6 (V1.1: 0,0–0,4); movimiento reducido (390 y 1440) usa la alternativa estática; ráfaga de scroll rápido ida y vuelta sin errores y `--sv` vuelve a 0. **No verificado:** fluidez real (fps, jank), dispositivos táctiles reales, Safari/Firefox, lector de pantalla. Capturas: `docs/capturas/editions/v1.2-*` (V1.1 frente a V1.2, con animaciones ambientales congeladas para comparar).
+
+**Limitaciones conocidas:** el parche solo es visible como bruma de nube cuando el primer plano se desplaza (por eso el desplazamiento relativo máximo es ≈ 3–5 % de la altura); al retirarse el primer plano en la transición (p ≈ .40) asoma esa bruma en vez de las figuras duplicadas de V1.1. El plano intermedio (banco de nubes con putti) no se separó: no hay máscara limpia.

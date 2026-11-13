@@ -73,6 +73,9 @@ export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void
       gsap.set(q('[data-g]'), { xPercent: -50 })
       gsap.set(q('[data-board]'), { xPercent: -50, yPercent: -50, transformPerspective: 1500 })
 
+      let idle = 0
+      const swing = q('[data-sway]').map((s: Element) => gsap.quickTo(s, '--sv', { duration: 0.9, ease: 'power3.out' }))
+
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
@@ -81,24 +84,46 @@ export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void
           end: 'bottom bottom',
           scrub: 0.7,
           invalidateOnRefresh: true,
-          onUpdate: (self) => onProgress?.(self.progress),
+          onUpdate: (self) => {
+            onProgress?.(self.progress)
+            // las prendas colgadas reaccionan a la cámara: al empujar el scroll se retrasan un poco (impulso corto) y vuelven al reposo
+            const v = gsap.utils.clamp(-1, 1, self.getVelocity() / 2600) * (mob ? 0.8 : 1.1)
+            swing.forEach((to) => to(v))
+            window.clearTimeout(idle)
+            idle = window.setTimeout(() => swing.forEach((to) => to(0)), 140)
+          },
         },
       })
 
-      /* ── ESCENA 1 · apertura (0 – .12): el techo se abre, el orbe aparece, Blake desciende ─────────────── */
-      tl.fromTo(q('[data-sky-a]'), { scale: 1.16 }, { scale: 1.06, duration: 0.14, ease: 'power2.out' }, 0)
+      /* ── ESCENA 1 · profundidad por planos (0 – .30) ───────────────────────────────────────────────────────
+         Una sola cámara que empuja hacia el orbe. Cada plano recorre una distancia distinta (más lejos = menos):
+           cielo (lejano)  <  orbe (intermedio)  <  cornisa y figuras (cercano, con deriva lateral)  <  camiseta (lo más próximo).
+         En p=.30 todos los planos están EXACTAMENTE donde los dejaba V1.1 (salvo la deriva lateral y un 5 % de escala en la camiseta),
+         así la transición entre cielos arranca igual. El parche `sky-a-fill` evita figuras gemelas entre cielo y primer plano. */
+      // cielo: el plano más lento (casi quieto); el parche de nubes viaja dentro del mismo contenedor
+      tl.fromTo(q('[data-sky-a]'), { scale: 1.12, xPercent: 0 }, { scale: 1.16, xPercent: -1.6, duration: 0.3 }, 0)
         .fromTo(q('[data-orb]'), { opacity: 0, scale: 0.84 }, { opacity: 1, scale: 1, duration: 0.1, ease: 'power2.out' }, 0.01)
-        .fromTo(q('[data-fg-a]'), { yPercent: 9, scale: 1.1 }, { yPercent: 0, scale: 1, duration: 0.14, ease: 'power2.out' }, 0)
+        // cornisa y figuras: entran subiendo mientras el cielo apenas se mueve (el paralaje más legible de la apertura)…
+        .fromTo(q('[data-fg-a]'), { yPercent: 5, scale: 1 }, { yPercent: 0, duration: 0.14, ease: 'power2.out' }, 0)
+        // …y después crecen más rápido que el cielo y derivan a un lado, como lo harían en un empuje de cámara
+        .to(q('[data-fg-a]'), { scale: 1.1, yPercent: 3, duration: 0.16 }, 0.14)
+        .to(q('[data-fg-a]'), { xPercent: mob ? -2 : -3.4, duration: 0.3 }, 0)
         // el título NO se anima al entrar: REVERENZA es legible completo desde el primer fotograma
         .fromTo(q('[data-g="blake"]'), { y: '-112svh' }, { y: 0, duration: 0.11, ease: 'power3.out' }, 0.02)
         .fromTo(q('[data-ui="s1"]'), { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.09)
 
-      /* ── deriva lenta: la cámara avanza hacia el orbe (0.12 – .30) ────────────────────────────────────── */
-      tl.to(q('[data-sky-a]'), { scale: 1.16, xPercent: -1.6, duration: 0.18 }, 0.12)
-        .to(q('[data-orb]'), { scale: 1.1, yPercent: -2, duration: 0.18 }, 0.12)
-        .to(q('[data-fg-a]'), { scale: 1.1, yPercent: 3, duration: 0.18 }, 0.12)
+      /* ── el acercamiento (0.12 – .30): el orbe pide la mirada, Blake gana presencia ───────────────────── */
+      tl.to(q('[data-orb]'), { scale: 1.1, yPercent: -2, duration: 0.18 }, 0.12)
         .to(q('[data-title]'), { yPercent: -4, duration: 0.18 }, 0.12)
-        .to(q('[data-g="blake"]'), { y: mob ? '-1svh' : '-2svh', rotate: -1, duration: 0.18 }, 0.12)
+        // camiseta: el plano más cercano. Se desplaza más que todo lo demás, crece un poco, la luz cálida del orbe la alcanza y su sombra se alarga
+        .to(
+          q('[data-g="blake"]'),
+          { y: mob ? '-1svh' : '-2svh', x: mob ? '-1vw' : '-1.4vw', scale: 1.04, rotate: -1, '--br': 1.06, '--sd': 1.35, duration: 0.18 },
+          0.12,
+        )
+        // luz: un resplandor cálido sobre el orbe y un viñeteado suave que lleva la mirada hacia él; se apaga al empezar la transición
+        .fromTo(q('[data-light]'), { opacity: 0 }, { opacity: 1, duration: 0.18, ease: 'power1.in' }, 0.1)
+        .to(q('[data-light]'), { opacity: 0, duration: 0.1, ease: 'power1.out' }, 0.3)
 
       /* ── TRANSFORMACIÓN (.30 – .56): la cámara atraviesa el orbe y emerge en otro cielo ─────────────── */
       // Continuidad pictórica: el cielo B ya está DEBAJO del A desde .30; el orbe no se queda opaco, se DISUELVE desde su centro
@@ -120,8 +145,8 @@ export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void
         .to(
           q('[data-g="blake"]'),
           mob
-            ? { x: '-28vw', y: '-27svh', scale: 0.64, rotate: 0, '--bl': 0.8, '--br': 0.95, duration: 0.2, ease: 'power2.inOut' }
-            : { x: '-41vw', y: '7svh', scale: 0.68, rotate: 0, '--bl': 0.9, '--br': 0.95, duration: 0.2, ease: 'power2.inOut' },
+            ? { x: '-28vw', y: '-27svh', scale: 0.64, rotate: 0, '--bl': 0.8, '--br': 0.95, '--sd': 1, duration: 0.2, ease: 'power2.inOut' }
+            : { x: '-41vw', y: '7svh', scale: 0.68, rotate: 0, '--bl': 0.9, '--br': 0.95, '--sd': 1, duration: 0.2, ease: 'power2.inOut' },
           0.36,
         )
 
@@ -152,6 +177,7 @@ export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void
         .set({}, {}, 1)
 
       return () => {
+        window.clearTimeout(idle)
         delete el.dataset.scrub
       }
     })
@@ -170,6 +196,8 @@ export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void
         </div>
         <div className={styles.skyA} data-sky-a aria-hidden="true">
           <Image src={`${E}/sky-a.webp`} alt="" fill sizes="100vw" priority draggable={false} className={styles.paint} />
+          {/* parche de nubes (mismo encuadre que el cielo): oculta las figuras que el primer plano ya pinta, para poder moverlos a distinta velocidad sin gemelos */}
+          <Image src={`${E}/sky-a-fill.webp`} alt="" fill sizes="100vw" priority draggable={false} className={styles.paint} />
         </div>
         <div className={styles.orb} data-orb aria-hidden="true">
           <Image src={`${E}/orb.webp`} alt="" width={900} height={1177} priority draggable={false} className={styles.orbImg} />
@@ -178,6 +206,8 @@ export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void
           <Image src={`${E}/fg-a.webp`} alt="" fill sizes="100vw" priority draggable={false} className={styles.paint} />
         </div>
         <div className={styles.shade} aria-hidden="true" />
+        {/* luz cálida que crece hacia el orbe durante el acercamiento y se apaga al entrar en la transición */}
+        <div className={styles.light} data-light aria-hidden="true" />
         {/* el título va POR ENCIMA del primer plano pintado: las figuras del fresco ya no lo velan */}
         <div className={styles.titleWrap}>
           <h1 className={styles.title} data-title>
@@ -188,7 +218,7 @@ export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void
         <div className={styles.flash} data-flash aria-hidden="true" />
 
         <div className={styles.g} data-g="blake" style={{ ...ar(BLAKE), '--gl': 'var(--bl-x)', '--gt': 'var(--bl-y)' } as CSSProperties}>
-          <div className={styles.sway}>
+          <div className={styles.sway} data-sway>
             <span className={styles.cord} aria-hidden="true" />
             <span className={styles.ring} aria-hidden="true" />
             <Image
@@ -203,7 +233,7 @@ export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void
           </div>
         </div>
         <div className={styles.g} data-g="cruci" style={{ ...ar(CRUCI), '--gl': 'var(--cr-x)', '--gt': 'var(--cr-y)' } as CSSProperties}>
-          <div className={`${styles.sway} ${styles.swayB}`}>
+          <div className={`${styles.sway} ${styles.swayB}`} data-sway>
             <span className={styles.cord} aria-hidden="true" />
             <span className={styles.ring} aria-hidden="true" />
             <Image
