@@ -288,23 +288,15 @@
   .hot { opacity: 1; }
 }
 
-/* ───────── V1.4.2 · tipografías candidatas del título (?titulo=a | b). Sin parámetro, nada de esto se aplica. ───────── */
+/* ───────── V1.4.2 · título definitivo: Archivo Black, hueso, X carmesí (opción B) ───────── */
 .root[data-title] .ch { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #ece6d8; }
 .root[data-title] .word:nth-child(2) .ch:nth-child(3) { color: #d6372b; } /* acento: la X */
 
-/* A · Barlow Condensed ExtraBold: la palabra entera. Escritorio: vertical, de abajo hacia arriba, en el margen izquierdo. Móvil: una línea. */
-.root[data-title='a'] .title { font-family: var(--font-barlow-cond), 'Arial Narrow', sans-serif; font-weight: 800; letter-spacing: 0.01em; line-height: 0.9; display: block; white-space: nowrap; font-size: min(17.6vw, 9rem); top: 15svh; }
-.root[data-title='a'] .word { display: inline; padding: 0; overflow: visible; }
-@media (min-width: 700px) and (min-aspect-ratio: 1/1) {
-  .root[data-title='a'] .title { writing-mode: vertical-rl; rotate: 180deg; left: var(--gut); right: auto; top: 11svh; height: 78svh; width: auto; font-size: min(15svh, 9.5vw); text-align: left; }
-  .root[data-title='a'] .caption { left: calc(var(--gut) + 15svh + 28px); width: min(18rem, 20vw); }
-}
-
 /* B · Archivo Black: bloque gráfico; dos líneas justificadas al mismo ancho (CRUCI 3,3 em · FIXION 3,6 em) */
-.root[data-title='b'] .title { font-family: var(--font-archivo-black), 'Arial Black', sans-serif; font-weight: 400; letter-spacing: -0.02em; line-height: 0.88; font-size: 27vw; top: 8svh; justify-items: center; }
+.root[data-title='b'] .title { font-family: var(--font-archivo-black), 'Arial Black', sans-serif; font-weight: 400; letter-spacing: -0.02em; line-height: 0.88; font-size: 24.5vw; top: 7.5svh; justify-items: center; }
 .root[data-title='b'] .word:nth-child(2) { font-size: 0.907em; }
 .root[data-title='b'] .word { padding: 0.02em 0 0.06em; }
 @media (min-width: 700px) and (min-aspect-ratio: 1/1) {
-  .root[data-title='b'] .title { font-size: min(10.8vw, 21svh); top: 12svh; justify-items: start; }
+  .root[data-title='b'] .title { font-size: min(10vw, 20svh); top: 12svh; justify-items: start; }
 }
-@media (max-height: 700px) and (max-aspect-ratio: 1/1) { .root[data-title='b'] .title { font-size: min(24vw, 11svh); top: 6svh; } }
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) { .root[data-title='b'] .title { font-size: min(23vw, 10.5svh); top: 6svh; } }

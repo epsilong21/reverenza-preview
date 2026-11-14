@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Poin
 import { garmentById } from '@/data/garments'
 import { CREDIT } from '../editions/credits'
 import { BACK_TO_COLLECTION, DETAILS, FACES, VIEWS, VIEW_BY_ID, type Face, type ViewId } from './views'
-import { archivoBlack, barlow } from './titleFonts'
+import { archivoBlack } from './titleFonts'
 import styles from './Crucifixion.module.css'
 
 const BP = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
@@ -34,11 +34,6 @@ export function CrucifixionStage() {
   const stage = useRef<HTMLDivElement>(null)
   const info = useRef<HTMLElement>(null)
   const [inInfo, setInInfo] = useState(false)
-  // V1.4.2: ?titulo=a|b activa una tipografía candidata para el título; sin parámetro = el original V1.4.1
-  const [titleVar] = useState<string | undefined>(() => {
-    const t = new URLSearchParams(window.location.search).get('titulo')
-    return t === 'a' || t === 'b' ? t : undefined
-  })
 
   const v = VIEW_BY_ID[view]
   const face = v.face
@@ -133,7 +128,7 @@ export function CrucifixionStage() {
   const faceBox = (f: Face) => ({ aspectRatio: `${FACES[f].width} / ${FACES[f].height}`, '--mask': `url(${FACES[f].src})` }) as CSSProperties
 
   return (
-    <main className={`${styles.root} ${barlow.variable} ${archivoBlack.variable}`} data-title={titleVar} data-view={view} data-face={face} data-detail={isDetail} data-ready={ready}>
+    <main className={`${styles.root} ${archivoBlack.variable}`} data-title="b" data-view={view} data-face={face} data-detail={isDetail} data-ready={ready}>
       <div className={styles.stage} ref={stage} onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => (swipe.current = null)}>
         {/* ── planos, de lejos a cerca ── */}
         <div className={styles.bg} aria-hidden="true">
