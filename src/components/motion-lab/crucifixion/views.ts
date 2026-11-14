@@ -52,9 +52,9 @@ export const VIEWS: readonly View[] = [
     note: 'Marquilla delantera negra (parche). Insumo de la ficha: «Stylish streetwear by MANIFESTO».',
     spot: { x: 50, y: 6.8 },
     macro: {
-      src: `${A}/detail-03-label-streetwear-tag.webp`,
-      width: 800,
-      height: 480,
+      src: `${BP}/crucifixion-v14/macro-tag.webp`, // V1.5: maestro de la ficha a 1400 px (el publicado tenía 800)
+      width: 1400,
+      height: 841,
       alt: 'Marquilla delantera negra con el texto «Stylish streetwear by MANIFESTO» (imagen de la ficha técnica)',
     },
   },
@@ -73,9 +73,9 @@ export const VIEWS: readonly View[] = [
     note: 'Aplique en cuero negro trasero. Insumo de la ficha: «MANIFESTO Art Dept.».',
     spot: { x: 51, y: 9.6 },
     macro: {
-      src: `${A}/detail-04-label-leather-patch.webp`,
-      width: 800,
-      height: 533,
+      src: `${BP}/crucifixion-v14/macro-leather.webp`,
+      width: 1400,
+      height: 933,
       alt: 'Aplique de cuero negro con el texto «MANIFESTO Art Dept.» (imagen de la ficha técnica)',
     },
   },

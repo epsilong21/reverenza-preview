@@ -150,6 +150,7 @@ export function CrucifixionStage() {
         </h1>
 
         <div className={styles.camWrap}>
+          <span className={styles.halo} aria-hidden="true" />
           <div className={styles.cam}>
             {(['front', 'back'] as const).map((f) => (
               <div key={f} className={`${styles.face} ${f === 'front' ? styles.faceFront : styles.faceBack}`} aria-hidden={face !== f}>
@@ -166,6 +167,8 @@ export function CrucifixionStage() {
                     onLoad={f === 'front' ? () => setReady(true) : undefined}
                   />
                   <span className={styles.sheen} aria-hidden="true" />
+                  <span className={styles.key} aria-hidden="true" />
+                  <span className={styles.sweep} aria-hidden="true" />
                   <span className={styles.spot} aria-hidden="true" />
                   {/* señalización de los acercamientos: solo en las vistas generales; los controles accesibles están abajo */}
                   {DETAILS[f].map((id, n) => {
