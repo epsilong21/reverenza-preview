@@ -1,10 +1,13 @@
 import type { Metadata } from 'next'
+import { Fragment } from 'react'
 import { Agenda } from '@/components/Agenda'
 import { Collection } from '@/components/Collection'
 import { DevTools } from '@/components/DevTools'
 import { Footer } from '@/components/Footer'
 import { GarmentRoom } from '@/components/GarmentRoom'
 import type { NavLink } from '@/components/Nav'
+import { CrucifixionEntry } from '@/components/motion-lab/flow/CrucifixionEntry'
+import { FlowAnchor } from '@/components/motion-lab/flow/FlowAnchor'
 import { FlowNav } from '@/components/motion-lab/flow/FlowNav'
 import { FlowCredits } from '@/components/motion-lab/flow/FlowCredits'
 import { ReverenzaFlow } from '@/components/motion-lab/flow/ReverenzaFlow'
@@ -33,12 +36,16 @@ export default function Page() {
       <a className="skip-link" href="#coleccion">
         Saltar al contenido
       </a>
+      <FlowAnchor />
       <FlowNav links={LINKS} />
       <main>
         <ReverenzaFlow />
         <Collection variant="flow" />
         {garments.map((g) => (
-          <GarmentRoom key={g.id} garment={g} />
+          <Fragment key={g.id}>
+          <GarmentRoom garment={g} />
+          {g.id === 'crucifixion' && <CrucifixionEntry />}
+        </Fragment>
         ))}
         <Agenda />
       </main>

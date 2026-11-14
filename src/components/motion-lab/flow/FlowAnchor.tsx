@@ -1,0 +1,85 @@
+'use client'
+import { useEffect } from 'react'
+import { getGsap } from '@/lib/gsap'
+
+/**
+ * V1.4.1 — Aterrizaje en un ancla (`#prenda-crucifixion`) dentro del flujo experimental.
+ * Problema: la apertura es una escena fija de ~900 svh (pin-spacer de ScrollTrigger) y las salas se montan después del primer pintado,
+ * así que el scroll nativo al ancla se resuelve contra un layout que todavía no es el definitivo y la página se queda arriba.
+ * Solución, sin temporizadores como único criterio: se espera a las fuentes, se refresca ScrollTrigger y se re-alinea el destino
+ * mientras la altura del documento siga cambiando; termina cuando la posición es estable durante unos fotogramas.
+ * Si la persona toca, rueda o usa el teclado, se cancela de inmediato (nunca se pelea con el scroll del usuario).
+ * Con el destino ya alineado, recibe foco lógico (sin provocar otro salto).
+ */
+/** Progreso «asentado» de la lámina (Plate, variante fragment) en el que ya se ven título y prenda. */
+const SETTLED: Record<string, number> = { 'prenda-crucifixion': 0.3 }
+
+export function FlowAnchor() {
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    if (!id) return
+    let cancelled = false
+    let raf = 0
+    const cancel = () => {
+      cancelled = true
+      if (raf) cancelAnimationFrame(raf)
+    }
+    const evts: (keyof WindowEventMap)[] = ['wheel', 'touchstart', 'pointerdown', 'keydown']
+    evts.forEach((e) => window.addEventListener(e, cancel, { passive: true, once: true }))
+
+    const run = async () => {
+      try {
+        await document.fonts?.ready
+      } catch {
+        /* sin API de fuentes: se sigue */
+      }
+      if (cancelled) return
+      const { ScrollTrigger } = getGsap()
+      let lastH = -1
+      let stable = 0
+      let frames = 0
+      const MAX_FRAMES = 360 // tope de seguridad (~6 s); el criterio real es la estabilidad
+      const tick = () => {
+        if (cancelled) return
+        frames++
+        const el = document.getElementById(id)
+        if (!el) {
+          if (frames < MAX_FRAMES) raf = requestAnimationFrame(tick)
+          return
+        }
+        const h = document.documentElement.scrollHeight
+        if (h !== lastH) {
+          lastH = h
+          stable = 0
+          ScrollTrigger.refresh()
+        }
+        // Crucifixion: se aterriza en el punto «asentado» de su lámina (el mismo que usa Plate), no en el progreso 0 (fondo vacío).
+        // Solo si la coreografía de scroll está activa (mismas condiciones que Plate); con movimiento reducido la lámina es estática y se aterriza al inicio.
+        const settle = SETTLED[id] ?? 0
+        const live = settle > 0 && window.matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 561px)').matches
+        const top = el.getBoundingClientRect().top + (live ? settle * Math.max(0, el.offsetHeight - window.innerHeight) : 0)
+        if (Math.abs(top) > 1) {
+          stable = 0
+          window.scrollTo({ top: window.scrollY + top, behavior: 'instant' as ScrollBehavior })
+        } else {
+          stable++
+        }
+        if (stable >= 24 || frames >= MAX_FRAMES) {
+          if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1')
+          el.focus({ preventScroll: true })
+          evts.forEach((e) => window.removeEventListener(e, cancel))
+          return
+        }
+        raf = requestAnimationFrame(tick)
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    run()
+    return () => {
+      cancel()
+      evts.forEach((e) => window.removeEventListener(e, cancel))
+    }
+  }, [])
+
+  return null
+}
