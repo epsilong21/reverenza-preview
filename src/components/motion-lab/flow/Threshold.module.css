@@ -1,0 +1,35 @@
+/* Acto II · umbral. La pintura NO se reinicia: continúa por debajo del último fotograma de la escena (mismo encuadre, mismo brillo, mismo velo
+   en el borde de unión) y se disuelve en el papel del catálogo; los numerales ya viven sobre el papel. Sin franja intermedia. */
+.threshold {
+  --veil: 0.74; /* = alfa con el que la escena termina su velo inferior (EditionsStudy.module.css, [data-embedded] .shade) */
+  --paint-h: min(24svh, 260px);
+  position: relative; isolation: isolate; overflow: clip; container-type: inline-size;
+  display: flex; flex-direction: column; gap: clamp(1.2rem, 4svh, 2.4rem);
+  padding: calc(var(--paint-h) * 0.8) var(--gutter) clamp(2.2rem, 7svh, 4.5rem);
+  background: var(--bone); color: var(--ink);
+}
+.paint {
+  position: absolute; inset: 0 0 auto 0; height: var(--paint-h); z-index: -1; overflow: clip; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 14%, rgb(0 0 0 / 0.84) 34%, rgb(0 0 0 / 0.5) 52%, rgb(0 0 0 / 0.2) 76%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 14%, rgb(0 0 0 / 0.84) 34%, rgb(0 0 0 / 0.5) 52%, rgb(0 0 0 / 0.2) 76%, transparent 100%);
+}
+/* velo de la escena, prolongado: arranca con el mismo alfa en la unión y se va */
+.paint::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(14 8 5 / var(--veil)) 0%, rgb(14 8 5 / 0.66) 14%, rgb(14 8 5 / 0.46) 48%, rgb(14 8 5 / 0.2) 100%); }
+/* réplica del escenario (100 % × 100svh) con su borde inferior en la unión */
+.frame { position: absolute; left: 0; right: 0; top: -100svh; height: 100svh; }
+.sky { position: absolute; inset: -6%; transform: translateX(3%) scale(1.3); filter: brightness(0.82); }
+.sky img { object-fit: cover; object-position: 50% 40%; }
+/* centinela del tono de la Nav (FlowNav): cuando sube de la barra, el fondo bajo ella ya es papel */
+.flip { position: absolute; left: 0; top: calc(var(--paint-h) * 0.75); width: 1px; height: 1px; pointer-events: none; }
+
+.kicker { margin: 0; display: flex; justify-content: space-between; gap: 1rem; font: 500 11px/1.3 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.8; }
+
+.numerals { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 4cqi, 1.6rem) clamp(0.8rem, 2cqi, 1.5rem); }
+.numerals li { padding-top: 0.7rem; border-top: 1px solid rgb(12 10 9 / 0.32); font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(1.9rem, 8.4cqi, 3rem); line-height: 1; letter-spacing: 0.01em; }
+@media (min-width: 900px) { .numerals { grid-template-columns: repeat(8, minmax(0, 1fr)); } .numerals li { font-size: clamp(2rem, 4.4cqi, 5rem); } }
+
+/* Con JS y movimiento, los numerales entran uno a uno; sin JS o con movimiento reducido todo está visible. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .numerals li { opacity: 0; transform: translateY(18px); transition: opacity 0.9s ease, transform 0.9s var(--ease-out); transition-delay: calc(var(--d, 0) * 0.07s); }
+  .numerals li[data-in] { opacity: 1; transform: none; }
+}

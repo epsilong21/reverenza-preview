@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { getGsap } from '@/lib/gsap'
 import { useInView } from '../useInView'
+import { CREDIT } from './credits'
 import styles from './EditionsStudy.module.css'
 
 /**
@@ -27,8 +28,6 @@ const BOARDS = [
   { id: 'medusa', name: 'Medusa', src: `${BP}/prototype/medusa.webp`, w: 880, h: 212 },
   { id: 'basquiat', name: 'Basquiat', src: `${BP}/prototype/basquiat.webp`, w: 928, h: 221 },
 ]
-/** Créditos de las pinturas (ver docs/editions-study.md). Las fotografías de Tiepolo son CC BY-SA 4.0: requieren atribución. */
-const CREDIT = 'Tiepolo, Residencia de Würzburg · foto Myriam Thyes, CC BY-SA 4.0 · W. Blake, Europe a Prophecy, 1794'
 const SCRUB_DESK = '(min-width: 700px) and (min-aspect-ratio: 1/1) and (min-height: 480px) and (prefers-reduced-motion: no-preference)'
 /** composición vertical: móviles y cualquier pantalla más alta que ancha (p. ej. tableta en vertical) */
 const SCRUB_MOB = '(min-height: 480px) and ((max-width: 699px) or (max-aspect-ratio: 1/1)) and (prefers-reduced-motion: no-preference)'
@@ -54,7 +53,23 @@ const BOARD_POS = {
   ],
 }
 
-export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void }) {
+export interface EditionsStudyProps {
+  onProgress?: (p: number) => void
+  /**
+   * Dentro de la landing completa (ruta reverenza-flow): sin la cabecera propia (la Nav ya la ofrece), sin «← Motion Lab»
+   * y con el título de la alternativa estática como h1. El timeline no cambia.
+   */
+  embedded?: boolean
+  /** Enlace de salida de la última escena (sustituye a «← Motion Lab» cuando está embebida). */
+  cta?: { href: string; label: string }
+  /**
+   * Prendas colgadas que todavía NO están reveladas: no se dibuja su imagen (ni su nombre); el valor es el texto neutro
+   * (`teaser`) que se muestra en su lugar. Si no se indica, se dibujan (comportamiento del estudio).
+   */
+  sealed?: { blake?: string; cruci?: string }
+}
+
+export function EditionsStudy({ onProgress, embedded = false, cta, sealed }: EditionsStudyProps) {
   const root = useRef<HTMLElement>(null)
   const live = useInView(root)
 
@@ -84,7 +99,12 @@ export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void
           end: 'bottom bottom',
           scrub: 0.7,
           invalidateOnRefresh: true,
+          // `data-late`: la última escena ya es visible → su enlace de salida es enfocable (antes está oculto, también al teclado)
+          onRefresh: (self) => {
+            el.dataset.late = self.progress > 0.88 ? 'true' : 'false'
+          },
           onUpdate: (self) => {
+            el.dataset.late = self.progress > 0.88 ? 'true' : 'false'
             onProgress?.(self.progress)
             // las prendas colgadas reaccionan a la cámara: al empujar el scroll se retrasan un poco (impulso corto) y vuelven al reposo
             const v = gsap.utils.clamp(-1, 1, self.getVelocity() / 2600) * (mob ? 0.8 : 1.1)
@@ -179,6 +199,7 @@ export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void
       return () => {
         window.clearTimeout(idle)
         delete el.dataset.scrub
+        delete el.dataset.late
       }
     })
     ScrollTrigger.refresh()
@@ -186,9 +207,31 @@ export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void
   }, [onProgress])
 
   const ar = (d: { w: number; h: number }) => ({ '--ar': d.w / d.h }) as CSSProperties
+  const showBlake = sealed?.blake === undefined
+  const showCruci = sealed?.cruci === undefined
+  /** Pie de una prenda: revelada → nombre y ficha breve; sellada → solo el texto neutro (sin nombre ni tela). */
+  const capBlake = showBlake ? (
+    <>
+      <b>I</b> Blake Ancient <span>Candem · negro lavado · oversize</span>
+    </>
+  ) : (
+    <>
+      <b>I</b> {sealed?.blake}
+    </>
+  )
+  const capCruci = showCruci ? (
+    <>
+      <b>II</b> Crucifixion <span>Suiza · crudo · oversize</span>
+    </>
+  ) : (
+    <>
+      <b>II</b> {sealed?.cruci}
+    </>
+  )
+  const FbTitle = embedded ? 'h1' : 'h2'
 
   return (
-    <section ref={root} className={styles.root} data-live={live} aria-label="Estudio de escena: REVERENZA">
+    <section ref={root} className={styles.root} data-live={live} data-embedded={embedded ? 'true' : undefined} aria-label="Estudio de escena: REVERENZA">
       {/* ───────── Escenario con cámara (scrub) ───────── */}
       <div className={styles.stage} data-stage>
         <div className={styles.skyB} data-sky-b aria-hidden="true">
@@ -206,6 +249,7 @@ export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void
           <Image src={`${E}/fg-a.webp`} alt="" fill sizes="100vw" priority draggable={false} className={styles.paint} />
         </div>
         <div className={styles.shade} aria-hidden="true" />
+        {embedded && <div className={styles.navScrim} aria-hidden="true" />}
         {/* luz cálida que crece hacia el orbe durante el acercamiento y se apaga al entrar en la transición */}
         <div className={styles.light} data-light aria-hidden="true" />
         {/* el título va POR ENCIMA del primer plano pintado: las figuras del fresco ya no lo velan */}
@@ -221,30 +265,34 @@ export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void
           <div className={styles.sway} data-sway>
             <span className={styles.cord} aria-hidden="true" />
             <span className={styles.ring} aria-hidden="true" />
-            <Image
-              className={styles.tee}
-              src={BLAKE.src}
-              width={BLAKE.w}
-              height={BLAKE.h}
-              priority
-              draggable={false}
-              alt="Camiseta Blake Ancient, vista frontal (mockup provisional)"
-            />
+            {showBlake && (
+              <Image
+                className={styles.tee}
+                src={BLAKE.src}
+                width={BLAKE.w}
+                height={BLAKE.h}
+                priority
+                draggable={false}
+                alt="Camiseta Blake Ancient, vista frontal (mockup provisional)"
+              />
+            )}
           </div>
         </div>
         <div className={styles.g} data-g="cruci" style={{ ...ar(CRUCI), '--gl': 'var(--cr-x)', '--gt': 'var(--cr-y)' } as CSSProperties}>
           <div className={`${styles.sway} ${styles.swayB}`} data-sway>
             <span className={styles.cord} aria-hidden="true" />
             <span className={styles.ring} aria-hidden="true" />
-            <Image
-              className={styles.tee}
-              src={CRUCI.src}
-              width={CRUCI.w}
-              height={CRUCI.h}
-              priority
-              draggable={false}
-              alt="Camiseta Crucifixion, vista frontal (mockup provisional)"
-            />
+            {showCruci && (
+              <Image
+                className={styles.tee}
+                src={CRUCI.src}
+                width={CRUCI.w}
+                height={CRUCI.h}
+                priority
+                draggable={false}
+                alt="Camiseta Crucifixion, vista frontal (mockup provisional)"
+              />
+            )}
           </div>
         </div>
 
@@ -268,16 +316,14 @@ export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void
           · {CREDIT}
         </p>
         <div className={styles.ui} data-ui="s1">
-          <p className={styles.cap}>
-            <b>I</b> Blake Ancient <span>Candem · negro lavado · oversize</span>
-          </p>
+          <p className={styles.cap}>{capBlake}</p>
         </div>
         <div className={`${styles.ui} ${styles.two}`} data-ui="s2">
           <p className={styles.cap} data-cap="b">
-            <b>I</b> Blake Ancient <span>Candem · negro lavado · oversize</span>
+            {capBlake}
           </p>
           <p className={styles.cap} data-cap="c">
-            <b>II</b> Crucifixion <span>Suiza · crudo · oversize</span>
+            {capCruci}
           </p>
         </div>
         <div className={`${styles.ui} ${styles.three}`} data-ui="s3">
@@ -287,10 +333,17 @@ export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void
             <br />
             <em>Ocho prendas.</em>
           </p>
-          {!PREVIEW && (
-            <Link href="/motion-lab" prefetch={false} className={styles.back}>
-              ← Motion Lab
-            </Link>
+          {cta ? (
+            <a href={cta.href} className={styles.cta}>
+              {cta.label}
+            </a>
+          ) : (
+            !embedded &&
+            !PREVIEW && (
+              <Link href="/motion-lab" prefetch={false} className={styles.back}>
+                ← Motion Lab
+              </Link>
+            )
           )}
         </div>
       </div>
@@ -300,18 +353,18 @@ export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void
         <article className={styles.sec}>
           <Image src={`${E}/sky-a.webp`} alt="" fill sizes="100vw" className={styles.paint} />
           <Image src={`${E}/orb.webp`} alt="" width={900} height={1177} className={styles.fbOrb} />
-          <h2 className={styles.fbTitle}>REVERENZA</h2>
-          <Image className={styles.fbTee} src={BLAKE.src} width={BLAKE.w} height={BLAKE.h} alt="Camiseta Blake Ancient, vista frontal (mockup provisional)" />
-          <p className={`${styles.cap} ${styles.fbCap}`}>
-            <b>I</b> Blake Ancient <span>Candem · negro lavado · oversize</span>
-          </p>
+          <FbTitle className={styles.fbTitle}>REVERENZA</FbTitle>
+          {showBlake && (
+            <Image className={styles.fbTee} src={BLAKE.src} width={BLAKE.w} height={BLAKE.h} alt="Camiseta Blake Ancient, vista frontal (mockup provisional)" />
+          )}
+          <p className={`${styles.cap} ${styles.fbCap}`}>{capBlake}</p>
         </article>
         <article className={styles.sec}>
           <Image src={`${E}/sky-b.webp`} alt="" fill sizes="100vw" className={styles.paint} />
-          <Image className={styles.fbTee} src={CRUCI.src} width={CRUCI.w} height={CRUCI.h} alt="Camiseta Crucifixion, vista frontal (mockup provisional)" />
-          <p className={`${styles.cap} ${styles.fbCap}`}>
-            <b>II</b> Crucifixion <span>Suiza · crudo · oversize</span>
-          </p>
+          {showCruci && (
+            <Image className={styles.fbTee} src={CRUCI.src} width={CRUCI.w} height={CRUCI.h} alt="Camiseta Crucifixion, vista frontal (mockup provisional)" />
+          )}
+          <p className={`${styles.cap} ${styles.fbCap}`}>{capCruci}</p>
         </article>
         <article className={styles.sec}>
           <Image src={`${E}/sky-b.webp`} alt="" fill sizes="100vw" className={styles.paint} />
@@ -323,10 +376,17 @@ export function EditionsStudy({ onProgress }: { onProgress?: (p: number) => void
           <p className={`${styles.cap} ${styles.fbCap}`}>
             Cuatro tablas. <span>Ocho prendas.</span>
           </p>
-          {!PREVIEW && (
-            <Link href="/motion-lab" prefetch={false} className={styles.back}>
-              ← Motion Lab
-            </Link>
+          {cta ? (
+            <a href={cta.href} className={styles.back}>
+              {cta.label}
+            </a>
+          ) : (
+            !embedded &&
+            !PREVIEW && (
+              <Link href="/motion-lab" prefetch={false} className={styles.back}>
+                ← Motion Lab
+              </Link>
+            )
           )}
           <p className={styles.credit}>
             {PREVIEW && <>Vista previa experimental · </>}

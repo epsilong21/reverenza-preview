@@ -13,7 +13,8 @@ const WORDS = ['Ninguna', 'Una', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siet
  * Introducción a la colección (copy provisional = propuesta editorial, NO texto oficial de marca)
  * + índice vivo de las 8 prendas, enlazado a sus salas.
  */
-export function Collection() {
+/** `variant="flow"` (solo el flujo experimental): índice 4×2 en escritorio y arranque más cercano al umbral. Por defecto, la landing V2.5 intacta. */
+export function Collection({ variant = 'default' }: { variant?: 'default' | 'flow' }) {
   const root = useRef<HTMLElement>(null)
   const reveals = useAllReveals(garments)
   const count = garments.filter((g) => reveals[g.id].state === 'revealed').length
@@ -53,7 +54,7 @@ export function Collection() {
   }, [])
 
   return (
-    <section ref={root} id="coleccion" className={styles.section} aria-labelledby="coleccion-title">
+    <section ref={root} id="coleccion" className={variant === 'flow' ? `${styles.section} ${styles.flow}` : styles.section} aria-labelledby="coleccion-title">
       <p className={styles.eyebrow}>
         <span>01</span> La colección
       </p>
@@ -94,7 +95,7 @@ export function Collection() {
               <a href={`#prenda-${g.id}`}>
                 <span className={styles.win} data-win aria-hidden="true">
                   {r.state === 'revealed' && (
-                    <Image src={g.views.back.src} alt="" width={g.views.back.width} height={g.views.back.height} sizes="(min-width: 900px) 12vw, 44vw" loading="lazy" draggable={false} />
+                    <Image src={g.views.back.src} alt="" width={g.views.back.width} height={g.views.back.height} sizes={variant === 'flow' ? '(min-width: 700px) 22vw, 44vw' : '(min-width: 900px) 12vw, 44vw'} loading="lazy" draggable={false} />
                   )}
                 </span>
                 <span className={styles.num}>{String(i + 1).padStart(2, '0')}</span>

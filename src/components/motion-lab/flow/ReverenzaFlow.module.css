@@ -1,0 +1,21 @@
+.flow { display: block; }
+
+/* Salto «Ir a la colección»: borde derecho, vertical, siempre al alcance del pulgar/cursor mientras dura la apertura.
+   Oculto (visibility) cuando no procede → fuera del orden de tabulación. */
+.skip {
+  position: fixed; z-index: 40; right: 0; top: max(28svh, 200px); translate: 0 -50%;
+  display: none; align-items: center; justify-content: center;
+  min-width: 44px; padding: 20px 0; writing-mode: vertical-rl;
+  font: 500 11px/1 var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap;
+  color: var(--bone); text-decoration: none;
+  background: rgba(14, 9, 7, 0.5); border-left: 1px solid rgba(236, 230, 216, 0.4);
+  padding-right: max(0px, env(safe-area-inset-right));
+  opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+/* Solo existe cuando la apertura tiene cámara (data-scrub): la alternativa estática son 3 pantallas y no lo necesita */
+.flow:has([data-scrub='true']) .skip { display: inline-flex; }
+.skip[data-show='true'][data-late='false'] { opacity: 1; visibility: visible; transition-delay: 0s; }
+.skip::after { content: '↓'; margin-top: 0.8em; writing-mode: horizontal-tb; font-size: 13px; }
+.skip:focus-visible { outline: 2px solid var(--bone); outline-offset: -4px; }
+@media (hover: hover) { .skip:hover { background: rgba(14, 9, 7, 0.78); } }
+@media (prefers-reduced-motion: reduce) { .skip { transition: none; } }

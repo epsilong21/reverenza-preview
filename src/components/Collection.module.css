@@ -50,3 +50,15 @@ li[data-state='countdown'] .bar { background: repeating-linear-gradient(90deg, v
 }
 /* Móvil: las ventanas selladas son una franja baja (la intro no debe alargarse); las reveladas conservan el retrato. */
 @media (max-width: 899.98px) { li:not([data-state='revealed']) .win { aspect-ratio: 4 / 1.5; } }
+
+/* Variante del flujo experimental (/motion-lab/reverenza-flow): las prendas ganan presencia (4×2 en escritorio) y el titular arranca pegado
+   al umbral, sin el vacío de la landing. La landing V2.5 no usa .flow. */
+.flow { padding-top: clamp(1.5rem, 5svh, 3.5rem); }
+.flow .eyebrow { margin-bottom: clamp(1rem, 3cqi, 2rem); }
+.flow .statement { font-size: clamp(2.3rem, 7.6cqi, 8rem); }
+.flow .index { margin-top: clamp(2rem, 6svh, 4rem); }
+@media (min-width: 900px) {
+  .flow .index { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.8rem, 4cqi, 3rem) clamp(1rem, 2cqi, 1.8rem); }
+  .flow .name { font-size: clamp(1.25rem, 2cqi, 1.9rem); }
+  .flow .win { margin-bottom: 0.9rem; }
+}

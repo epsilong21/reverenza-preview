@@ -97,6 +97,35 @@
 .closing em { font-style: italic; opacity: 0.85; }
 .back { justify-self: start; font: 500 11px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bone); padding: 10px 0; text-shadow: 0 1px 8px rgba(10, 5, 2, 0.8); }
 .back:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
+/* ───── Embebida en la landing completa (data-embedded) ─────
+   La Nav fija ya lleva la marca: se omite la cabecera propia. Tres ajustes de empalme, todos fuera del timeline:
+   1) velo superior: la Nav usa mix-blend-mode: difference y sobre el cielo claro apenas se leía;
+   2) el borde inferior de la escena termina con el velo oscuro (alfa .74), NO en un color plano: el umbral continúa la pintura desde ahí con el mismo velo;
+   3) en móvil el título baja un poco para no tocar la Nav. */
+.root[data-embedded='true'] .meta { display: none; }
+.root[data-embedded='true'] .stage { --seam: #140c08; }
+.navScrim { display: none; }
+.root[data-embedded='true'] .navScrim { display: block; inset: 0 0 auto 0; height: clamp(84px, 15svh, 140px); pointer-events: none; background: linear-gradient(180deg, rgba(14, 8, 5, 0.8) 0%, rgba(14, 8, 5, 0.5) 45%, transparent 100%); }
+.root[data-embedded='true'] .shade { background: linear-gradient(180deg, rgba(14, 8, 5, 0.34) 0%, transparent 20%, transparent 58%, rgba(14, 8, 5, 0.66) 86%, rgba(14, 8, 5, 0.74) 100%); }
+@media (max-width: 699px), (max-aspect-ratio: 1/1) {
+  .root[data-embedded='true'] .shade { background: linear-gradient(180deg, rgba(14, 8, 5, 0.3) 0%, transparent 16%, transparent 52%, rgba(14, 8, 5, 0.76) 86%, rgba(14, 8, 5, 0.74) 100%); }
+  .root[data-embedded='true'] .navScrim { height: 72px; }
+  .root[data-embedded='true'] .title { top: calc(6svh + 24px); }
+}
+/* Salida de la última escena hacia el catálogo (solo embebida) */
+/* El cierre (frase, enlace, crédito) se desvanece según --exit (lo escribe ReverenzaFlow desde el scroll, 0 mientras el escenario está fijo) y deja de ser enfocable. */
+.root[data-embedded='true'][data-scrub='true'] .ui[data-ui='s3'], .root[data-embedded='true'][data-scrub='true'] .credit { opacity: calc(1 - var(--exit, 0)); }
+.root[data-embedded='true'][data-scrub='true'][data-exit='done'] .ui[data-ui='s3'], .root[data-embedded='true'][data-scrub='true'][data-exit='done'] .credit { visibility: hidden; }
+.cta {
+  justify-self: start; display: inline-flex; align-items: center; gap: 0.7em; min-height: 44px; margin-top: 4px;
+  font: 500 11px/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--bone); text-decoration: none;
+  border-bottom: 1px solid rgba(236, 230, 216, 0.55); text-shadow: 0 1px 8px rgba(10, 5, 2, 0.8);
+}
+.cta::after { content: '↓'; font-size: 14px; }
+/* con cámara, la salida solo existe (vista y enfocable) cuando la última escena ya se ve */
+.root[data-scrub='true']:not([data-late='true']) .cta { visibility: hidden; }
+.cta:focus-visible { outline: 2px solid var(--bone); outline-offset: 4px; }
+@media (hover: hover) { .cta:hover { border-bottom-color: var(--bone); } }
 @media (min-width: 700px) and (min-aspect-ratio: 1/1) {
   .two { grid-auto-flow: column; justify-content: start; gap: 5vw; }
   .three { bottom: 6svh; }
@@ -133,3 +162,14 @@
 .sec .back { position: absolute; right: var(--gutter); bottom: 4svh; z-index: 3; }
 
 .creditLink { pointer-events: auto; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Alternativa estática embebida en la landing: velos superior (Nav) e inferior (pie, enlace y crédito) para que se lean sobre la pintura clara,
+   y el crédito anclado abajo (sobre la regla heredada `.sec > *` quedaba flotando en mitad de la lámina). */
+/* Crédito embebido: puede partirse en dos líneas (antes se truncaba con elipsis en móvil) y su enlace siempre es pulsable */
+.root[data-embedded='true'] .credit { white-space: normal; overflow: visible; text-overflow: clip; font-size: 10px; line-height: 1.35; bottom: calc(1.2svh + env(safe-area-inset-bottom, 0px)); color: rgba(236, 230, 216, 0.78); }
+.root[data-embedded='true'] .sec::before { content: ''; position: absolute; inset: 0 0 auto 0; height: clamp(84px, 14svh, 130px); z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(14, 8, 5, 0.8) 0%, rgba(14, 8, 5, 0.5) 45%, transparent 100%); }
+.root[data-embedded='true'] .sec::after { content: ''; position: absolute; inset: auto 0 0 0; height: 36%; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 0%, rgba(14, 8, 5, 0.84) 100%); }
+.root[data-embedded='true'] .sec .credit { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 1.4svh; z-index: 4; }
+.root[data-embedded='true'] .sec .fbTitle { top: calc(8svh + 24px); }
+.root[data-embedded='true'] .sec .cap { z-index: 4; }
+.root[data-embedded='true'] .sec .back { z-index: 4; color: var(--bone); }

@@ -24,3 +24,13 @@
 }
 .links a { white-space: nowrap; }
 @media (max-width: 380px) { .links a { letter-spacing: 0.1em; padding-inline: 0.3rem; } .word { letter-spacing: 0.12em; } }
+
+/* Tono contextual (opcional, solo /motion-lab/reverenza-flow): sin data-tone nada de esto aplica. */
+.nav[data-tone] { mix-blend-mode: normal; transition: color 0.45s ease; }
+.nav[data-tone]::before { content: ''; position: absolute; inset: 0 0 -14px 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 0.45s ease;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bone) 96%, transparent) 0%, color-mix(in srgb, var(--bone) 92%, transparent) 62%, transparent 100%); }
+.nav[data-tone='dark'] { color: var(--bone); text-shadow: 0 1px 12px rgb(10 5 2 / 0.75); }
+.nav[data-tone='light'] { color: var(--ink); }
+.nav[data-tone='light']::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .nav[data-tone], .nav[data-tone]::before { transition: none; } }
+.nav[data-tone='dark']::before { opacity: 1; inset: 0 0 -18px 0; background: linear-gradient(180deg, rgb(14 8 5 / 0.55) 0%, rgb(14 8 5 / 0.28) 55%, transparent 100%); }

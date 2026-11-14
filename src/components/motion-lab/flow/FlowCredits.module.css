@@ -1,0 +1,4 @@
+.credits { background: var(--ink); color: rgb(236 230 216 / 0.82); padding: 1.4rem var(--gutter) 0; }
+.credits p { margin: 0; font: 400 11px/1.55 var(--font-mono); letter-spacing: 0.04em; overflow-wrap: anywhere; }
+.credits a { color: inherit; text-underline-offset: 2px; }
+.credits a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
