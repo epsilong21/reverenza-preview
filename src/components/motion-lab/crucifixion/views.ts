@@ -1,3 +1,4 @@
+import { IS_PRESENTATION } from '@/lib/mode'
 /**
  * CRUCIFIXION V1.4 — contenido de las vistas (datos, sin presentación).
  * Todo texto sale de la ficha técnica (`garments.ts`, `docs/reverenza-fichas.md`) o de lo que dice la propia estampa/etiqueta.
@@ -98,4 +99,5 @@ export const DETAILS: Record<Face, readonly ViewId[]> = {
 }
 
 /** Regreso a la colección: la sala de Crucifixion dentro del flujo experimental. */
-export const BACK_TO_COLLECTION = '/motion-lab/reverenza-flow#prenda-crucifixion'
+/** En modo presentación la landing vive en `/`; en modo programado, en el flujo experimental. Siempre se vuelve a la lámina de la prenda. */
+export const BACK_TO_COLLECTION = IS_PRESENTATION ? '/#prenda-crucifixion' : '/motion-lab/reverenza-flow#prenda-crucifixion'

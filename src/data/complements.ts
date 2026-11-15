@@ -5,6 +5,8 @@
  *   ~850–930 px de largo: no se muestran por encima de ese tamaño.
  * ⚠ Sin precios, disponibilidad ni fechas: no existen datos para las tablas.
  */
+import { withBase } from '@/lib/publicPath'
+
 export interface Complement {
   id: string
   name: string
@@ -18,7 +20,7 @@ export interface Complement {
   sameArtAs?: { id: string; label: string }
 }
 
-export const complements: Complement[] = [
+export const complements: Complement[] = withBase([
   {
     id: 'medusa', name: 'Medusa', kind: 'Tabla de skate',
     image: { src: '/prototype/medusa.webp', width: 880, height: 212, prototype: true },
@@ -45,4 +47,4 @@ export const complements: Complement[] = [
     desc: 'MNFSTO en gótica y 1794 en rojo; la figura de la obra se repite a ambos lados sobre fondo negro.',
     sameArtAs: { id: 'blake-ancient', label: 'Prenda I · Blake Ancient' },
   },
-]
+])

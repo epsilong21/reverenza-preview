@@ -65,8 +65,8 @@ export default function Page() {
 
         <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', margin: '1.6em 0 0.4em' }}>Material de MANIFESTO (provisional)</h2>
         <p>
-          Las camisetas (Blake Ancient y Crucifixion) son <strong>mockups provisionales</strong> extraídos de la ficha técnica de la colección, y las cuatro
-          tablas son recortes provisionales de la propia marca. Marca, nombre y composición: © MNFSTO — ART DEPT. La licencia CC BY-SA no se extiende a este material.
+          Las ocho prendas de REVERENZA son <strong>mockups provisionales</strong> extraídos de la ficha técnica de la colección (no son fotografía final), y las cuatro
+          tablas de skate son recortes provisionales de la propia marca. Marca, nombre y composición: © MNFSTO — ART DEPT. La licencia CC BY-SA no se extiende a este material.
         </p>
 
         <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', margin: '1.6em 0 0.4em' }}>Pendiente de revisión de derechos</h2>
@@ -76,7 +76,7 @@ export default function Page() {
         </p>
 
         <p style={{ marginTop: '2.4em' }}>
-          <Link className={linkCls} href="/motion-lab/editions-study" prefetch={false}>← Volver a la experiencia</Link>
+          <Link className={linkCls} href="/" prefetch={false}>← Volver a la colección</Link>
         </p>
       </div>
     </main>

@@ -6,6 +6,8 @@
  * ⚠ IMÁGENES = mockups del PDF (material PROVISIONAL, no fotografía final). Ver scripts/extract-reverenza.mjs.
  * ⚠ `plannedUnits` es producción PLANIFICADA, no stock en venta. `internal.*` NO se muestra en la web.
  */
+import { withBase } from '@/lib/publicPath'
+
 export type RevealEffect = 'aperture' | 'curtain' | 'iris' | 'diagonal'
 export type RoomLayout = 'center' | 'left' | 'right'
 
@@ -45,6 +47,12 @@ export interface PlateDetail {
   size: number
 }
 
+/** Imagen de detalle de la ficha, con pie fiel a lo que muestra (sin inventar). */
+export interface GalleryImage extends GarmentImage {
+  alt: string
+  caption: string
+}
+
 export interface GarmentImage {
   src: string
   width: number
@@ -78,6 +86,10 @@ export interface Garment {
   revealAt: string | null
   theme: { bg: string; fg: string; accent: string }
   presentation: { layout: RoomLayout; effect: RevealEffect; plate?: PlateSpec }
+  /** Datos de la ficha que la marca debe confirmar (se muestran como «por confirmar», nunca se resuelven por suposición). */
+  pending?: string[]
+  /** Imágenes de la propia ficha (insumos y estampas, public/reverenza/assets/<prenda>/detail-*.webp) para la presentación sencilla. */
+  gallery?: GalleryImage[]
   /** Enlace comercial opcional (no hay ninguno confirmado). */
   href?: string
 }
@@ -98,7 +110,7 @@ const imgs = (slug: string, f: [number, number], b: [number, number]) => ({
 export const COLLECTION_NAME = 'REVERENZA'
 export const BRAND = 'MNFSTO — ART DEPT'
 
-export const garments: Garment[] = [
+export const garments: Garment[] = withBase([
   {
     id: 'blake-ancient',
     order: 1,
@@ -266,7 +278,7 @@ export const garments: Garment[] = [
     fit: 'Oversize',
     teaser: 'Prenda 04',
     fabric: { name: 'Suiza', color: '#14181b' },
-    views: imgs('saint-peter', [935, 1032], [897, 974]),
+    views: assetViews('saint-peter', [1252, 1380], [1271, 1380]),
     print: {
       front: 'Texto sólido en semialta y demás detalles en plano.',
       back: 'Texto sólido en semialta (con efecto).',
@@ -282,8 +294,14 @@ export const garments: Garment[] = [
     ],
     plannedUnits: 110,
     internal: { note: 'Discrepancia en la ficha: aplique de cuero "negro" (detalles) vs "vainilla" (pie de insumos).' },
+    pending: ['Color del aplique de cuero: la ficha indica negro en los detalles y vainilla en los insumos.'],
     revealAt: '2026-11-15T19:00:00Z', // DEMO
     theme: { bg: '#bfc3c2', fg: '#0e1112', accent: '#4a5558' },
+    gallery: [
+      { src: '/reverenza/assets/saint-peter/detail-02-print-front-art.webp', width: 1190, height: 1241, caption: 'Obra delantera (tono sobre tono)', alt: 'Obra delantera de Saint Peter: manos, de la pintura de Ribera (recorte de la ficha técnica)' },
+      { src: '/reverenza/assets/saint-peter/detail-03-print-back-text.webp', width: 1078, height: 318, caption: 'Texto trasero', alt: 'Texto trasero de Saint Peter: Penitent Saint Peter, Jusepe de Ribera (recorte de la ficha técnica)' },
+      { src: '/reverenza/assets/saint-peter/detail-04-label-leather-patch.webp', width: 800, height: 533, caption: 'Aplique de cuero', alt: 'Aplique de cuero MANIFESTO Art Dept. de Saint Peter (imagen de la ficha técnica)' },
+    ],
     presentation: { layout: 'center', effect: 'diagonal' },
   },
   {
@@ -295,7 +313,7 @@ export const garments: Garment[] = [
     fit: 'Regular',
     teaser: 'Prenda 05',
     fabric: { name: 'Suiza', color: '#728189' },
-    views: imgs('madonna', [926, 1049], [1002, 1090]),
+    views: assetViews('madonna', [1218, 1380], [1270, 1380]),
     print: {
       front: 'Texto blanco en semialta; obra de tacto suave.',
       back: 'Texto en semialta; obra de tacto suave.',
@@ -313,6 +331,11 @@ export const garments: Garment[] = [
     plannedUnits: 110,
     revealAt: '2026-11-19T19:00:00Z', // DEMO
     theme: { bg: '#0e1b2a', fg: '#ece4d0', accent: '#d9a441' },
+    gallery: [
+      { src: '/reverenza/assets/madonna/detail-02-print-back.webp', width: 1060, height: 1331, caption: 'Obra trasera · Dalí, La Madonna de Port Lligat', alt: 'Obra trasera de Madonna (recorte de la ficha técnica)' },
+      { src: '/reverenza/assets/madonna/detail-01-print-front.webp', width: 938, height: 524, caption: 'Estampado delantero', alt: 'Estampado delantero de Madonna: MANIFESTO con figuras en espejo (recorte de la ficha técnica)' },
+      { src: '/reverenza/assets/madonna/detail-03-label-leather-patch.webp', width: 800, height: 534, caption: 'Aplique de cuero', alt: 'Aplique de cuero MANIFESTO Art Dept. de Madonna (imagen de la ficha técnica)' },
+    ],
     presentation: { layout: 'right', effect: 'iris' },
   },
   {
@@ -324,7 +347,7 @@ export const garments: Garment[] = [
     fit: 'Regular',
     teaser: 'Prenda 06',
     fabric: { name: 'Suiza', color: '#d9d1be' },
-    views: imgs('pedreria', [1162, 1256], [1082, 1205]),
+    views: assetViews('pedreria', [1277, 1380], [1238, 1380]),
     print: {
       front: 'Texto negro sólido en semialta; texto desgastado en plano.',
       back: 'Texto negro sólido en semialta; texto desgastado con pedrería negra.',
@@ -342,6 +365,11 @@ export const garments: Garment[] = [
     plannedUnits: 110,
     revealAt: '2026-11-24T19:00:00Z', // DEMO
     theme: { bg: '#0d0d0d', fg: '#e9e4d6', accent: '#a7a7a7' },
+    gallery: [
+      { src: '/reverenza/assets/pedreria/detail-02-print-back.webp', width: 1016, height: 1010, caption: 'Estampado trasero · pedrería', alt: 'Estampado trasero de Pedrería: MNF/STO en pedrería (recorte de la ficha técnica)' },
+      { src: '/reverenza/assets/pedreria/detail-01-print-front.webp', width: 494, height: 450, caption: 'Estampado delantero', alt: 'Estampado delantero de Pedrería: MNF/STO (recorte de la ficha técnica)' },
+      { src: '/reverenza/assets/pedreria/detail-04-label-leather-patch.webp', width: 800, height: 533, caption: 'Aplique de cuero', alt: 'Aplique de cuero MANIFESTO Art Dept. de Pedrería (imagen de la ficha técnica)' },
+    ],
     presentation: { layout: 'left', effect: 'curtain' },
   },
   {
@@ -353,7 +381,7 @@ export const garments: Garment[] = [
     fit: 'Oversize',
     teaser: 'Prenda 07',
     fabric: { name: 'Guadua', color: '#c7c2bb' },
-    views: imgs('cortes', [1560, 1202], [1561, 1178]),
+    views: assetViews('cortes', [1288, 993], [1288, 972]),
     print: {
       front: 'Texto gris en semialta.',
       back: 'Texto gris en semialta.',
@@ -363,6 +391,11 @@ export const garments: Garment[] = [
     plannedUnits: 110,
     revealAt: null, // fecha por confirmar → "Próximamente"
     theme: { bg: '#2a2522', fg: '#e6dfd3', accent: '#cbbba5' },
+    gallery: [
+      { src: '/reverenza/assets/cortes/detail-02-print-back.webp', width: 1008, height: 278, caption: 'Texto trasero', alt: 'Texto trasero de Cortes: REVERENZA, MSTO since 2021 (recorte de la ficha técnica)' },
+      { src: '/reverenza/assets/cortes/detail-01-print-front.webp', width: 554, height: 176, caption: 'Texto delantero', alt: 'Texto delantero de Cortes: MANIFESTO Art dept. (recorte de la ficha técnica)' },
+      { src: '/reverenza/assets/cortes/detail-03-label-leather-patch.webp', width: 800, height: 534, caption: 'Aplique de cuero', alt: 'Aplique de cuero MANIFESTO Art Dept. de Cortes (imagen de la ficha técnica)' },
+    ],
     presentation: { layout: 'center', effect: 'aperture' },
   },
   {
@@ -374,14 +407,17 @@ export const garments: Garment[] = [
     fit: 'Mesh',
     teaser: 'Prenda 08',
     fabric: { name: 'Padua', color: '#050505' },
-    views: imgs('mesh-negra', [849, 1052], [641, 766]),
+    views: assetViews('mesh-negra', [1112, 1380], [959, 1148]),
     print: { front: 'Texto sólido en semialta.', sleeve: false },
     details: ['Marquilla principal', 'Rubber en goma', 'Instrucciones de lavado', 'Costuras premium'],
     plannedUnits: 110,
     revealAt: null, // fecha por confirmar
     theme: { bg: '#e4dfd5', fg: '#0b0a09', accent: '#2b2b2b' },
+    gallery: [
+      { src: '/reverenza/assets/mesh-negra/detail-01-label-rubber-patch.webp', width: 800, height: 533, caption: 'Rubber en goma', alt: 'Rubber en goma negro MANIFESTO de Mesh negra (imagen de la ficha técnica)' },
+    ],
     presentation: { layout: 'right', effect: 'diagonal' },
   },
-]
+])
 
 export const garmentById = (id: string) => garments.find((g) => g.id === id)

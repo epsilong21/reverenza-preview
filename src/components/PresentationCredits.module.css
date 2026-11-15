@@ -1,0 +1,6 @@
+.section { background: var(--ink); color: rgb(236 230 216 / 0.86); padding: clamp(2.5rem, 7svh, 4rem) var(--gutter) 1.5rem; }
+.title { margin: 0 0 1rem; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; }
+.section ul { margin: 0; padding-left: 1.1em; list-style: disc; max-width: 72ch; display: grid; gap: 0.5rem; font: 400 0.8rem/1.55 var(--font-mono); letter-spacing: 0.02em; overflow-wrap: anywhere; }
+.section p { margin: 1.2rem 0 0; font: 400 0.8rem/1.5 var(--font-mono); }
+.section a { color: inherit; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
+.section a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

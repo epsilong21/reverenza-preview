@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { useEffect, useRef } from 'react'
 import { BRAND, COLLECTION_NAME, garments } from '@/data/garments'
 import { getGsap } from '@/lib/gsap'
+import { IS_PRESENTATION } from '@/lib/mode'
 import { splitRemaining } from '@/lib/reveal'
 import { useAllReveals } from '@/lib/useReveal'
 import styles from './Collection.module.css'
@@ -13,6 +14,7 @@ const WORDS = ['Ninguna', 'Una', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siet
  * Introducción a la colección (copy provisional = propuesta editorial, NO texto oficial de marca)
  * + índice vivo de las 8 prendas, enlazado a sus salas.
  */
+/** En modo presentación (ver src/lib/mode.ts) el titular, el índice y el estado cambian: las ocho prendas están a la vista, sin cuentas ni «próximamente». */
 /** `variant="flow"` (solo el flujo experimental): índice 4×2 en escritorio y arranque más cercano al umbral. Por defecto, la landing V2.5 intacta. */
 export function Collection({ variant = 'default' }: { variant?: 'default' | 'flow' }) {
   const root = useRef<HTMLElement>(null)
@@ -67,35 +69,50 @@ export function Collection({ variant = 'default' }: { variant?: 'default' | 'flo
         <span className={styles.line} data-line style={{ '--d': 1 } as React.CSSProperties}>
           <span>Ocho prendas.</span>
         </span>
-        <span className={styles.line} data-line style={{ '--d': 2 } as React.CSSProperties}>
-          <span>
-            {WORDS[count]} {count === 1 ? 'está' : 'están'} a la vista.
+        {IS_PRESENTATION ? (
+          <span className={styles.line} data-line style={{ '--d': 2 } as React.CSSProperties}>
+            <span>Una colección.</span>
           </span>
-        </span>
-        <span className={styles.line} data-line style={{ '--d': 3 } as React.CSSProperties}>
-          <span>El resto llega con fecha.</span>
-        </span>
+        ) : (
+          <>
+            <span className={styles.line} data-line style={{ '--d': 2 } as React.CSSProperties}>
+              <span>
+                {WORDS[count]} {count === 1 ? 'está' : 'están'} a la vista.
+              </span>
+            </span>
+            <span className={styles.line} data-line style={{ '--d': 3 } as React.CSSProperties}>
+              <span>El resto llega con fecha.</span>
+            </span>
+          </>
+        )}
       </h2>
-      <p className={styles.lede}>{BRAND}. Cada prenda se revela por separado; entra en cada una para ver su frente, su espalda y su ficha.</p>
+      <p className={styles.lede}>
+        {BRAND}.{' '}
+        {IS_PRESENTATION
+          ? 'Elige una prenda para ver su frente, su espalda y su ficha técnica.'
+          : 'Cada prenda se revela por separado; entra en cada una para ver su frente, su espalda y su ficha.'}
+      </p>
 
-      <ol className={styles.index} data-index aria-label="Índice de prendas">
+      <ol className={styles.index} data-index data-presentation={IS_PRESENTATION || undefined} aria-label="Catálogo de prendas">
         {garments.map((g, i) => {
           const r = reveals[g.id]
           const { days, hours } = splitRemaining(r.remainingMs)
           const status =
-            r.state === 'revealed'
-              ? 'Revelada'
-              : r.state === 'soon'
-                ? 'Próximamente'
-                : r.intense
-                  ? `${String(days * 24 + hours).padStart(2, '0')} h`
-                  : `${days} d ${hours} h`
+            IS_PRESENTATION
+              ? `${g.fit === 'Mesh' ? 'Mesh femenina' : g.fit} · ${g.fabric.name}`
+              : r.state === 'revealed'
+                ? 'Revelada'
+                : r.state === 'soon'
+                  ? 'Próximamente'
+                  : r.intense
+                    ? `${String(days * 24 + hours).padStart(2, '0')} h`
+                    : `${days} d ${hours} h`
           return (
             <li key={g.id} data-state={r.state} data-line style={{ '--d': 4 + i * 0.4 } as React.CSSProperties}>
               <a href={`#prenda-${g.id}`}>
-                <span className={styles.win} data-win aria-hidden="true">
+                <span className={styles.win} data-win aria-hidden="true" style={IS_PRESENTATION ? ({ '--panel': g.theme.bg } as React.CSSProperties) : undefined}>
                   {r.state === 'revealed' && (
-                    <Image src={g.views.back.src} alt="" width={g.views.back.width} height={g.views.back.height} sizes={variant === 'flow' ? '(min-width: 700px) 22vw, 44vw' : '(min-width: 900px) 12vw, 44vw'} loading="lazy" draggable={false} />
+                    <Image src={IS_PRESENTATION ? g.views.front.src : g.views.back.src} alt="" width={IS_PRESENTATION ? g.views.front.width : g.views.back.width} height={IS_PRESENTATION ? g.views.front.height : g.views.back.height} sizes={variant === 'flow' ? '(min-width: 700px) 22vw, 44vw' : '(min-width: 900px) 12vw, 44vw'} loading="lazy" draggable={false} />
                   )}
                 </span>
                 <span className={styles.num}>{String(i + 1).padStart(2, '0')}</span>

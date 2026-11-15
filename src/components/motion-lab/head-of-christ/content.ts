@@ -1,3 +1,4 @@
+import { IS_PRESENTATION } from '@/lib/mode'
 /**
  * HEAD OF CHRIST V1.6 — «La imagen y su ausencia». Contenido y geometría (datos, sin presentación).
  *
@@ -100,4 +101,5 @@ export const FRAGMENTS: readonly Fragment[] = [
 ]
 
 /** Regreso a la colección: la sala de Head of Christ dentro del flujo experimental (sin integración automática). */
-export const BACK_TO_COLLECTION = '/motion-lab/reverenza-flow#prenda-head-of-christ'
+/** En modo presentación la landing vive en `/`; en modo programado, en el flujo experimental. Siempre se vuelve a la lámina de la prenda. */
+export const BACK_TO_COLLECTION = IS_PRESENTATION ? '/#prenda-head-of-christ' : '/motion-lab/reverenza-flow#prenda-head-of-christ'

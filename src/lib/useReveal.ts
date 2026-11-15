@@ -1,6 +1,7 @@
 'use client'
 import { useClock } from './clock'
-import { resolveReveal, type RevealInfo } from './reveal'
+import { REVERENZA_MODE } from './mode'
+import { resolveRevealInMode, type RevealInfo } from './reveal'
 
 /** Cualquier cosa revelable en el tiempo: prendas hoy, otras colecciones mañana. */
 export interface Revealable {
@@ -22,7 +23,7 @@ export function revealAtMsOf(item: Revealable, overrides: Readonly<Record<string
 export function useReveal(item: Revealable): ItemReveal {
   const { now, overrides } = useClock()
   const revealAtMs = revealAtMsOf(item, overrides)
-  return { ...resolveReveal(revealAtMs, now), revealAtMs, now }
+  return { ...resolveRevealInMode(revealAtMs, now, REVERENZA_MODE), revealAtMs, now }
 }
 
 /** Estados de todos los elementos (contadores globales, índice, agenda). */
@@ -31,7 +32,7 @@ export function useAllReveals(list: readonly Revealable[]): Record<string, ItemR
   const out: Record<string, ItemReveal> = {}
   for (const p of list) {
     const revealAtMs = revealAtMsOf(p, overrides)
-    out[p.id] = { ...resolveReveal(revealAtMs, now), revealAtMs, now }
+    out[p.id] = { ...resolveRevealInMode(revealAtMs, now, REVERENZA_MODE), revealAtMs, now }
   }
   return out
 }

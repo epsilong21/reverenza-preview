@@ -7,6 +7,9 @@
     "build": "next build",
     "preview": "node scripts/serve-out.mjs out 4100",
     "test:reveal": "node scripts/test-reveal.mts",
+    "test:presentation": "node scripts/test-presentation.mjs",
+    "build:presentation": "node scripts/build-presentation.mjs",
+    "build:pages": "node scripts/build-presentation.mjs /reverenza-preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },

@@ -74,6 +74,8 @@ Nota de entorno (10/11-nov-2026): el puerto 4100 lo ocupaba un `next dev` ajeno 
 
 **V2.4 (sin aprobar):** instalación sticky+scrub de las 4 tablas (muro con profundidad CSS, <dialog> de vista de cerca, versión móvil/reducida estática). Detalle y recursos que faltan en `docs/direccion-v2.4.md`. Respaldo previo: `assets-src/backup-pre-v2.4/` (ignorado).
 
+**Presentación V2 (rama `feature/reverenza-presentation-all8`):** modo de build `REVERENZA_MODE=presentation` (ocho prendas reveladas, sin contadores ni Agenda) y `scheduled` (original). Landing = apertura Flow + catálogo + 8 prendas (3 láminas + 5 `GarmentSheet`) + complementos + info + créditos; se publica con `npm run build:pages` en `epsilong21/reverenza-preview`. Detalle en `docs/presentacion-v2.md`. Sin merge a main.
+
 ## 14. Pendiente
 - **Decisión del propietario sobre la dirección V2** (hero, lámina, revelación). Si se aprueba: extender `plate` a las otras 6 prendas (criterios en `docs/direccion-artistica.md`), rehacer `Collection`/`Agenda`/cierre con el mismo lenguaje (marcos, numerales), retirar las salas V1.
 - Ritmo: la lámina revelada ocupa 300svh y la sellada 150svh; el hero 240svh. Ajustar tras recorrerlo.

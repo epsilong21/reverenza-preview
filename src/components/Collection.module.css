@@ -62,3 +62,9 @@ li[data-state='countdown'] .bar { background: repeating-linear-gradient(90deg, v
   .flow .name { font-size: clamp(1.25rem, 2cqi, 1.9rem); }
   .flow .win { margin-bottom: 0.9rem; }
 }
+
+/* Modo presentación: catálogo con el FRENTE completo de cada prenda (sin recorte ni zoom), sobre el color de ambiente de su ficha. */
+.index[data-presentation] .win { background: var(--panel, #14100c); outline: 0; }
+.index[data-presentation] .win img { object-fit: contain; object-position: 50% 50%; scale: none; padding: 7%; filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.25)); }
+.index[data-presentation] li .status { opacity: 0.75; color: inherit; }
+.index[data-presentation] li .bar { background: var(--blood); opacity: 1; }

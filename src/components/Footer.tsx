@@ -1,4 +1,5 @@
 import { BRAND, COLLECTION_NAME } from '@/data/garments'
+import { IS_PRESENTATION } from '@/lib/mode'
 import styles from './Footer.module.css'
 
 /** Cierre editorial. Los enlaces futuros (tienda, redes) se añaden en <ul> cuando existan; no se inventan. */
@@ -10,7 +11,7 @@ export function Footer() {
       </p>
       <div className={styles.row}>
         <p>{BRAND}</p>
-        <p>Prototipo · mockups provisionales</p>
+        <p>{IS_PRESENTATION ? 'Vista previa de presentación · mockups provisionales' : 'Prototipo · mockups provisionales'}</p>
         {/* Espacio reservado para enlaces futuros (sin destinos inventados). */}
         <ul className={styles.links} aria-label="Enlaces (próximamente)" />
       </div>

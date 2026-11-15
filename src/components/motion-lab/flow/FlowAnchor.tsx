@@ -12,8 +12,8 @@ import { getGsap } from '@/lib/gsap'
  * Con el destino ya alineado, recibe foco lógico (sin provocar otro salto).
  */
 /** Progreso «asentado» de la lámina (Plate) en el que ya se ven título y prenda. */
-// Mismos valores que `FLOW` de Plate.tsx: fragment (Crucifixion) 0.3, plate (Head of Christ) 0.26.
-const SETTLED: Record<string, number> = { 'prenda-crucifixion': 0.3, 'prenda-head-of-christ': 0.26 }
+// Mismos valores que `FLOW` de Plate.tsx: fragment (Crucifixion) 0.3, plate (Blake Ancient, Head of Christ) 0.26.
+const SETTLED: Record<string, number> = { 'prenda-blake-ancient': 0.26, 'prenda-crucifixion': 0.3, 'prenda-head-of-christ': 0.26 }
 
 export function FlowAnchor() {
   useEffect(() => {
@@ -80,6 +80,29 @@ export function FlowAnchor() {
       cancel()
       evts.forEach((e) => window.removeEventListener(e, cancel))
     }
+  }, [])
+
+  // Enlaces internos (Nav «Prendas», catálogo, navegación entre prendas): el salto nativo aterriza en el progreso 0 de la lámina (un marco casi vacío).
+  // Con la coreografía de scroll activa se aterriza en su punto «asentado», igual que al cargar con #ancla. Sin ella (movimiento reducido,
+  // pantallas bajas) o con modificadores, el comportamiento nativo no se toca. La página ya está montada: basta una medición, sin bucle de estabilidad.
+  useEffect(() => {
+    const LIVE = '(prefers-reduced-motion: no-preference) and (min-height: 561px)'
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const a = (e.target as Element | null)?.closest?.('a[href^="#prenda-"]')
+      if (!a) return
+      const id = decodeURIComponent((a.getAttribute('href') ?? '').slice(1))
+      const settle = SETTLED[id] ?? 0
+      const el = document.getElementById(id)
+      if (!settle || !el || !window.matchMedia(LIVE).matches) return
+      e.preventDefault()
+      window.history.pushState(null, '', `#${id}`)
+      window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top + settle * Math.max(0, el.offsetHeight - window.innerHeight), behavior: 'instant' as ScrollBehavior })
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1')
+      el.focus({ preventScroll: true })
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
   }, [])
 
   return null

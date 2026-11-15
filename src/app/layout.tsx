@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Archivo, Bodoni_Moda, IBM_Plex_Mono } from 'next/font/google'
+import { IS_PRESENTATION } from '@/lib/mode'
 import './globals.css'
 
 const bodoni = Bodoni_Moda({
@@ -17,13 +18,17 @@ const plexMono = IBM_Plex_Mono({
   weight: ['400', '500'],
 })
 
+const DESC = IS_PRESENTATION
+  ? 'REVERENZA: ocho prendas de MNFSTO — ART DEPT. Vista previa de la colección completa.'
+  : 'REVERENZA: ocho prendas de MNFSTO — ART DEPT, reveladas una a una.'
+
 export const metadata: Metadata = {
   title: 'REVERENZA — MNFSTO ART DEPT',
-  description: 'REVERENZA: ocho prendas de MNFSTO — ART DEPT, reveladas una a una.',
+  description: DESC,
   robots: { index: false, follow: false }, // prototipo: no indexar hasta publicar
   openGraph: {
     title: 'REVERENZA — MNFSTO ART DEPT',
-    description: 'REVERENZA: ocho prendas de MNFSTO — ART DEPT, reveladas una a una.',
+    description: DESC,
     type: 'website',
   },
 }

@@ -19,6 +19,9 @@ export interface RevealInfo {
   intense: boolean
 }
 
+/** Modo de la landing (ver src/lib/mode.ts). `presentation` = todo revelado; `scheduled` = por fechas. */
+export type ReverenzaMode = 'presentation' | 'scheduled'
+
 export function resolveReveal(revealAtMs: number | null, now: number): RevealInfo {
   if (revealAtMs === null || Number.isNaN(revealAtMs)) {
     return { state: 'soon', remainingMs: 0, intense: false }
@@ -26,6 +29,15 @@ export function resolveReveal(revealAtMs: number | null, now: number): RevealInf
   const remainingMs = revealAtMs - now
   if (remainingMs <= 0) return { state: 'revealed', remainingMs: 0, intense: false }
   return { state: 'countdown', remainingMs, intense: remainingMs <= INTENSE_WINDOW_MS }
+}
+
+/**
+ * Estado según el MODO. `scheduled` = `resolveReveal` sin cambios. `presentation` = siempre `revealed`, sin tocar las fechas
+ * (`revealAt` sigue en los datos y el reloj sigue existiendo: volver a `scheduled` es cambiar una variable de build).
+ */
+export function resolveRevealInMode(revealAtMs: number | null, now: number, mode: ReverenzaMode): RevealInfo {
+  if (mode === 'presentation') return { state: 'revealed', remainingMs: 0, intense: false }
+  return resolveReveal(revealAtMs, now)
 }
 
 export interface Remaining {
