@@ -11,8 +11,9 @@ import { getGsap } from '@/lib/gsap'
  * Si la persona toca, rueda o usa el teclado, se cancela de inmediato (nunca se pelea con el scroll del usuario).
  * Con el destino ya alineado, recibe foco lógico (sin provocar otro salto).
  */
-/** Progreso «asentado» de la lámina (Plate, variante fragment) en el que ya se ven título y prenda. */
-const SETTLED: Record<string, number> = { 'prenda-crucifixion': 0.3 }
+/** Progreso «asentado» de la lámina (Plate) en el que ya se ven título y prenda. */
+// Mismos valores que `FLOW` de Plate.tsx: fragment (Crucifixion) 0.3, plate (Head of Christ) 0.26.
+const SETTLED: Record<string, number> = { 'prenda-crucifixion': 0.3, 'prenda-head-of-christ': 0.26 }
 
 export function FlowAnchor() {
   useEffect(() => {

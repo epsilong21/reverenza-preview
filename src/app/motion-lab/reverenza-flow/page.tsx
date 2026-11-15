@@ -9,6 +9,7 @@ import type { NavLink } from '@/components/Nav'
 import { CrucifixionEntry } from '@/components/motion-lab/flow/CrucifixionEntry'
 import { FlowAnchor } from '@/components/motion-lab/flow/FlowAnchor'
 import { FlowNav } from '@/components/motion-lab/flow/FlowNav'
+import { HeadOfChristEntry } from '@/components/motion-lab/flow/HeadOfChristEntry'
 import { FlowCredits } from '@/components/motion-lab/flow/FlowCredits'
 import { ReverenzaFlow } from '@/components/motion-lab/flow/ReverenzaFlow'
 import { garments } from '@/data/garments'
@@ -45,6 +46,7 @@ export default function Page() {
           <Fragment key={g.id}>
           <GarmentRoom garment={g} />
           {g.id === 'crucifixion' && <CrucifixionEntry />}
+          {g.id === 'head-of-christ' && <HeadOfChristEntry />}
         </Fragment>
         ))}
         <Agenda />
