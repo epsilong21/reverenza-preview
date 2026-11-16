@@ -9,6 +9,9 @@
   margin: 0 0 clamp(1rem, 3cqi, 2rem); display: flex; justify-content: space-between; gap: 1rem;
   font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
 }
+/* a 320 px «PRENDA 04 / 08» se partía en dos líneas: el número no se parte, el tipo de prenda sí puede envolverse (a la derecha) */
+.kicker > span:first-child { white-space: nowrap; }
+.kicker > span:last-child { text-align: right; }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.5rem, 5cqi, 3rem); }
 
 .figure { display: grid; gap: 0.8rem; align-content: start; }
@@ -16,8 +19,24 @@
   position: relative; background: var(--panel); aspect-ratio: 4 / 5; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   padding: 7%; overflow: clip;
 }
-.shot { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.28)); user-select: none; -webkit-user-drag: none; }
-.shot[hidden] { display: none; }
+/* Las dos vistas se apilan en la misma celda; solo la activa es visible. Frente = «a la izquierda», espalda = «a la derecha»: al cambiar,
+   la saliente se desplaza un poco hacia su lado y la entrante llega desde el suyo (transform + opacity, sin deformar). */
+.stage { grid-area: 1 / 1; min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.shot {
+  grid-area: 1 / 1; display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.28));
+  user-select: none; -webkit-user-drag: none;
+  opacity: 0; visibility: hidden; transform: translate3d(var(--x, 0), 0, 0) scale(0.985);
+}
+.shot[data-side='front'] { --x: calc(var(--mo-swap-x) * -1); }
+.shot[data-side='back'] { --x: var(--mo-swap-x); }
+.shot[data-active='true'] { opacity: 1; visibility: visible; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* cruce sin valle: la entrante empieza ya (ease-out) y la saliente aguanta un instante antes de apagarse (lineal);
+     a mitad del cruce la prenda sigue ~90 % opaca (antes, con 160/80 ms, caía a ~35 % y se veía el panel vacío) */
+  .shot { transition: opacity 240ms linear 60ms, transform var(--mo-dur-swap) var(--mo-ease), visibility 0s linear var(--mo-dur-swap); }
+  .shot[data-active='true'] { transition: opacity 300ms ease-out, transform var(--mo-dur-swap) var(--mo-ease), visibility 0s; }
+  .toggle button { transition: background-color var(--mo-dur-hover) ease, color var(--mo-dur-hover) ease; }
+}
 
 .toggle { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--ink); }
 .toggle button {

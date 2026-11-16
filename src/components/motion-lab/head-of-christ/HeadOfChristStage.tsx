@@ -60,7 +60,7 @@ export function HeadOfChristStage() {
   useStickyProgress(hero)
 
   useEffect(() => {
-    document.title = 'Head of Christ — REVERENZA (experimento V1.6.1)'
+    document.title = 'Head of Christ — REVERENZA · MNFSTO ART DEPT'
     if (!window.location.hash) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
     const t = window.setTimeout(() => setReady(true), 2600) // tope por si la red va lenta
     return () => window.clearTimeout(t)

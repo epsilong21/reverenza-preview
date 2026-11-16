@@ -76,6 +76,8 @@ Nota de entorno (10/11-nov-2026): el puerto 4100 lo ocupaba un `next dev` ajeno 
 
 **Presentación V2 (rama `feature/reverenza-presentation-all8`):** modo de build `REVERENZA_MODE=presentation` (ocho prendas reveladas, sin contadores ni Agenda) y `scheduled` (original). Landing = apertura Flow + catálogo + 8 prendas (3 láminas + 5 `GarmentSheet`) + complementos + info + créditos; se publica con `npm run build:pages` en `epsilong21/reverenza-preview`. Detalle en `docs/presentacion-v2.md`. Sin merge a main.
 
+**Motion V1 + V1.1 (rama `feature/reverenza-garment-motion`, aprobada visualmente por el propietario como versión de presentación; sin merge a main):** lenguaje de movimiento común para las ocho prendas (tokens `--mo-*` en `globals.css`, `data-enter` + `<MotionEnter/>`, cambio frente/espalda en `GarmentSheet`, hover/táctil del catálogo, parallax CSS solo escritorio). No toca las tres experiencias ni el modo `scheduled`. Detalle en `docs/motion-pass-v1.md`.
+
 ## 14. Pendiente
 - **Decisión del propietario sobre la dirección V2** (hero, lámina, revelación). Si se aprueba: extender `plate` a las otras 6 prendas (criterios en `docs/direccion-artistica.md`), rehacer `Collection`/`Agenda`/cierre con el mismo lenguaje (marcos, numerales), retirar las salas V1.
 - Ritmo: la lámina revelada ocupa 300svh y la sellada 150svh; el hero 240svh. Ajustar tras recorrerlo.

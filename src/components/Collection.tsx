@@ -112,7 +112,9 @@ export function Collection({ variant = 'default' }: { variant?: 'default' | 'flo
               <a href={`#prenda-${g.id}`}>
                 <span className={styles.win} data-win aria-hidden="true" style={IS_PRESENTATION ? ({ '--panel': g.theme.bg } as React.CSSProperties) : undefined}>
                   {r.state === 'revealed' && (
+                    <span className={styles.zoom}>
                     <Image src={IS_PRESENTATION ? g.views.front.src : g.views.back.src} alt="" width={IS_PRESENTATION ? g.views.front.width : g.views.back.width} height={IS_PRESENTATION ? g.views.front.height : g.views.back.height} sizes={variant === 'flow' ? '(min-width: 700px) 22vw, 44vw' : '(min-width: 900px) 12vw, 44vw'} loading="lazy" draggable={false} />
+                    </span>
                   )}
                 </span>
                 <span className={styles.num}>{String(i + 1).padStart(2, '0')}</span>

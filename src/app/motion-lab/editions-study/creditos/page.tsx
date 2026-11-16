@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Créditos y licencias — Editions study (REVERENZA)',
-  description: 'Atribuciones, licencias y modificaciones de los recursos usados en la vista previa experimental.',
+  title: 'Créditos y licencias — REVERENZA · MNFSTO ART DEPT',
+  description: 'Atribuciones, licencias y modificaciones de los recursos usados en la vista previa de REVERENZA.',
   robots: { index: false, follow: false },
 }
 

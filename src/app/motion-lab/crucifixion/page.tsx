@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import { CrucifixionGate } from '@/components/motion-lab/crucifixion/CrucifixionGate'
 
 export const metadata: Metadata = {
-  title: 'Crucifixion — REVERENZA (experimento V1.4)',
-  description: 'Experiencia individual de producto de Crucifixion. Experimento: no forma parte de la landing publicada.',
+  title: 'Crucifixion — REVERENZA · MNFSTO ART DEPT',
+  description: 'REVERENZA · MNFSTO ART DEPT. Experiencia individual de producto de Crucifixion.',
   robots: { index: false, follow: false },
 }
 

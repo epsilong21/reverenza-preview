@@ -15,6 +15,7 @@ import { FlowCredits } from '@/components/motion-lab/flow/FlowCredits'
 import { FlowNav } from '@/components/motion-lab/flow/FlowNav'
 import { HeadOfChristEntry } from '@/components/motion-lab/flow/HeadOfChristEntry'
 import { ReverenzaFlow } from '@/components/motion-lab/flow/ReverenzaFlow'
+import { MotionEnter } from '@/components/MotionEnter'
 import { garments } from '@/data/garments'
 import { IS_PRESENTATION } from '@/lib/mode'
 
@@ -46,6 +47,7 @@ export function ReverenzaLanding() {
         Saltar al contenido
       </a>
       <FlowAnchor />
+      {IS_PRESENTATION && <MotionEnter />}
       <FlowNav links={LINKS} />
       <main>
         <ReverenzaFlow />

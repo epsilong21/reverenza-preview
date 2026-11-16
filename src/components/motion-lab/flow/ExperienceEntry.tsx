@@ -15,7 +15,7 @@ export function ExperienceEntry({ garmentId, href, children }: { garmentId: stri
   const r = useReveal(g ?? { id: garmentId, revealAt: null })
   if (!g || r.state !== 'revealed') return null
   return (
-    <div className={styles.entry}>
+    <div className={styles.entry} data-enter>
       <Link href={href} prefetch={false} className={styles.link}>
         {children} <span aria-hidden="true">→</span>
       </Link>

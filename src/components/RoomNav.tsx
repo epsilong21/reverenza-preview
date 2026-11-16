@@ -11,7 +11,7 @@ export function RoomNav({ garmentId }: { garmentId: string }) {
   const prev = garments[i - 1]
   const next = garments[i + 1]
   return (
-    <nav className={styles.nav} aria-label={`Más prendas · después de ${garments[i].name}`}>
+    <nav className={styles.nav} data-enter aria-label={`Más prendas · después de ${garments[i].name}`}>
       {prev ? (
         <a href={`#prenda-${prev.id}`} className={styles.prev}>
           <span aria-hidden="true">←</span> {prev.name}
