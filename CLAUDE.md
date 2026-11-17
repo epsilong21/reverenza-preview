@@ -26,7 +26,7 @@ Orden = orden del PDF (`src/data/garments.ts`). Detalle completo, variantes orto
 | 7 | Cortes | Oversize | Guadua (taupe) |
 | 8 | Mesh negra | Mesh femenina | Padua (negro) |
 
-Reglas de datos: `plannedUnits` = producción PLANIFICADA, **no stock**, no se muestra. El precio unitario de Blake Ancient ($90.000 IVA incluido) está en `internal` y **no se publica** sin aprobación. No inventar precios, fechas de lanzamiento ni disponibilidad. Las imágenes son **mockups del PDF** (provisionales), extraídos con `scripts/extract-reverenza.mjs` a `public/reverenza/`.
+Reglas de datos: `plannedUnits` = producción PLANIFICADA, **no stock**, no se muestra. El precio unitario de Blake Ancient figura solo en la ficha y en `docs/reverenza-fichas.md`; **no está en `src/`** (todo lo de `garments.ts` viaja en el bundle público) y no se publica sin aprobación. No inventar precios, fechas de lanzamiento ni disponibilidad. Las imágenes son **mockups del PDF** (provisionales), extraídos con `scripts/extract-reverenza.mjs` a `public/reverenza/`.
 
 ## 5. Complementos (tablas de skate)
 Bacon · Medusa · Basquiat · Blake (`src/data/complements.ts`, `public/prototype/`, recortes de `references/tablas-manifesto-referencia.png`). Sección secundaria; relación comercial con REVERENZA **sin confirmar**. No redibujar ni distorsionar.

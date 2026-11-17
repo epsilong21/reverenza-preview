@@ -1,8 +1,8 @@
-// Genera docs/assets-reverenza.md a partir de public/reverenza/assets/manifest.json (+ metadatos de prenda).
+// Genera docs/assets-reverenza.md a partir de scripts/reverenza/assets-manifest.json (+ metadatos de prenda).
 // Uso: node scripts/reverenza/make-doc.mjs
 import fs from 'node:fs'
 
-const m = JSON.parse(fs.readFileSync('public/reverenza/assets/manifest.json', 'utf8'))
+const m = JSON.parse(fs.readFileSync('scripts/reverenza/assets-manifest.json', 'utf8'))
 const meta = {
   'blake-ancient': { type: 'Camiseta oversize', color: 'Candem · negro lavado', extra: 'Gris/negro desgastado; el estampado trasero es la obra de Blake con numerales rojos.' },
   crucifixion: { type: 'Camiseta oversize', color: 'Suiza · crudo (#d2d1c3)', extra: 'La ficha escribe «Crusifixion»; la estampa dice «Crucifixion». La manga lleva MSTO.' },
@@ -18,7 +18,7 @@ const rows = Object.entries(m.garments)
 let md = `# Assets REVERENZA — lote desde la ficha técnica
 
 Generado con \`scripts/reverenza/build-assets.mjs\` a partir de \`references/${m.source}\` (8 páginas, una por prenda).
-Salida pública: \`public/reverenza/assets/<prenda>/*.webp\` + \`manifest.json\` (inventario legible por máquina: medidas, escala aplicada, origen en el PDF).
+Salida pública: \`public/reverenza/assets/<prenda>/*.webp\`. Inventario interno (no se publica): \`scripts/reverenza/assets-manifest.json\` (medidas, escala aplicada, origen en el PDF).
 **PNG maestros:** \`assets-src/reverenza/<prenda>/*.png\` (local, **ignorado por Git y fuera de \`public/\`**, ≈39 MB). El script solo escribe PNG ahí y aborta si detecta algún PNG bajo \`public/\`, así que regenerar no los vuelve a meter en \`out/\`.
 **Material provisional:** son mockups de la ficha, no fotografía final de producto. No se ha usado IA generativa ni se ha redibujado nada.
 
@@ -81,7 +81,7 @@ md += `
 
 ## Resumen
 
-- ${rows.length} prendas · ${totals} archivos de imagen (PNG + WebP) + \`manifest.json\`.
+- ${rows.length} prendas · ${totals} archivos de imagen (PNG + WebP) + inventario (\`assets-manifest.json\`, interno).
 - Scripts: \`scripts/reverenza/{lib,garments,build-assets,make-doc}.mjs\` (\`garments.mjs\` mapea página/imagen → vista/detalle; ahí se ajusta cualquier asignación).
 `
 fs.writeFileSync('docs/assets-reverenza.md', md)

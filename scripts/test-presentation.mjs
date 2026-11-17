@@ -51,4 +51,14 @@ const files = walk(root)
 const forbidden = files.filter((f) => /\.(pdf|psd|ai|map)$/i.test(f) || /assets-src|backup|\.env|\.png$/i.test(f.replace(root, '')))
 assert.deepEqual(forbidden, [], `archivos que no deben publicarse: ${forbidden.join(', ')}`)
 
+// 6) Nada interno en el export: inventarios que citan el PDF o rutas locales, y el precio de la ficha (no se publica sin aprobación).
+const manifests = files.filter((f) => /manifest\.json$/i.test(f))
+assert.deepEqual(manifests, [], `manifest.json no debe publicarse (cita el PDF y rutas locales): ${manifests.join(', ')}`)
+const TEXT = /\.(html|txt|js|json|css|svg|xml)$/i
+const LEAKS = [/REVERENZA\.pdf/i, /\.pdf\b/i, /C:[\\/]+Users/i, /Usuario[\\/]/i, /assets-src/i, /unitPriceCOP/, /90[.,]?000/, /\bIVA\b/]
+for (const f of files.filter((x) => TEXT.test(x))) {
+  const txt = fs.readFileSync(f, 'utf8')
+  for (const re of LEAKS) assert.ok(!re.test(txt), `dato interno en el export (${re}): ${path.relative(root, f)}`)
+}
+
 console.log(`presentation OK · ${NAMES.length} prendas, ${new Set(srcs).size} recursos, ${files.length} archivos en ${dir}`)

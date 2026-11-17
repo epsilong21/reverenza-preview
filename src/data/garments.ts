@@ -80,8 +80,8 @@ export interface Garment {
   details: string[]
   /** Producción planificada (NO stock). No se muestra públicamente. */
   plannedUnits: number
-  /** Datos internos de la ficha que no deben publicarse sin aprobación. */
-  internal?: { unitPriceCOP?: number; note?: string }
+  /** Notas internas. Todo lo que contenga este módulo viaja en el bundle público: no guardar aquí precios ni datos sin aprobación. */
+  internal?: { note?: string }
   /** ISO 8601 con zona horaria. null = fecha por confirmar ("Próximamente"). */
   revealAt: string | null
   theme: { bg: string; fg: string; accent: string }
@@ -136,7 +136,7 @@ export const garments: Garment[] = withBase([
       'Cimbra cuello a hombro',
     ],
     plannedUnits: 110,
-    internal: { unitPriceCOP: 90000, note: 'Precio unitario de la ficha (IVA incluido). NO publicar sin aprobación.' },
+    internal: { note: 'La ficha trae un precio unitario para esta prenda: NO se guarda en este módulo porque viajaría en el bundle público (ver docs/reverenza-fichas.md).' },
     revealAt: '2026-11-01T00:00:00Z', // DEMO (pasada → revelada)
     theme: { bg: '#d8c9a4', fg: '#14100a', accent: '#8a6410' },
     presentation: {

@@ -85,24 +85,46 @@ export function FlowAnchor() {
   // Enlaces internos (Nav «Prendas», catálogo, navegación entre prendas): el salto nativo aterriza en el progreso 0 de la lámina (un marco casi vacío).
   // Con la coreografía de scroll activa se aterriza en su punto «asentado», igual que al cargar con #ancla. Sin ella (movimiento reducido,
   // pantallas bajas) o con modificadores, el comportamiento nativo no se toca. La página ya está montada: basta una medición, sin bucle de estabilidad.
+  // El mismo punto se aplica cuando el hash cambia dentro de la página sin pasar por un clic (editar la URL, Atrás/Adelante entre anclas):
+  // el navegador ya hizo su salto nativo al progreso 0 y aquí se corrige a ese punto (el evento `hashchange` llega después del salto).
   useEffect(() => {
     const LIVE = '(prefers-reduced-motion: no-preference) and (min-height: 561px)'
+    /** Lleva la lámina `id` a su punto asentado. Devuelve false (sin tocar nada) si no aplica: prenda sin lámina, movimiento reducido o pantalla baja. */
+    const settleTo = (id: string): boolean => {
+      const settle = SETTLED[id] ?? 0
+      const el = document.getElementById(id)
+      if (!settle || !el || !window.matchMedia(LIVE).matches) return false
+      window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top + settle * Math.max(0, el.offsetHeight - window.innerHeight), behavior: 'instant' as ScrollBehavior })
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1')
+      el.focus({ preventScroll: true })
+      return true
+    }
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       const a = (e.target as Element | null)?.closest?.('a[href^="#prenda-"]')
       if (!a) return
       const id = decodeURIComponent((a.getAttribute('href') ?? '').slice(1))
       const settle = SETTLED[id] ?? 0
-      const el = document.getElementById(id)
-      if (!settle || !el || !window.matchMedia(LIVE).matches) return
+      if (!settle || !document.getElementById(id) || !window.matchMedia(LIVE).matches) return
       e.preventDefault()
       window.history.pushState(null, '', `#${id}`)
-      window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top + settle * Math.max(0, el.offsetHeight - window.innerHeight), behavior: 'instant' as ScrollBehavior })
-      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1')
-      el.focus({ preventScroll: true })
+      settleTo(id)
+    }
+    const onHashChange = () => {
+      let id = ''
+      try {
+        id = decodeURIComponent(window.location.hash.slice(1))
+      } catch {
+        return
+      }
+      if (id) settleTo(id)
     }
     document.addEventListener('click', onClick)
-    return () => document.removeEventListener('click', onClick)
+    window.addEventListener('hashchange', onHashChange)
+    return () => {
+      document.removeEventListener('click', onClick)
+      window.removeEventListener('hashchange', onHashChange)
+    }
   }, [])
 
   return null

@@ -285,13 +285,18 @@ export function Plate({ garment, plate, reveal, liveUnlock, onUnlockDone }: Prop
               <button type="button" className={styles.flip} aria-pressed={side === 'back'} onClick={flip}>
                 {side === 'front' ? 'Ver espalda' : 'Ver frente'}
               </button>
-              <ol className={styles.legend} aria-label={`Detalles, vista ${side === 'front' ? 'delantera' : 'posterior'}`}>
-                {plate.callouts[side].map((c, i) => (
-                  <li key={c.label}>
-                    <span>{i + 1}</span> {c.label}
-                  </li>
+              {/* Las dos leyendas comparten celda (la inactiva, invisible): la altura es la mayor de las dos y el giro frente → espalda no mueve el resto de la lámina (CLS). */}
+              <div className={styles.legendStack}>
+                {(['front', 'back'] as const).map((k) => (
+                  <ol key={k} className={styles.legend} data-off={side !== k || undefined} aria-hidden={side !== k || undefined} aria-label={`Detalles, vista ${k === 'front' ? 'delantera' : 'posterior'}`}>
+                    {plate.callouts[k].map((c, i) => (
+                      <li key={c.label}>
+                        <span>{i + 1}</span> {c.label}
+                      </li>
+                    ))}
+                  </ol>
                 ))}
-              </ol>
+              </div>
             </>
           )}
         </figure>
@@ -332,7 +337,14 @@ export function Plate({ garment, plate, reveal, liveUnlock, onUnlockDone }: Prop
               </div>
               <div className={styles.wide}>
                 <dt>Estampado {side === 'front' ? 'delantero' : 'posterior'}</dt>
-                <dd>{side === 'front' ? garment.print.front : (garment.print.back ?? garment.print.front)}</dd>
+                {/* Ambos textos en la misma celda (el inactivo, invisible): el bloque no cambia de altura al girar. */}
+                <dd className={styles.swap}>
+                  {(['front', 'back'] as const).map((k) => (
+                    <span key={k} data-off={side !== k || undefined} aria-hidden={side !== k || undefined}>
+                      {k === 'front' ? garment.print.front : (garment.print.back ?? garment.print.front)}
+                    </span>
+                  ))}
+                </dd>
               </div>
             </dl>
             <details className={styles.sheet}>

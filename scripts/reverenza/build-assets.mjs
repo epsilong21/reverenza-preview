@@ -1,5 +1,5 @@
 // Genera el lote de assets de REVERENZA a partir de la ficha técnica (references/FICHA*.pdf).
-// PNG maestros → assets-src/reverenza/ (ignorado); WebP + manifest → public/reverenza/assets/.
+// PNG maestros → assets-src/reverenza/ (ignorado); WebP → public/reverenza/assets/; inventario (manifest) → scripts/reverenza/assets-manifest.json (NO en public/: cita el PDF y rutas locales y no debe publicarse).
 // Requiere (sin guardarse en package.json): npm i --no-save mupdf   · sharp ya es dependencia del proyecto.
 // Uso: node scripts/reverenza/build-assets.mjs
 // Fidelidad: solo extrae, recorta, encuadra y escala. Los píxeles de color no se modifican; el fondo se quita con
@@ -9,7 +9,8 @@ import fs from 'node:fs'
 import { findPdf, openFicha, rgbaPng } from './lib.mjs'
 import { GARMENTS, CANVAS, MARGIN, MAX_UPSCALE } from './garments.mjs'
 
-const OUT = 'public/reverenza/assets' // solo WebP + manifest (se publica)
+const OUT = 'public/reverenza/assets' // solo WebP (se publica)
+const MANIFEST = 'scripts/reverenza/assets-manifest.json' // inventario interno: fuera de public/
 const MASTERS = 'assets-src/reverenza' // PNG maestros: fuera de public/ e ignorados por Git
 const pdf = findPdf()
 const { pages } = openFicha(pdf)
@@ -96,7 +97,7 @@ for (const g of GARMENTS) {
   manifest.garments[g.slug] = rec
   console.log(g.slug, '2 vistas,', rec.details.length, 'detalles')
 }
-fs.writeFileSync(`${OUT}/manifest.json`, JSON.stringify(manifest, null, 2))
+fs.writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2))
 
 // Guardia: ningún PNG debe quedar bajo public/ (se copiaría a out/).
 const stray = fs.readdirSync(OUT, { recursive: true }).filter((f) => String(f).endsWith('.png'))

@@ -126,6 +126,10 @@
   margin: 0; padding: 0; list-style: none; width: 100%; display: grid; gap: 0.25rem;
   font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; line-height: 1.35;
 }
+/* Frente y espalda comparten celda: la altura es la mayor de las dos (sin salto de layout al girar) */
+.legendStack { display: grid; width: 100%; }
+.legendStack > .legend { grid-area: 1 / 1; }
+.legendStack > .legend[data-off] { visibility: hidden; }
 .legend li { display: flex; gap: 0.45rem; align-items: baseline; min-width: 0; }
 .legend li span { flex: none; }
 .legend li span { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--fg); color: var(--bg); font-size: 0.55rem; }
@@ -159,6 +163,9 @@
 .facts dt { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.6; margin-bottom: 2px; }
 .facts dd { margin: 0; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .wide dd { display: block; }
+.facts dd.swap { display: grid; }
+.swap > span { grid-area: 1 / 1; min-width: 0; }
+.swap > span[data-off] { visibility: hidden; }
 .swatch { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--hair); flex: none; }
 .sheet { font-size: 0.8rem; }
 .sheet summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 40px; font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase; list-style: none; }
@@ -251,7 +258,7 @@
 .plate[data-variant='fragment'] .title { font-size: clamp(2.4rem, 9.5cqi, 5rem); }
 @media (min-width: 900px) {
   .plate[data-variant='fragment'] .title { font-size: clamp(2.6rem, 5.4cqi, 6rem); }
-  .plate[data-variant='fragment'] .legend { display: none; } /* las etiquetas ya están en los márgenes */
+  .plate[data-variant='fragment'] .legend, .plate[data-variant='fragment'] .legendStack { display: none; } /* las etiquetas ya están en los márgenes */
 }
 /* El reverso queda debajo del frente; el frente se retira con un recorte (sin giro ni deformación) */
 .plate[data-variant='fragment'] .face[data-face='back'],
@@ -288,7 +295,7 @@
 .plate[data-scrub='false'][data-side='back'] .pd[data-pd='back'] { opacity: 1; }
 /* Las etiquetas ya están en los márgenes: la leyenda numerada solo hace falta en móvil (Blake no la ocultaba en escritorio) */
 @media (min-width: 900px) {
-  .plate[data-slug='blake-ancient'] .legend { display: none; }
+  .plate[data-slug='blake-ancient'] .legend, .plate[data-slug='blake-ancient'] .legendStack { display: none; }
 }
 @media (max-width: 899.98px) {
   .plate[data-slug='blake-ancient'] .stage { --fh: min(46svh, calc(100svh - 390px)); } /* pantallas bajas: la prenda no invade el nombre */

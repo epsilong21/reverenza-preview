@@ -1,7 +1,7 @@
 # Assets REVERENZA — lote desde la ficha técnica
 
 Generado con `scripts/reverenza/build-assets.mjs` a partir de `references/FICHA TÉCNICA REVERENZA.pdf` (8 páginas, una por prenda).
-Salida pública: `public/reverenza/assets/<prenda>/*.webp` + `manifest.json` (inventario legible por máquina: medidas, escala aplicada, origen en el PDF).
+Salida pública: `public/reverenza/assets/<prenda>/*.webp`. Inventario interno (no se publica): `scripts/reverenza/assets-manifest.json` (medidas, escala aplicada, origen en el PDF).
 **PNG maestros:** `assets-src/reverenza/<prenda>/*.png` (local, **ignorado por Git y fuera de `public/`**, ≈39 MB). El script solo escribe PNG ahí y aborta si detecta algún PNG bajo `public/`, así que regenerar no los vuelve a meter en `out/`.
 **Material provisional:** son mockups de la ficha, no fotografía final de producto. No se ha usado IA generativa ni se ha redibujado nada.
 
@@ -198,5 +198,5 @@ PNG (en `assets-src/`) = máster sin pérdida a tamaño completo; WebP (en `publ
 
 ## Resumen
 
-- 8 prendas · 138 archivos de imagen (PNG + WebP) + `manifest.json`.
+- 8 prendas · 138 archivos de imagen (PNG + WebP) + inventario (`assets-manifest.json`, interno).
 - Scripts: `scripts/reverenza/{lib,garments,build-assets,make-doc}.mjs` (`garments.mjs` mapea página/imagen → vista/detalle; ahí se ajusta cualquier asignación).
