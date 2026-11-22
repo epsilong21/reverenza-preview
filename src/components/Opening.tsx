@@ -67,7 +67,7 @@ export function Opening({ cta, sealed }: OpeningProps) {
     gsap.set(q('[data-light]'), { opacity: 0.25 })
     gsap.set(q('[data-g]'), { xPercent: -50 })
     gsap.set(q('[data-g="blake"]'), { x: 0, y: 0, scale: 1 })
-    gsap.set(q('[data-g="cruci"]'), { y: '-110svh' })
+    gsap.set(q('[data-g="cruci"]'), { y: '-140svh' })
     gsap.set(q('[data-board]'), { opacity: 0, xPercent: -50, yPercent: -50 })
     gsap.set(q('[data-ui="0"]'), { opacity: 1 })
     gsap.set(q('[data-ui="1"]'), { opacity: 0 })
@@ -124,12 +124,12 @@ export function Opening({ cta, sealed }: OpeningProps) {
         duration: dur,
       }, 0)
     } else {
-      tl.to(q('[data-g="blake"]'), { y: '-120svh', duration: dur * 0.6, ease: 'power2.in' }, 0)
+      tl.to(q('[data-g="blake"]'), { y: '-140svh', duration: dur * 0.6, ease: 'power2.in' }, 0)
     }
 
     // Crucifixion: hidden in act 0, centered in act 1, hidden in act 2
     tl.to(q('[data-g="cruci"]'), {
-      y: target === 1 ? 0 : '-110svh',
+      y: target === 1 ? 0 : '-140svh',
       duration: dur * 0.75,
       ease: target === 1 ? 'power3.out' : 'power2.in',
       delay: reduced ? 0 : (target === 1 ? 0.15 : 0),

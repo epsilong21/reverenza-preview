@@ -99,7 +99,11 @@
 }
 
 /* ── Interfaz editorial ── */
-.ui { left: var(--gutter); right: var(--gutter); bottom: 7svh; z-index: 5; display: grid; gap: 8px; pointer-events: none; }
+.ui {
+  left: 0; right: 0; bottom: 0; z-index: 5; display: grid; gap: 8px; pointer-events: none;
+  padding: clamp(60px, 12svh, 100px) var(--gutter) 7svh;
+  background: linear-gradient(180deg, transparent 0%, rgba(14,8,5,0.72) 50%, rgba(14,8,5,0.88) 100%);
+}
 .cap { margin: 0; color: var(--bone); font: 400 clamp(22px, 2.9vw, 42px) / 1.05 var(--font-display); text-shadow: 0 1px 16px rgba(10,5,2,0.75); }
 .cap b { font: 500 11px/1 var(--font-mono); letter-spacing: 0.12em; margin-right: 10px; color: #ff7468; }
 .cap span { display: block; margin-top: 6px; font: 500 11px/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85; }
