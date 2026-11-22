@@ -8,7 +8,7 @@
 .lede { margin: 1rem 0 0; max-width: 46ch; font-size: 0.95rem; line-height: 1.5; opacity: 0.75; }
 .list { list-style: none; margin: clamp(2rem, 6cqi, 3.5rem) 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.4rem, 4cqi, 2.4rem) 2rem; }
 .list figure { margin: 0; display: grid; gap: 0.7rem; }
-.board { display: grid; place-items: center; padding: clamp(0.8rem, 3cqi, 1.6rem); background: #0c0a09; border: 1px solid rgb(236 230 216 / 0.16); }
+.board { display: grid; place-items: center; padding: clamp(0.8rem, 3cqi, 1.6rem); }
 .board img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
 .list figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; }
 .name { font-family: var(--font-display); font-style: italic; font-size: 1.3rem; letter-spacing: 0; text-transform: none; }
