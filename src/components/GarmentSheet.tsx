@@ -119,48 +119,54 @@ export function GarmentSheet({ garment }: { garment: Garment }) {
             {garment.name}
           </h2>
 
-          <dl className={styles.facts}>
-            <div data-enter style={idx(2)}>
-              <dt>Corte</dt>
-              <dd>{garment.fit === 'Mesh' ? 'Mesh femenina' : garment.fit}</dd>
-            </div>
-            <div data-enter style={idx(3)}>
-              <dt>Tela y color</dt>
-              <dd>
-                <span className={styles.swatch} style={{ background: garment.fabric.color }} aria-hidden="true" />
-                {garment.fabric.name}
-              </dd>
-            </div>
-            <div className={styles.wide} data-enter style={idx(4)}>
-              <dt>Estampado</dt>
-              <dd>
-                <span className={styles.side}>Delantero</span> {garment.print.front}
-                {garment.print.back && (
-                  <>
-                    <br />
-                    <span className={styles.side}>Posterior</span> {garment.print.back}
-                  </>
-                )}
-                {garment.print.sleeve && (
-                  <>
-                    <br />
-                    <span className={styles.side}>Manga</span> MSTO (6 cm)
-                  </>
-                )}
-              </dd>
+          <dl className={styles.specs}>
+            <div className={styles.specsRow} data-enter style={idx(2)}>
+              <div>
+                <dt>Corte</dt>
+                <dd>{garment.fit === 'Mesh' ? 'Mesh femenina' : garment.fit}</dd>
+              </div>
+              <div>
+                <dt>Tela</dt>
+                <dd>
+                  <span className={styles.swatch} style={{ background: garment.fabric.color }} aria-hidden="true" />
+                  {garment.fabric.name}
+                </dd>
+              </div>
             </div>
           </dl>
 
-          <h3 className={styles.sub} data-enter>
-            Detalles de confección
-          </h3>
-          <ul className={styles.details}>
-            {garment.details.map((d, i) => (
-              <li key={d} data-enter style={idx(i)}>
-                {d}
-              </li>
-            ))}
-          </ul>
+          <div className={styles.block} data-enter style={idx(3)}>
+            <h3 className={styles.sub}>Estampado</h3>
+            <dl className={styles.printList}>
+              <div>
+                <dt>Delantero</dt>
+                <dd>{garment.print.front}</dd>
+              </div>
+              {garment.print.back && (
+                <div>
+                  <dt>Posterior</dt>
+                  <dd>{garment.print.back}</dd>
+                </div>
+              )}
+              {garment.print.sleeve && (
+                <div>
+                  <dt>Manga</dt>
+                  <dd>MSTO (6 cm)</dd>
+                </div>
+              )}
+            </dl>
+          </div>
+
+          <div className={styles.block} data-enter style={idx(4)}>
+            <h3 className={styles.sub}>Detalles de confección</h3>
+            <ul className={styles.details}>
+              {garment.details.map((d, i) => (
+                <li key={d} data-enter style={idx(i)}>
+                  {d}
+                </li>
+              ))}
+            </ul>
+          </div>
 
           <p className={styles.note} data-enter>
             {garment.pending?.map((p) => `${p} Por confirmar. `)}
