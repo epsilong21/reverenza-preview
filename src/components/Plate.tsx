@@ -375,7 +375,7 @@ export function Plate({ garment, plate, reveal, liveUnlock, onUnlockDone }: Prop
           <div ref={veil} className={styles.veil} aria-hidden="true">
             <div className={styles.veilBox}>
               <svg className={styles.veilFrame} width="100%" height="100%">
-                <rect x="0.5" y="0.5" width="calc(100% - 1px)" height="calc(100% - 1px)" pathLength={1} data-progress style={{ strokeDasharray: `${intenseProgress || 0.98} 1` }} />
+                <rect x="0.5" y="0.5" pathLength={1} data-progress style={{ width: 'calc(100% - 1px)', height: 'calc(100% - 1px)', strokeDasharray: `${intenseProgress || 0.98} 1` }} />
               </svg>
               <span className={styles.hatchFill} data-hatch />
               <span className={styles.beam} data-beam />

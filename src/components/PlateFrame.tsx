@@ -10,8 +10,8 @@ export function PlateFrame({ progress = 0, className = '' }: { progress?: number
   const p = Math.max(0, Math.min(1, progress))
   return (
     <svg className={`${styles.frame} ${className}`} width="100%" height="100%" aria-hidden="true">
-      <rect data-frame x="0.5" y="0.5" width="calc(100% - 1px)" height="calc(100% - 1px)" pathLength={1} className={styles.hair} />
-      <rect x="0.5" y="0.5" width="calc(100% - 1px)" height="calc(100% - 1px)" pathLength={1} className={styles.progress} style={{ strokeDasharray: `${p} 1` }} />
+      <rect data-frame x="0.5" y="0.5" pathLength={1} className={styles.hair} style={{ width: 'calc(100% - 1px)', height: 'calc(100% - 1px)' }} />
+      <rect x="0.5" y="0.5" pathLength={1} className={styles.progress} style={{ width: 'calc(100% - 1px)', height: 'calc(100% - 1px)', strokeDasharray: `${p} 1` }} />
     </svg>
   )
 }
