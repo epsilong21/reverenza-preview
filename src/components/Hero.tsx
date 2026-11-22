@@ -10,7 +10,7 @@ import styles from './Hero.module.css'
 /** El título se parte en dos bloques (REVE / RENZA): una fila en escritorio, dos líneas en móvil. */
 const SPLIT = 4
 const WORDS = [[...COLLECTION_NAME].slice(0, SPLIT), [...COLLECTION_NAME].slice(SPLIT)]
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']
 /** Prenda que abre la campaña (vista posterior: la estampa dorada sobre negro). */
 const HERO_ID = 'blake-ancient'
 

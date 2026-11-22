@@ -8,7 +8,7 @@ import { splitRemaining } from '@/lib/reveal'
 import { useAllReveals } from '@/lib/useReveal'
 import styles from './Collection.module.css'
 
-const WORDS = ['Ninguna', 'Una', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Las ocho']
+const WORDS = ['Ninguna', 'Una', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Las nueve']
 
 /**
  * Introducción a la colección (copy provisional = propuesta editorial, NO texto oficial de marca)
@@ -67,7 +67,7 @@ export function Collection({ variant = 'default' }: { variant?: 'default' | 'flo
           </span>
         </span>
         <span className={styles.line} data-line style={{ '--d': 1 } as React.CSSProperties}>
-          <span>Ocho prendas.</span>
+          <span>Nueve prendas.</span>
         </span>
         {IS_PRESENTATION ? (
           <span className={styles.line} data-line style={{ '--d': 2 } as React.CSSProperties}>
@@ -111,7 +111,7 @@ export function Collection({ variant = 'default' }: { variant?: 'default' | 'flo
             <li key={g.id} data-state={r.state} data-line style={{ '--d': 4 + i * 0.4 } as React.CSSProperties}>
               <a href={`#prenda-${g.id}`}>
                 <span className={styles.win} data-win aria-hidden="true" style={IS_PRESENTATION ? ({ '--panel': g.theme.bg } as React.CSSProperties) : undefined}>
-                  {r.state === 'revealed' && (
+                  {r.state === 'revealed' && g.views && (
                     <span className={styles.zoom}>
                     <Image src={IS_PRESENTATION ? g.views.front.src : g.views.back.src} alt="" width={IS_PRESENTATION ? g.views.front.width : g.views.back.width} height={IS_PRESENTATION ? g.views.front.height : g.views.back.height} sizes={variant === 'flow' ? '(min-width: 700px) 22vw, 44vw' : '(min-width: 900px) 12vw, 44vw'} loading="lazy" draggable={false} />
                     </span>

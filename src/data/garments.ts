@@ -69,7 +69,7 @@ export interface Garment {
   name: string
   /** Tipo de prenda. */
   type: string
-  fit: 'Oversize' | 'Regular' | 'Mesh'
+  fit: 'Oversize' | 'Regular' | 'Mesh' | 'Tanktop'
   /** Texto neutro mientras la prenda está oculta. */
   teaser: string
   fabric: { name: string; color: string }
@@ -90,6 +90,8 @@ export interface Garment {
   pending?: string[]
   /** Imágenes de la propia ficha (insumos y estampas, public/reverenza/assets/<prenda>/detail-*.webp) para la presentación sencilla. */
   gallery?: GalleryImage[]
+  /** Prenda sin imágenes: se muestra un placeholder hasta que la marca entregue los recursos. */
+  imagesPending?: true
   /** Enlace comercial opcional (no hay ninguno confirmado). */
   href?: string
 }
@@ -417,6 +419,25 @@ export const garments: Garment[] = withBase([
       { src: '/reverenza/assets/mesh-negra/detail-01-label-rubber-patch.webp', width: 800, height: 533, caption: 'Rubber en goma', alt: 'Rubber en goma negro MANIFESTO de Mesh negra (imagen de la ficha técnica)' },
     ],
     presentation: { layout: 'right', effect: 'diagonal' },
+  },
+  {
+    id: 'tanktop-negro',
+    order: 9,
+    sheetName: 'TANKTOP NEGRO FEMENINO',
+    name: 'Tanktop Negro',
+    type: 'Tanktop femenino',
+    fit: 'Tanktop',
+    teaser: 'Prenda 09',
+    fabric: { name: 'Por confirmar', color: '#0a0a0a' },
+    views: { front: { src: '', width: 0, height: 0 }, back: { src: '', width: 0, height: 0 }, silhouette: '' },
+    imagesPending: true,
+    print: { front: 'Por confirmar.', sleeve: false },
+    details: ['Por confirmar por la marca'],
+    plannedUnits: 0,
+    revealAt: null,
+    theme: { bg: '#121212', fg: '#ece6d8', accent: '#3a3a3a' },
+    pending: ['Mockup, ficha técnica e imágenes pendientes de entrega por la marca.'],
+    presentation: { layout: 'center', effect: 'curtain' },
   },
 ])
 

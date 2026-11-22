@@ -4,6 +4,7 @@ import type { Garment } from '@/data/garments'
 import { IS_PRESENTATION } from '@/lib/mode'
 import { useReveal } from '@/lib/useReveal'
 import { GarmentSheet } from './GarmentSheet'
+import { GarmentPending } from './GarmentPending'
 import { Plate } from './Plate'
 import { RevealedRoom } from './RevealedRoom'
 import { SealedRoom } from './SealedRoom'
@@ -28,6 +29,8 @@ export function GarmentRoom({ garment }: { garment: Garment }) {
   }, [revealed])
 
   const done = useCallback(() => setLiveUnlock(false), [])
+
+  if (garment.imagesPending) return <GarmentPending garment={garment} />
 
   if (garment.presentation.plate) {
     return <Plate garment={garment} plate={garment.presentation.plate} reveal={reveal} liveUnlock={liveUnlock} onUnlockDone={done} />

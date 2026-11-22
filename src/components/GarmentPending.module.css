@@ -1,0 +1,17 @@
+.section {
+  position: relative; background: var(--bone); color: var(--ink);
+  padding: clamp(3rem, 8svh, 5rem) var(--gutter);
+  border-top: 1px solid rgb(12 10 9 / 0.2);
+  container-type: inline-size;
+}
+.kicker {
+  margin: 0 0 clamp(0.8rem, 2cqi, 1.4rem); display: flex; justify-content: space-between; gap: 1rem;
+  font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
+}
+.kicker > span:first-child { white-space: nowrap; }
+.kicker > span:last-child { text-align: right; }
+.title {
+  margin: 0 0 1rem; font-family: var(--font-display); font-weight: 500; font-style: italic;
+  font-size: clamp(2.2rem, 10cqi, 5rem); line-height: 0.95; opacity: 0.5;
+}
+.note { margin: 0; max-width: 48ch; font-size: 0.85rem; line-height: 1.5; opacity: 0.6; }
