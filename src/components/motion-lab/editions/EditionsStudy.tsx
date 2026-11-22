@@ -331,7 +331,7 @@ export function EditionsStudy({ onProgress, embedded = false, cta, sealed }: Edi
           <p className={styles.closing}>
             Cuatro tablas.
             <br />
-            <em>Ocho prendas.</em>
+            <em>Nueve prendas.</em>
           </p>
           {cta ? (
             <a href={cta.href} className={styles.cta}>
@@ -374,7 +374,7 @@ export function EditionsStudy({ onProgress, embedded = false, cta, sealed }: Edi
             ))}
           </div>
           <p className={`${styles.cap} ${styles.fbCap}`}>
-            Cuatro tablas. <span>Ocho prendas.</span>
+            Cuatro tablas. <span>Nueve prendas.</span>
           </p>
           {cta ? (
             <a href={cta.href} className={styles.back}>
