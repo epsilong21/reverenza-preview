@@ -175,6 +175,17 @@ export function GarmentSheet({ garment }: { garment: Garment }) {
         </div>
       </div>
 
+      {garment.aplique && (
+        <div className={styles.gallery} data-enter>
+          <h3 className={styles.sub}>Aplique de cuero</h3>
+          <figure className={styles.aplique}>
+            <div className={styles.thumb} data-mo-light>
+              <Image src={garment.aplique.src} alt={garment.aplique.alt} width={garment.aplique.width} height={garment.aplique.height} sizes="(min-width: 900px) 32vw, 64vw" loading="lazy" draggable={false} />
+            </div>
+          </figure>
+        </div>
+      )}
+
       {garment.gallery && garment.gallery.length > 0 && (
         <div className={styles.gallery}>
           <h3 className={styles.sub} data-enter>

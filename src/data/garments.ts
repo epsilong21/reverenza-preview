@@ -90,6 +90,8 @@ export interface Garment {
   pending?: string[]
   /** Imágenes de la propia ficha (insumos y estampas, public/reverenza/assets/<prenda>/detail-*.webp) para la presentación sencilla. */
   gallery?: GalleryImage[]
+  /** Mockup dedicado del aplique de cuero (pendiente de entrega por la marca; la imagen de ficha ya se muestra en la galería). */
+  aplique?: GarmentImage & { alt: string }
   /** Prenda sin imágenes: se muestra un placeholder hasta que la marca entregue los recursos. */
   imagesPending?: true
   /** Enlace comercial opcional (no hay ninguno confirmado). */

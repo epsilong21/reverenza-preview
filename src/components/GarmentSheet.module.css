@@ -79,6 +79,7 @@
 .thumb { aspect-ratio: 1 / 1; background: var(--bone-2); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 6%; overflow: clip; }
 .thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .gallery figcaption { font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.4; }
+.aplique { margin: 0; max-width: 420px; }
 
 @media (min-width: 560px) { .gallery ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 900px) {
