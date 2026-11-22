@@ -156,7 +156,7 @@ export function Opening({ cta, sealed }: OpeningProps) {
     tl.to(q('[data-ui="0"]'), { opacity: target === 0 ? 1 : 0, duration: dur * 0.4, delay: reduced ? 0 : (target === 0 ? 0.3 : 0) }, 0)
     tl.to(q('[data-ui="1"]'), { opacity: target === 1 ? 1 : 0, duration: dur * 0.4, delay: reduced ? 0 : (target === 1 ? 0.3 : 0) }, 0)
     tl.to(q('[data-ui="2"]'), { opacity: target === 2 ? 1 : 0, duration: dur * 0.4, delay: reduced ? 0 : (target === 2 ? 0.3 : 0) }, 0)
-  }, [sealed])
+  }, [])
 
   useEffect(() => {
     const el = root.current
