@@ -42,6 +42,7 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
   const [scene, setScene] = useState(0)
   const prevSceneRef = useRef(-1)
   const introPlayedRef = useRef(false)
+  const activeTweensRef = useRef<gsap.core.Tween[]>([])
   const [liveAnim, setLiveAnim] = useState(true)
 
   // Scroll tracking: maps scroll position to scene index
@@ -123,7 +124,7 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
     )
   }, [])
 
-  // Per-scene garment entrance animation
+  // Per-scene choreographed transition: exit previous → enter current
   useEffect(() => {
     const prev = prevSceneRef.current
     prevSceneRef.current = scene
@@ -131,28 +132,58 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
 
     const stage = stageRef.current
     if (!stage) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    // Kill any in-progress transition tweens
+    activeTweensRef.current.forEach(t => t.kill())
+    activeTweensRef.current = []
 
     const { gsap } = getGsap()
     const q = gsap.utils.selector(stage)
     const goingForward = scene > prev
 
+    // Snap all garment slots to their correct CSS state immediately
+    // (prevents ghosting from interrupted transitions)
+    garments.forEach((g, i) => {
+      const el = q(`[data-garment="${g.id}"]`)
+      if (el.length) {
+        const shouldShow = (scene >= 1 && scene <= 9) && (scene - 1) === i
+        gsap.set(el, { opacity: shouldShow ? 1 : 0, yPercent: 0 })
+      }
+    })
+
+    if (reduced) return
+
+    // Animate current garment entrance with slight delay for bg sync
     if (scene >= 1 && scene <= 9) {
       const id = garments[scene - 1].id
       const el = q(`[data-garment="${id}"]`)
       if (el.length) {
-        gsap.fromTo(el,
-          { opacity: 0, yPercent: goingForward ? 10 : -10 },
-          { opacity: 1, yPercent: 0, duration: 0.65, ease: 'power2.out' },
-        )
+        gsap.set(el, { opacity: 0, yPercent: goingForward ? 8 : -8 })
+        const tw = gsap.to(el, {
+          opacity: 1,
+          yPercent: 0,
+          duration: 0.7,
+          delay: 0.12,
+          ease: 'power2.out',
+        })
+        activeTweensRef.current.push(tw)
       }
     }
+
+    // Boards entrance
     if (scene === 10) {
-      gsap.fromTo(
-        q('[data-board]'),
-        { opacity: 0, yPercent: 14 },
-        { opacity: 1, yPercent: 0, duration: 0.75, stagger: 0.08, ease: 'power3.out' },
-      )
+      const boards = q('[data-board]')
+      gsap.set(boards, { opacity: 0, yPercent: 12 })
+      const tw = gsap.to(boards, {
+        opacity: 1,
+        yPercent: 0,
+        duration: 0.7,
+        delay: 0.1,
+        stagger: 0.06,
+        ease: 'power3.out',
+      })
+      activeTweensRef.current.push(tw)
     }
   }, [scene])
 
