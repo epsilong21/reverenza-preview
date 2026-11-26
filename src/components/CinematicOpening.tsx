@@ -88,7 +88,7 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
     return () => io.disconnect()
   }, [])
 
-  // Intro GSAP animation: nubes → title → brand (plays once on mount)
+  // Intro GSAP animation: atmospheric cloud entrance → title reveal (plays once on mount)
   useEffect(() => {
     const stage = stageRef.current
     if (!stage || introPlayedRef.current) return
@@ -99,37 +99,45 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
     const { gsap } = getGsap()
     const q = gsap.utils.selector(stage)
 
-    // Clouds drift in
+    // 1. Far clouds drift in from right
     gsap.fromTo(
-      q('[data-anim="clouds"]'),
-      { opacity: 0, scale: 1.1 },
-      { opacity: 1, scale: 1.04, duration: 2.4, ease: 'power2.out' },
+      q('[data-anim="cloud-far"]'),
+      { opacity: 0, xPercent: 6, scale: 1.12 },
+      { opacity: 0.4, xPercent: 0, scale: 1.04, duration: 2.8, delay: 0.2, ease: 'power2.out' },
     )
+    // 2. Mid clouds drift in from left
     gsap.fromTo(
-      q('[data-anim="orb"]'),
-      { opacity: 0, scale: 0.85 },
-      { opacity: 1, scale: 1, duration: 2, delay: 0.9, ease: 'power2.out' },
+      q('[data-anim="cloud-mid"]'),
+      { opacity: 0, xPercent: -5, scale: 1.06 },
+      { opacity: 0.3, xPercent: 0, scale: 1.0, duration: 2.4, delay: 0.6, ease: 'power2.out' },
     )
+    // 3. Warm golden glow emerges
     gsap.fromTo(
-      q('[data-anim="fg"]'),
+      q('[data-anim="glow"]'),
       { opacity: 0 },
-      { opacity: 1, duration: 1.8, delay: 0.4, ease: 'power2.out' },
+      { opacity: 0.7, duration: 2, delay: 1.0, ease: 'power1.out' },
     )
-    // Title enters after clouds
+    // 4. Near clouds drift in from bottom
+    gsap.fromTo(
+      q('[data-anim="cloud-near"]'),
+      { opacity: 0, yPercent: 4, scale: 1.04 },
+      { opacity: 0.35, yPercent: 0, scale: 1.0, duration: 2, delay: 1.4, ease: 'power2.out' },
+    )
+    // 6. Title emerges through the atmosphere
     gsap.fromTo(
       q('[data-anim="title"]'),
-      { opacity: 0, yPercent: 14 },
-      { opacity: 1, yPercent: 0, duration: 1.4, delay: 1.8, ease: 'power3.out' },
+      { opacity: 0, yPercent: 10 },
+      { opacity: 1, yPercent: 0, duration: 1.6, delay: 2.0, ease: 'power3.out' },
     )
     gsap.fromTo(
       q('[data-anim="brand"]'),
-      { opacity: 0, yPercent: 10 },
-      { opacity: 1, yPercent: 0, duration: 1.2, delay: 2.4, ease: 'power3.out' },
+      { opacity: 0, yPercent: 8 },
+      { opacity: 1, yPercent: 0, duration: 1.2, delay: 2.8, ease: 'power3.out' },
     )
     gsap.fromTo(
       q('[data-anim="hint"]'),
       { opacity: 0 },
-      { opacity: 0.6, duration: 1, delay: 3.2, ease: 'power2.out' },
+      { opacity: 0.6, duration: 1, delay: 3.6, ease: 'power2.out' },
     )
   }, [])
 
@@ -210,7 +218,7 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
 
   // Background color for the stage (animates via CSS transition)
   const stageBg = isIntro
-    ? '#1a1210'
+    ? '#060403'
     : isBoards
     ? '#1a1210'
     : (activeGarment?.theme.bg ?? '#1a1210')
@@ -251,11 +259,10 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
       >
         {/* ── Background layers ── */}
         <div className={styles.bgLayer} aria-hidden="true">
-          {/* Sky A — warm/light atmosphere (intro + light garments) */}
+          {/* Sky A — warm/light atmosphere (garment scenes only) */}
           <div
             className={styles.skyA}
-            data-anim="clouds"
-            style={{ opacity: lightTheme ? (isIntro ? 1 : 0.18) : 0.05 }}
+            style={{ opacity: isIntro ? 0 : lightTheme ? 0.18 : 0.05 }}
           >
             <Image
               src={`${E}/sky-a.webp`}
@@ -280,7 +287,7 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
           {/* Sky B — darker atmosphere (dark garments) */}
           <div
             className={styles.skyB}
-            style={{ opacity: !lightTheme ? 0.22 : 0 }}
+            style={{ opacity: !lightTheme && !isIntro ? 0.22 : 0 }}
           >
             <Image
               src={`${E}/sky-b.webp`}
@@ -292,11 +299,51 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
             />
           </div>
 
-          {/* Orb — central light source (intro) */}
+          {/* ── Atmospheric cloud system (intro only) ── */}
+          <div
+            className={styles.cloud1}
+            data-anim="cloud-far"
+            style={{ opacity: isIntro ? 0.4 : 0 }}
+          >
+            <Image
+              src={`${E}/cloud-1.webp`}
+              alt=""
+              fill
+              sizes="100vw"
+              priority
+              draggable={false}
+              className={styles.cloudImg}
+            />
+          </div>
+
+          <div
+            className={styles.cloud2}
+            data-anim="cloud-mid"
+            style={{ opacity: isIntro ? 0.3 : 0 }}
+          >
+            <Image
+              src={`${E}/cloud-2.webp`}
+              alt=""
+              fill
+              sizes="100vw"
+              priority
+              draggable={false}
+              className={styles.cloudImg}
+            />
+          </div>
+
+          {/* Warm golden glow — central atmospheric light */}
+          <div
+            className={styles.warmGlow}
+            data-anim="glow"
+            style={{ opacity: isIntro ? 0.7 : 0 }}
+          />
+
+          {/* Orb — Blake vision (ambient in garment scenes, hidden in intro) */}
           <div
             className={styles.orb}
             data-anim="orb"
-            style={{ opacity: isIntro ? 1 : 0.06 }}
+            style={{ opacity: isIntro ? 0 : 0.06 }}
           >
             <Image
               src={`${E}/orb.webp`}
@@ -309,18 +356,32 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
             />
           </div>
 
-          {/* Foreground atmosphere */}
+          <div
+            className={styles.cloud3}
+            data-anim="cloud-near"
+            style={{ opacity: isIntro ? 0.35 : 0 }}
+          >
+            <Image
+              src={`${E}/cloud-3.webp`}
+              alt=""
+              fill
+              sizes="100vw"
+              priority
+              draggable={false}
+              className={styles.cloudImg}
+            />
+          </div>
+
+          {/* Foreground atmosphere (garment scenes only) */}
           <div
             className={styles.fgA}
-            data-anim="fg"
-            style={{ opacity: isIntro ? 1 : 0 }}
+            style={{ opacity: 0 }}
           >
             <Image
               src={`${E}/fg-a.webp`}
               alt=""
               fill
               sizes="100vw"
-              priority
               draggable={false}
               className={styles.skyImg}
             />

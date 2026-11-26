@@ -9,8 +9,12 @@ next-env.d.ts
 
 # Ficha técnica original (~54 MB): permanece solo en local
 references/FICHA*.pdf
-# Capturas de QA
+# Capturas de QA y revisión artística
 docs/capturas/
+docs/review-*/
+# Scripts de QA y capturas generadas en scripts/
+scripts/qa-*.png
+scripts/qa-*.mjs
 .claude/
 
 # PNG maestros de REVERENZA (trabajo local, fuera de public/ y de Git)
