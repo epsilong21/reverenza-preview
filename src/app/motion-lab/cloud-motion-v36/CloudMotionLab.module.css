@@ -38,18 +38,18 @@
   will-change: transform, opacity;
 }
 
-/* Plane-specific base sizing */
+/* Plane-specific base sizing — larger for better frame coverage */
 .cloud[data-plane='far'] {
-  height: 40%;
-}
-.cloud[data-plane='mid'] {
   height: 55%;
 }
+.cloud[data-plane='mid'] {
+  height: 70%;
+}
 .cloud[data-plane='near'] {
-  height: 50%;
+  height: 65%;
 }
 
-/* Mask debug mode — show cloud bounds */
+/* Mask debug mode — show cloud bounds per plane */
 .stage[data-masks] .cloud {
   outline: 1px solid rgba(255, 0, 0, 0.5);
   mix-blend-mode: normal;
@@ -223,13 +223,13 @@
 
 @media (max-width: 600px) {
   .cloud[data-plane='far'] {
-    height: 30%;
+    height: 40%;
   }
   .cloud[data-plane='mid'] {
-    height: 45%;
+    height: 55%;
   }
   .cloud[data-plane='near'] {
-    height: 40%;
+    height: 50%;
   }
 
   .controls {

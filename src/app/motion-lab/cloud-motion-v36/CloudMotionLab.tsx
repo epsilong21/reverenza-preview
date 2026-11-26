@@ -9,38 +9,38 @@ import styles from './CloudMotionLab.module.css'
 interface CloudDef {
   src: string
   plane: 'far' | 'mid' | 'near'
-  /** Initial position (% of viewport) */
   startX: number
   startY: number
-  /** Scale at rest */
   scale: number
-  /** Base opacity (will be animated) */
   opacity: number
+  /** Entry side: -1 = left, 1 = right */
+  side: -1 | 1
 }
 
 const CLOUDS: CloudDef[] = [
-  // Far plane — slow, subtle, distant haze
-  { src: '/cloud-lab/far-1.webp', plane: 'far', startX: -15, startY: 2, scale: 1.4, opacity: 0.22 },
-  { src: '/cloud-lab/far-2.webp', plane: 'far', startX: 72, startY: 8, scale: 1.2, opacity: 0.2 },
+  // Far plane — slow, wide, distant haze
+  { src: '/cloud-lab/far-1.webp', plane: 'far', startX: -20, startY: 5, scale: 1.5, opacity: 0.3, side: -1 },
+  { src: '/cloud-lab/far-2.webp', plane: 'far', startX: 65, startY: 10, scale: 1.4, opacity: 0.28, side: 1 },
   // Mid plane — moderate speed, main atmospheric mass
-  { src: '/cloud-lab/mid-1.webp', plane: 'mid', startX: -25, startY: 12, scale: 1.15, opacity: 0.28 },
-  { src: '/cloud-lab/mid-2.webp', plane: 'mid', startX: 68, startY: 58, scale: 1.3, opacity: 0.25 },
+  { src: '/cloud-lab/mid-1.webp', plane: 'mid', startX: -30, startY: 15, scale: 1.2, opacity: 0.4, side: -1 },
+  { src: '/cloud-lab/mid-2.webp', plane: 'mid', startX: 60, startY: 50, scale: 1.35, opacity: 0.38, side: 1 },
   // Near plane — fast, close, enveloping
-  { src: '/cloud-lab/near-1.webp', plane: 'near', startX: -15, startY: 55, scale: 1.1, opacity: 0.35 },
-  { src: '/cloud-lab/near-2.webp', plane: 'near', startX: 58, startY: 40, scale: 1.15, opacity: 0.32 },
+  { src: '/cloud-lab/near-1.webp', plane: 'near', startX: -20, startY: 45, scale: 1.15, opacity: 0.52, side: -1 },
+  { src: '/cloud-lab/near-2.webp', plane: 'near', startX: 55, startY: 30, scale: 1.2, opacity: 0.48, side: 1 },
 ]
 
-/** Speed multiplier per depth plane */
 const PLANE_SPEED = { far: 0.3, mid: 0.65, near: 1.0 } as const
+const PLANE_Z = { far: 1, mid: 2, near: 3 } as const
 
-/** Phase durations in seconds */
-const PHASE_DUR = { entry: 3, immersion: 4, coverage: 3, clearing: 4 } as const
+/** Phase durations — rebalanced: quicker entry, longer coverage, deliberate clearing */
+const PHASE_DUR = { entry: 2.5, immersion: 3.5, coverage: 4, clearing: 4 } as const
 const TOTAL_DUR = PHASE_DUR.entry + PHASE_DUR.immersion + PHASE_DUR.coverage + PHASE_DUR.clearing
 
 type Phase = 'idle' | 'entry' | 'immersion' | 'coverage' | 'clearing' | 'done'
 
 export function CloudMotionLab() {
   const stageRef = useRef<HTMLDivElement>(null)
+  const skyRef = useRef<HTMLDivElement>(null)
   const tlRef = useRef<gsap.core.Timeline | null>(null)
   const cloudRefs = useRef<(HTMLImageElement | null)[]>([])
 
@@ -84,7 +84,6 @@ export function CloudMotionLab() {
         const p = tl.progress()
         setProgress(p)
 
-        // Determine phase from progress
         const t = p * TOTAL_DUR
         if (t < PHASE_DUR.entry) setPhase('entry')
         else if (t < PHASE_DUR.entry + PHASE_DUR.immersion) setPhase('immersion')
@@ -97,18 +96,16 @@ export function CloudMotionLab() {
       },
     })
 
-    // Set initial state: all clouds off-screen or invisible
+    // Set initial state: all clouds off-screen and invisible
     CLOUDS.forEach((def, i) => {
       const el = cloudRefs.current[i]
       if (!el) return
-
-      // Start fully transparent and displaced off-screen
-      const offX = def.startX < 50 ? -120 : 120
       gsap.set(el, {
-        xPercent: offX,
+        xPercent: def.side * 130,
         yPercent: def.startY,
-        scale: def.scale * 0.8,
+        scale: def.scale * 0.6,
         opacity: 0,
+        rotation: def.side * -3,
       })
     })
 
@@ -117,68 +114,88 @@ export function CloudMotionLab() {
     const coverageStart = immersionStart + PHASE_DUR.immersion
     const clearingStart = coverageStart + PHASE_DUR.coverage
 
+    // ── SKY BASE reaction: dim during coverage, brighten on clearing
+    const sky = skyRef.current
+    if (sky) {
+      tl.to(sky, { opacity: 0.3, duration: PHASE_DUR.entry, ease: 'none' }, entryStart)
+      tl.to(sky, { opacity: 0.18, duration: PHASE_DUR.immersion, ease: 'power1.in' }, immersionStart)
+      tl.to(sky, { opacity: 0.1, duration: PHASE_DUR.coverage, ease: 'power1.in' }, coverageStart)
+      tl.to(sky, { opacity: 0.35, duration: PHASE_DUR.clearing, ease: 'power2.out' }, clearingStart)
+    }
+
     CLOUDS.forEach((def, i) => {
       const el = cloudRefs.current[i]
       if (!el) return
       const speed = PLANE_SPEED[def.plane]
 
-      // ── PHASE 1: Entry — clouds drift in from edges
+      // Stagger: FAR enters first (delay 0), NEAR enters last
+      // This creates the sensation of seeing distant clouds, then closer ones approaching
+      const entryDelay = (1 - speed) * 0.3
+
+      // ── PHASE 1: Entry — clouds drift in from edges, far first
       tl.to(
         el,
         {
           xPercent: def.startX,
           yPercent: def.startY,
-          scale: def.scale,
-          opacity: def.opacity * 0.6,
+          scale: def.scale * 0.85,
+          opacity: def.opacity * 0.5,
+          rotation: def.side * -1.5,
           duration: PHASE_DUR.entry,
           ease: 'power2.out',
         },
-        entryStart + (1 - speed) * 0.8, // far arrives first (earlier stagger)
+        entryStart + entryDelay,
       )
 
-      // ── PHASE 2: Immersion — clouds continue drifting inward, opacity rises
-      const immersionX = def.startX + (50 - def.startX) * 0.4 * speed
+      // ── PHASE 2: Immersion — clouds continue inward, growing (approach effect)
+      const immersionX = def.startX + (50 - def.startX) * 0.45 * speed
+      const immersionY = def.startY + (45 - def.startY) * 0.25 * speed
       tl.to(
         el,
         {
           xPercent: immersionX,
-          yPercent: def.startY + (50 - def.startY) * 0.2 * speed,
-          scale: def.scale * (1 + 0.1 * speed),
-          opacity: def.opacity * 0.85,
+          yPercent: immersionY,
+          scale: def.scale * (1 + 0.2 * speed),
+          opacity: def.opacity * 0.75,
+          rotation: def.side * -0.5,
           duration: PHASE_DUR.immersion,
           ease: 'power1.inOut',
         },
         immersionStart,
       )
 
-      // ── PHASE 3: Coverage — clouds converge to center, near-maximum opacity
-      const coverageX = def.startX + (50 - def.startX) * 0.7 * speed
+      // ── PHASE 3: Coverage — clouds converge to center, peak density
+      const coverageX = def.startX + (50 - def.startX) * 0.75 * speed
+      const coverageY = def.startY + (45 - def.startY) * 0.5 * speed
       tl.to(
         el,
         {
           xPercent: coverageX,
-          yPercent: def.startY + (50 - def.startY) * 0.4 * speed,
-          scale: def.scale * (1 + 0.2 * speed),
+          yPercent: coverageY,
+          scale: def.scale * (1 + 0.4 * speed),
           opacity: def.opacity,
+          rotation: 0,
           duration: PHASE_DUR.coverage,
           ease: 'power1.in',
         },
         coverageStart,
       )
 
-      // ── PHASE 4: Clearing — clouds part and fade, sky opens
-      const clearDir = def.startX < 50 ? -1 : 1
+      // ── PHASE 4: Clearing — clouds part from center, sky opens
+      // Near clouds clear first (reverse of entry), creating curtain-part effect
+      const clearDelay = speed * 0.4
       tl.to(
         el,
         {
-          xPercent: def.startX + clearDir * 40 * speed,
-          yPercent: def.startY - 15 * speed,
-          scale: def.scale * 1.1,
+          xPercent: def.side * 60 + def.startX * 0.3,
+          yPercent: def.startY - 20 * speed,
+          scale: def.scale * 1.3,
           opacity: 0,
-          duration: PHASE_DUR.clearing,
+          rotation: def.side * 2,
+          duration: PHASE_DUR.clearing - clearDelay,
           ease: 'power2.inOut',
         },
-        clearingStart,
+        clearingStart + clearDelay,
       )
     })
 
@@ -258,7 +275,7 @@ export function CloudMotionLab() {
         data-phase={phase}
         data-masks={showMasks || undefined}
       >
-        <div className={styles.skyBase} />
+        <div ref={skyRef} className={styles.skyBase} />
 
         {CLOUDS.map((def, i) => (
           // eslint-disable-next-line @next/next/no-img-element
@@ -272,6 +289,7 @@ export function CloudMotionLab() {
             data-plane={def.plane}
             style={{
               visibility: planeVisibility[def.plane] ? 'visible' : 'hidden',
+              zIndex: PLANE_Z[def.plane],
             }}
           />
         ))}
@@ -286,7 +304,7 @@ export function CloudMotionLab() {
       {showControls && (
         <div className={styles.controls}>
           <div className={styles.controlRow}>
-            <span className={styles.controlLabel}>V3.6 Cloud Motion Lab</span>
+            <span className={styles.controlLabel}>V3.6.2 Cloud Motion Lab</span>
             <button onClick={isPlaying ? pause : play} className={styles.btn}>
               {isPlaying ? 'Pause' : phase === 'done' ? 'Replay' : 'Play'}
             </button>
