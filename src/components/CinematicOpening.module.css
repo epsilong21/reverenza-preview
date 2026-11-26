@@ -235,7 +235,8 @@
   align-self: end;
   font: 500 clamp(10px, 1.1vw, 13px) / 1 var(--font-mono);
   letter-spacing: 0.14em;
-  color: var(--accent, #c4a35a);
+  color: var(--bone);
+  text-shadow: 0 1px 6px rgba(10,4,2,0.6);
   padding-bottom: 3px;
 }
 
@@ -245,7 +246,8 @@
   align-self: end;
   font: 500 clamp(10px, 1vw, 11px) / 1 var(--font-mono);
   letter-spacing: 0.1em;
-  color: rgba(236,230,216,0.42);
+  color: rgba(236,230,216,0.52);
+  text-shadow: 0 1px 6px rgba(10,4,2,0.6);
   padding-bottom: 3px;
 }
 
