@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REVERENZA V3.5 — Paletas de referencia</title>
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  body { background: #1a1210; color: #d6cdc2; font-family: 'Courier New', monospace; padding: 40px; }
+
+  h1 { font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 32px; font-weight: 500; }
+  h2 { font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; margin: 40px 0 16px; font-weight: 500; opacity: 0.7; }
+
+  .palette {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .swatch {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 10px;
+    font-size: 10px;
+    line-height: 1.4;
+    border: 1px solid rgba(214,205,194,0.08);
+  }
+  .swatch .label { font-weight: bold; }
+  .swatch .hex { opacity: 0.8; }
+  .swatch.light { color: #1e150c; }
+  .swatch.dark  { color: #eee4d6; }
+
+  .composition {
+    display: flex; gap: 2px; margin: 24px 0;
+    height: 80px; border-radius: 4px; overflow: hidden;
+  }
+  .composition > div { flex: 1; }
+
+  .comparison {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+    margin-top: 32px;
+  }
+
+  .bg-preview {
+    height: 200px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Georgia', serif;
+    font-size: 48px; letter-spacing: 0.03em;
+    border: 1px solid rgba(214,205,194,0.08);
+  }
+  .bg-preview .sub {
+    font-family: 'Courier New', monospace;
+    font-size: 11px; letter-spacing: 0.22em;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .note {
+    margin-top: 40px; padding: 16px;
+    border: 1px solid rgba(214,205,194,0.12);
+    font-size: 11px; line-height: 1.6; opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+
+<h1>REVERENZA V3.5 — Paletas de referencia</h1>
+
+<h2>Propuesta A — Cielo luminoso</h2>
+<div class="palette">
+  <div class="swatch light" style="background:#d6cdc2"><span class="label">Fondo base</span><span class="hex">#d6cdc2</span></div>
+  <div class="swatch light" style="background:#e8c4a8"><span class="label">Nube: luz</span><span class="hex">#e8c4a8</span></div>
+  <div class="swatch light" style="background:#c4a898"><span class="label">Nube: sombra</span><span class="hex">#c4a898</span></div>
+  <div class="swatch light" style="background:#b8c0c8"><span class="label">Cielo entre nubes</span><span class="hex">#b8c0c8</span></div>
+  <div class="swatch light" style="background:#d4a85c"><span class="label">Resplandor dorado</span><span class="hex">#d4a85c</span></div>
+  <div class="swatch light" style="background:#dcc8b8"><span class="label">Nube lejana</span><span class="hex">#dcc8b8</span></div>
+  <div class="swatch light" style="background:#eee4d6"><span class="label">Nube cercana: luz</span><span class="hex">#eee4d6</span></div>
+  <div class="swatch dark"  style="background:#a08878"><span class="label">Nube cercana: sombra</span><span class="hex">#a08878</span></div>
+</div>
+
+<div class="composition">
+  <div style="background:#d6cdc2"></div>
+  <div style="background:#dcc8b8"></div>
+  <div style="background:#e8c4a8"></div>
+  <div style="background:#c4a898"></div>
+  <div style="background:#b8c0c8"></div>
+  <div style="background:#d4a85c"></div>
+  <div style="background:#eee4d6"></div>
+  <div style="background:#a08878"></div>
+</div>
+
+<h2>Propuesta B — Cielo dramático</h2>
+<div class="palette">
+  <div class="swatch light" style="background:#d2c8bc"><span class="label">Fondo base</span><span class="hex">#d2c8bc</span></div>
+  <div class="swatch light" style="background:#e8b888"><span class="label">Nube: luz directa</span><span class="hex">#e8b888</span></div>
+  <div class="swatch dark"  style="background:#a88878"><span class="label">Nube: media sombra</span><span class="hex">#a88878</span></div>
+  <div class="swatch dark"  style="background:#705848"><span class="label">Nube: sombra profunda</span><span class="hex">#705848</span></div>
+  <div class="swatch dark"  style="background:#8898a8"><span class="label">Cielo entre nubes</span><span class="hex">#8898a8</span></div>
+  <div class="swatch light" style="background:#d8a048"><span class="label">Haz de luz</span><span class="hex">#d8a048</span></div>
+  <div class="swatch light" style="background:#e8d8c4"><span class="label">Nube cercana: luz</span><span class="hex">#e8d8c4</span></div>
+  <div class="swatch dark"  style="background:#886858"><span class="label">Nube cercana: sombra</span><span class="hex">#886858</span></div>
+</div>
+
+<div class="composition">
+  <div style="background:#d2c8bc"></div>
+  <div style="background:#e8d8c4"></div>
+  <div style="background:#e8b888"></div>
+  <div style="background:#a88878"></div>
+  <div style="background:#8898a8"></div>
+  <div style="background:#d8a048"></div>
+  <div style="background:#705848"></div>
+  <div style="background:#886858"></div>
+</div>
+
+<h2>Previsualización de título sobre fondo base</h2>
+<div class="comparison">
+  <div>
+    <div class="bg-preview" style="background:#d6cdc2; color:#1e150c; flex-direction:column; display:flex">
+      REVERENZA
+      <div class="sub" style="color:rgba(42,28,14,0.65)">MNFSTO — ART DEPT</div>
+    </div>
+    <p style="text-align:center; margin-top:8px; font-size:10px; opacity:0.5">A — Fondo #d6cdc2 · Título #1e150c</p>
+  </div>
+  <div>
+    <div class="bg-preview" style="background:#d2c8bc; color:#1e150c; flex-direction:column; display:flex">
+      REVERENZA
+      <div class="sub" style="color:rgba(42,28,14,0.65)">MNFSTO — ART DEPT</div>
+    </div>
+    <p style="text-align:center; margin-top:8px; font-size:10px; opacity:0.5">B — Fondo #d2c8bc · Título #1e150c</p>
+  </div>
+</div>
+
+<div class="note">
+  <strong>Nota:</strong> Los colores de esta referencia son orientativos. Las imágenes generadas pueden variar ligeramente.
+  Lo esencial es mantener la calidez, el rango tonal y evitar desviaciones hacia azul frío o marrón oscuro.
+  El título siempre es HTML/CSS, no parte de la imagen.
+</div>
+
+</body>
+</html>

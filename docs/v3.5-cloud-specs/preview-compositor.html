@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REVERENZA V3.5 — Compositor de propuestas</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  * { margin: 0; box-sizing: border-box; }
+  body { background: #1a1210; color: #d6cdc2; font-family: 'IBM Plex Mono', monospace; }
+
+  .controls {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 20px;
+    background: rgba(14,8,5,0.92); backdrop-filter: blur(8px);
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .controls label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .controls select, .controls input[type="file"] {
+    background: #2a2018; color: #d6cdc2; border: 1px solid #4a3828;
+    padding: 4px 8px; font: inherit; font-size: 11px;
+  }
+  .controls .sep { flex: 1; }
+  .controls .info { opacity: 0.5; font-size: 10px; }
+
+  .viewport {
+    position: relative;
+    margin: 60px auto 40px;
+    overflow: hidden;
+    outline: 1px solid rgba(214,205,194,0.15);
+  }
+  .viewport[data-mode="desktop"] { width: 1440px; height: 900px; }
+  .viewport[data-mode="mobile"]  { width: 390px; height: 844px; }
+
+  .viewport .bg {
+    position: absolute; inset: 0;
+    transition: background-color 0.4s ease;
+  }
+  .viewport[data-proposal="a"] .bg { background: #d6cdc2; }
+  .viewport[data-proposal="b"] .bg { background: #d2c8bc; }
+
+  .viewport .sky {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .viewport .sky img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .viewport .sky .placeholder {
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    color: rgba(42,28,14,0.3);
+    font-size: 13px; text-align: center; letter-spacing: 0.08em;
+  }
+  .viewport .sky .placeholder .icon { font-size: 48px; opacity: 0.3; }
+
+  .viewport .overlay {
+    position: absolute; inset: 0; z-index: 10;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: clamp(10px, 1.6vh, 20px);
+  }
+
+  .viewport .title {
+    font-family: 'Bodoni Moda', serif;
+    font-weight: 400;
+    line-height: 0.86;
+    letter-spacing: 0.03em;
+    color: #1e150c;
+    -webkit-text-stroke: 0.5px rgba(60,25,10,0.3);
+    text-shadow:
+      0 2px 36px rgba(214,205,194,0.5),
+      0 0 60px rgba(255,240,210,0.15);
+    text-align: center;
+  }
+  .viewport[data-mode="desktop"] .title { font-size: 155px; }
+  .viewport[data-mode="mobile"]  .title { font-size: 52px; }
+
+  .viewport .brand {
+    font: 500 13px/1 'IBM Plex Mono', monospace;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(42,28,14,0.65);
+    text-shadow: 0 1px 8px rgba(214,205,194,0.5);
+  }
+  .viewport[data-mode="mobile"] .brand { font-size: 10px; }
+
+  .viewport .hint {
+    position: absolute;
+    bottom: 7%; left: 50%; transform: translateX(-50%);
+    font: 500 10px/1 'IBM Plex Mono', monospace;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(42,28,14,0.45);
+    white-space: nowrap;
+  }
+
+  .guide-lines {
+    position: absolute; inset: 0; z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .show-guides .guide-lines { opacity: 1; }
+  .guide-lines .center-h {
+    position: absolute; left: 20%; right: 20%; top: 50%; height: 0;
+    border-top: 1px dashed rgba(200,80,40,0.4);
+  }
+  .guide-lines .center-v {
+    position: absolute; top: 15%; bottom: 15%; left: 50%; width: 0;
+    border-left: 1px dashed rgba(200,80,40,0.4);
+  }
+  .guide-lines .title-zone {
+    position: absolute;
+    left: 20%; right: 20%; top: 30%; bottom: 40%;
+    border: 1px dashed rgba(200,80,40,0.25);
+  }
+  .guide-lines .title-zone::after {
+    content: 'zona tipográfica';
+    position: absolute; bottom: -18px; left: 0;
+    font: 9px/1 'IBM Plex Mono', monospace;
+    color: rgba(200,80,40,0.5);
+    letter-spacing: 0.05em;
+  }
+
+  h2 {
+    text-align: center; margin: 40px 0 8px;
+    font: 500 11px/1 'IBM Plex Mono', monospace;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: rgba(214,205,194,0.5);
+  }
+
+  .instructions {
+    max-width: 640px; margin: 60px auto;
+    padding: 24px;
+    border: 1px solid rgba(214,205,194,0.12);
+    font-size: 12px; line-height: 1.7;
+    color: rgba(214,205,194,0.6);
+  }
+  .instructions h3 { color: #d6cdc2; margin-bottom: 8px; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .instructions code { background: rgba(214,205,194,0.08); padding: 1px 5px; }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <label>Propuesta:
+    <select id="proposal">
+      <option value="a">A — Luminoso</option>
+      <option value="b">B — Dramático</option>
+    </select>
+  </label>
+  <label>Viewport:
+    <select id="mode">
+      <option value="desktop">Desktop 1440×900</option>
+      <option value="mobile">Móvil 390×844</option>
+    </select>
+  </label>
+  <label>Imagen:
+    <input type="file" id="skyFile" accept="image/*">
+  </label>
+  <label>
+    <input type="checkbox" id="guides"> Guías
+  </label>
+  <span class="sep"></span>
+  <span class="info">Arrastra una imagen generada para previsualizarla con REVERENZA</span>
+</div>
+
+<div class="viewport" id="vp" data-proposal="a" data-mode="desktop">
+  <div class="bg"></div>
+  <div class="sky" id="skyContainer">
+    <div class="placeholder" id="placeholder">
+      <div class="icon">☁</div>
+      <div>Carga una imagen de cielo generada<br>para previsualizar la composición</div>
+      <div style="font-size:10px; opacity:0.6">o arrastra el archivo sobre esta zona</div>
+    </div>
+  </div>
+  <div class="guide-lines">
+    <div class="center-h"></div>
+    <div class="center-v"></div>
+    <div class="title-zone"></div>
+  </div>
+  <div class="overlay">
+    <div class="title">REVERENZA</div>
+    <div class="brand">MNFSTO — ART DEPT</div>
+  </div>
+  <div class="hint">desplázate para descubrir</div>
+</div>
+
+<div class="instructions">
+  <h3>Instrucciones</h3>
+  <p>1. Genera las imágenes usando los prompts de <code>prompts-generacion.md</code>.</p>
+  <p>2. Selecciona la propuesta (A o B) y el viewport (desktop o móvil).</p>
+  <p>3. Carga la imagen generada con el botón "Imagen" o arrástrala sobre la zona.</p>
+  <p>4. Activa "Guías" para ver la zona tipográfica recomendada.</p>
+  <p>5. Evalúa: ¿las nubes tienen volumen? ¿El título es legible? ¿Hay espacio suficiente?</p>
+  <p>6. Compara ambas propuestas en ambos viewports antes de decidir.</p>
+</div>
+
+<script>
+  const vp = document.getElementById('vp');
+  const sky = document.getElementById('skyContainer');
+  const placeholder = document.getElementById('placeholder');
+
+  document.getElementById('proposal').addEventListener('change', e => {
+    vp.dataset.proposal = e.target.value;
+  });
+  document.getElementById('mode').addEventListener('change', e => {
+    vp.dataset.mode = e.target.value;
+  });
+  document.getElementById('guides').addEventListener('change', e => {
+    vp.classList.toggle('show-guides', e.target.checked);
+  });
+
+  function loadImage(file) {
+    const url = URL.createObjectURL(file);
+    const existing = sky.querySelector('img');
+    if (existing) { URL.revokeObjectURL(existing.src); existing.remove(); }
+    placeholder.style.display = 'none';
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = 'Cielo generado';
+    sky.appendChild(img);
+  }
+
+  document.getElementById('skyFile').addEventListener('change', e => {
+    if (e.target.files[0]) loadImage(e.target.files[0]);
+  });
+
+  vp.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+  vp.addEventListener('drop', e => {
+    e.preventDefault();
+    if (e.dataTransfer.files[0]) loadImage(e.dataTransfer.files[0]);
+  });
+</script>
+</body>
+</html>
