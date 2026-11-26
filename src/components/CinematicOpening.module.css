@@ -157,10 +157,34 @@
   pointer-events: auto;
 }
 
+/* ── Layout variations (desktop only) ── */
+@media (min-width: 700px) and (min-aspect-ratio: 1/1) {
+  .garmentSlot[data-layout='left'] {
+    align-items: flex-start;
+    padding-left: clamp(80px, 10vw, 180px);
+  }
+  .garmentSlot[data-layout='right'] {
+    align-items: flex-end;
+    padding-right: clamp(80px, 10vw, 180px);
+  }
+  .garmentInfo[data-layout='right'] {
+    text-align: right;
+    direction: rtl;
+  }
+  .garmentInfo[data-layout='right'] > * {
+    direction: ltr;
+  }
+}
+
+/* ── Fit-based scale ── */
+.garmentSlot[data-fit='regular'] .garmentImgWrap { width: min(38svh, 64vw); }
+.garmentSlot[data-fit='mesh'] .garmentImgWrap { width: min(36svh, 58vw); }
+.garmentSlot[data-fit='tanktop'] .garmentImgWrap { width: min(36svh, 58vw); }
+
 /* ── Garment image (floating) ── */
 .garmentImgWrap {
   position: relative;
-  width: min(42svh, 72vw);
+  width: min(44svh, 72vw);
   /* Maintain aspect ratio via CSS; --ar = width/height */
   aspect-ratio: var(--ar, 0.96);
   flex-shrink: 0;
@@ -268,6 +292,8 @@
 
 @media (max-width: 699px), (max-aspect-ratio: 1/1) {
   .garmentImgWrap { width: min(36svh, 76vw); }
+  .garmentSlot[data-fit='regular'] .garmentImgWrap { width: min(32svh, 68vw); }
+  .garmentSlot[data-fit='mesh'] .garmentImgWrap { width: min(30svh, 62vw); }
   .garmentName { font-size: clamp(22px, 7.5vw, 44px); }
 }
 

@@ -355,6 +355,8 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
                 className={styles.garmentSlot}
                 data-garment={g.id}
                 data-active={active}
+                data-layout={g.presentation.layout}
+                data-fit={g.fit.toLowerCase()}
                 aria-hidden={!active}
               >
                 {g.imagesPending ? (
@@ -386,7 +388,7 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
 
         {/* ── Active garment info — outside opacity transition to avoid crossfade overlap ── */}
         {isGarment && activeGarment && (
-          <div className={styles.garmentInfo} aria-live="polite" aria-atomic="true">
+          <div className={styles.garmentInfo} data-layout={activeGarment.presentation.layout} aria-live="polite" aria-atomic="true">
             <span className={styles.garmentNum}>
               {String(garmentIdx + 1).padStart(2, '0')}
             </span>
