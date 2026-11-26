@@ -181,6 +181,47 @@
 .garmentSlot[data-fit='mesh'] .garmentImgWrap { width: min(36svh, 58vw); }
 .garmentSlot[data-fit='tanktop'] .garmentImgWrap { width: min(36svh, 58vw); }
 
+/* ── Stamp detail (editorial inset) ── */
+.stampDetail {
+  position: absolute;
+  bottom: 12%;
+  right: 6%;
+  width: clamp(80px, 12vw, 160px);
+  opacity: 0.6;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 16px rgba(10,4,2,0.5));
+}
+.stampDetail img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+.garmentSlot[data-layout='left'] .stampDetail {
+  right: auto;
+  left: 6%;
+  bottom: 20%;
+}
+.garmentSlot[data-layout='right'] .stampDetail {
+  right: auto;
+  left: 6%;
+  bottom: 12%;
+}
+@media (max-width: 699px), (max-aspect-ratio: 1/1) {
+  .stampDetail {
+    width: clamp(56px, 18vw, 100px);
+    bottom: 8%;
+    right: 4%;
+    opacity: 0.5;
+  }
+  .garmentSlot[data-layout='left'] .stampDetail,
+  .garmentSlot[data-layout='right'] .stampDetail {
+    right: 4%;
+    left: auto;
+    bottom: 8%;
+  }
+}
+
 /* ── Garment image (floating) ── */
 .garmentImgWrap {
   position: relative;

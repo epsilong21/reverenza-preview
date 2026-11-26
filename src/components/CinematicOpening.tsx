@@ -8,6 +8,15 @@ import styles from './CinematicOpening.module.css'
 const BP = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 const E = `${BP}/editions-study`
 
+const STAMP_ART: Record<string, { src: string; w: number; h: number }> = {
+  'blake-ancient': { src: `${BP}/reverenza/blake-ancient-art.webp`, w: 620, h: 784 },
+  crucifixion: { src: `${BP}/reverenza/crucifixion-art.webp`, w: 620, h: 784 },
+  'head-of-christ': { src: `${BP}/reverenza/head-of-christ-art.webp`, w: 620, h: 784 },
+  'saint-peter': { src: `${BP}/reverenza/saint-peter-art.webp`, w: 620, h: 784 },
+  madonna: { src: `${BP}/reverenza/madonna-art.webp`, w: 620, h: 784 },
+  pedreria: { src: `${BP}/reverenza/pedreria-art.webp`, w: 620, h: 784 },
+}
+
 const BOARDS = [
   { id: 'blake', name: 'Blake', src: `${BP}/prototype/blake.webp`, w: 912, h: 225 },
   { id: 'bacon', name: 'Bacon', src: `${BP}/prototype/bacon.webp`, w: 846, h: 210 },
@@ -380,7 +389,17 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
                     />
                   </div>
                 )}
-
+                {STAMP_ART[g.id] && (
+                  <div className={styles.stampDetail} data-stamp={g.id}>
+                    <Image
+                      src={STAMP_ART[g.id].src}
+                      width={STAMP_ART[g.id].w}
+                      height={STAMP_ART[g.id].h}
+                      alt={`Detalle de estampa — ${g.name}`}
+                      draggable={false}
+                    />
+                  </div>
+                )}
               </div>
             )
           })}
