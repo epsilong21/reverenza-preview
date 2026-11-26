@@ -375,8 +375,10 @@
 
 .boardsGrid {
   display: grid;
-  gap: clamp(10px, 1.4svh, 18px);
-  width: min(84vw, 580px);
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(8px, 1.2svh, 16px);
+  width: min(84vw, 680px);
+  margin-top: clamp(12px, 2svh, 24px);
 }
 
 .boardItem { will-change: transform; }
@@ -401,7 +403,7 @@
 }
 
 @media (max-width: 699px), (max-aspect-ratio: 1/1) {
-  .boardsGrid { width: min(90vw, 480px); }
+  .boardsGrid { width: min(92vw, 480px); }
   .boardsLine { font-size: clamp(26px, 8vw, 44px); }
 }
 
