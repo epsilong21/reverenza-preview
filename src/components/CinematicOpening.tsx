@@ -137,22 +137,15 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
   useEffect(() => {
     const prev = prevSceneRef.current
     prevSceneRef.current = scene
-    if (prev === scene || prev < 0) return
+    if (prev === scene) return
 
     const stage = stageRef.current
     if (!stage) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    // Kill any in-progress transition tweens
-    activeTweensRef.current.forEach(t => t.kill())
-    activeTweensRef.current = []
 
     const { gsap } = getGsap()
     const q = gsap.utils.selector(stage)
-    const goingForward = scene > prev
 
     // Snap all garment slots to their correct CSS state immediately
-    // (prevents ghosting from interrupted transitions)
     garments.forEach((g, i) => {
       const el = q(`[data-garment="${g.id}"]`)
       if (el.length) {
@@ -160,6 +153,16 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
         gsap.set(el, { opacity: shouldShow ? 1 : 0, yPercent: 0 })
       }
     })
+
+    if (prev < 0) return
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    // Kill any in-progress transition tweens
+    activeTweensRef.current.forEach(t => t.kill())
+    activeTweensRef.current = []
+
+    const goingForward = scene > prev
 
     if (reduced) return
 
