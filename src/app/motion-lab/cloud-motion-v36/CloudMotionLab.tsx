@@ -20,14 +20,14 @@ interface CloudDef {
 
 const CLOUDS: CloudDef[] = [
   // Far plane — slow, subtle, distant haze
-  { src: '/cloud-lab/far-1.webp', plane: 'far', startX: -15, startY: 5, scale: 1.6, opacity: 0.35 },
-  { src: '/cloud-lab/far-2.webp', plane: 'far', startX: 70, startY: 10, scale: 1.4, opacity: 0.3 },
+  { src: '/cloud-lab/far-1.webp', plane: 'far', startX: -15, startY: 2, scale: 1.4, opacity: 0.22 },
+  { src: '/cloud-lab/far-2.webp', plane: 'far', startX: 72, startY: 8, scale: 1.2, opacity: 0.2 },
   // Mid plane — moderate speed, main atmospheric mass
-  { src: '/cloud-lab/mid-1.webp', plane: 'mid', startX: -20, startY: 15, scale: 1.3, opacity: 0.4 },
-  { src: '/cloud-lab/mid-2.webp', plane: 'mid', startX: 65, startY: 55, scale: 1.5, opacity: 0.35 },
+  { src: '/cloud-lab/mid-1.webp', plane: 'mid', startX: -25, startY: 12, scale: 1.15, opacity: 0.28 },
+  { src: '/cloud-lab/mid-2.webp', plane: 'mid', startX: 68, startY: 58, scale: 1.3, opacity: 0.25 },
   // Near plane — fast, close, enveloping
-  { src: '/cloud-lab/near-1.webp', plane: 'near', startX: -10, startY: 60, scale: 1.2, opacity: 0.5 },
-  { src: '/cloud-lab/near-2.webp', plane: 'near', startX: 55, startY: 45, scale: 1.3, opacity: 0.45 },
+  { src: '/cloud-lab/near-1.webp', plane: 'near', startX: -15, startY: 55, scale: 1.1, opacity: 0.35 },
+  { src: '/cloud-lab/near-2.webp', plane: 'near', startX: 58, startY: 40, scale: 1.15, opacity: 0.32 },
 ]
 
 /** Speed multiplier per depth plane */
