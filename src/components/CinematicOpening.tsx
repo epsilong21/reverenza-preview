@@ -1,0 +1,459 @@
+'use client'
+import Image from 'next/image'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { getGsap } from '@/lib/gsap'
+import { garments } from '@/data/garments'
+import styles from './CinematicOpening.module.css'
+
+const BP = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
+const E = `${BP}/editions-study`
+
+const BOARDS = [
+  { id: 'blake', name: 'Blake', src: `${BP}/prototype/blake.webp`, w: 912, h: 225 },
+  { id: 'bacon', name: 'Bacon', src: `${BP}/prototype/bacon.webp`, w: 846, h: 210 },
+  { id: 'medusa', name: 'Medusa', src: `${BP}/prototype/medusa.webp`, w: 880, h: 212 },
+  { id: 'basquiat', name: 'Basquiat', src: `${BP}/prototype/basquiat.webp`, w: 928, h: 221 },
+]
+
+// scene 0 = intro (atmosphere + title)
+// scene 1-9 = garments
+// scene 10 = boards
+const SCENE_COUNT = 11
+const SCENE_SVH = 100 // each scene ≈ 100svh
+const TOTAL_SVH = SCENE_COUNT * SCENE_SVH
+
+/** Returns true if the hex color has a light luminosity (use sky-a). */
+function isLight(hex: string): boolean {
+  const h = hex.replace('#', '')
+  const r = parseInt(h.slice(0, 2), 16)
+  const g = parseInt(h.slice(2, 4), 16)
+  const b = parseInt(h.slice(4, 6), 16)
+  return r * 0.299 + g * 0.587 + b * 0.114 > 110
+}
+
+export interface CinematicOpeningProps {
+  cta?: { href: string; label: string }
+}
+
+export function CinematicOpening({ cta }: CinematicOpeningProps) {
+  const outerRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLElement>(null)
+  const [mounted, setMounted] = useState(false)
+  const [scene, setScene] = useState(0)
+  const prevSceneRef = useRef(-1)
+  const introPlayedRef = useRef(false)
+  const [liveAnim, setLiveAnim] = useState(true)
+
+  // Scroll tracking: maps scroll position to scene index
+  useEffect(() => {
+    const outer = outerRef.current
+    if (!outer) return
+
+    // Activate stage (show stage, hide fallback)
+    outer.dataset.active = 'true'
+    setMounted(true)
+
+    const update = () => {
+      const scrollable = outer.scrollHeight - window.innerHeight
+      if (scrollable <= 0) return
+      const scrolled = Math.max(0, -outer.getBoundingClientRect().top)
+      const progress = Math.min(scrolled / scrollable, 1)
+      const rawScene = progress * SCENE_COUNT
+      setScene(Math.min(Math.floor(rawScene), SCENE_COUNT - 1))
+    }
+    window.addEventListener('scroll', update, { passive: true })
+    update()
+    return () => {
+      delete outer.dataset.active
+      window.removeEventListener('scroll', update)
+    }
+  }, [])
+
+  // Pause animations when stage is not visible
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+    const io = new IntersectionObserver(([e]) => setLiveAnim(e.isIntersecting))
+    io.observe(stage)
+    return () => io.disconnect()
+  }, [])
+
+  // Intro GSAP animation: nubes → title → brand (plays once on mount)
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage || introPlayedRef.current) return
+    introPlayedRef.current = true
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const { gsap } = getGsap()
+    const q = gsap.utils.selector(stage)
+
+    // Clouds drift in
+    gsap.fromTo(
+      q('[data-anim="clouds"]'),
+      { opacity: 0, scale: 1.1 },
+      { opacity: 1, scale: 1.04, duration: 2.4, ease: 'power2.out' },
+    )
+    gsap.fromTo(
+      q('[data-anim="orb"]'),
+      { opacity: 0, scale: 0.85 },
+      { opacity: 1, scale: 1, duration: 2, delay: 0.9, ease: 'power2.out' },
+    )
+    gsap.fromTo(
+      q('[data-anim="fg"]'),
+      { opacity: 0 },
+      { opacity: 1, duration: 1.8, delay: 0.4, ease: 'power2.out' },
+    )
+    // Title enters after clouds
+    gsap.fromTo(
+      q('[data-anim="title"]'),
+      { opacity: 0, yPercent: 14 },
+      { opacity: 1, yPercent: 0, duration: 1.4, delay: 1.8, ease: 'power3.out' },
+    )
+    gsap.fromTo(
+      q('[data-anim="brand"]'),
+      { opacity: 0, yPercent: 10 },
+      { opacity: 1, yPercent: 0, duration: 1.2, delay: 2.4, ease: 'power3.out' },
+    )
+    gsap.fromTo(
+      q('[data-anim="hint"]'),
+      { opacity: 0 },
+      { opacity: 0.6, duration: 1, delay: 3.2, ease: 'power2.out' },
+    )
+  }, [])
+
+  // Per-scene garment entrance animation
+  useEffect(() => {
+    const prev = prevSceneRef.current
+    prevSceneRef.current = scene
+    if (prev === scene || prev < 0) return
+
+    const stage = stageRef.current
+    if (!stage) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const { gsap } = getGsap()
+    const q = gsap.utils.selector(stage)
+    const goingForward = scene > prev
+
+    if (scene >= 1 && scene <= 9) {
+      const id = garments[scene - 1].id
+      const el = q(`[data-garment="${id}"]`)
+      if (el.length) {
+        gsap.fromTo(el,
+          { opacity: 0, yPercent: goingForward ? 10 : -10 },
+          { opacity: 1, yPercent: 0, duration: 0.65, ease: 'power2.out' },
+        )
+      }
+    }
+    if (scene === 10) {
+      gsap.fromTo(
+        q('[data-board]'),
+        { opacity: 0, yPercent: 14 },
+        { opacity: 1, yPercent: 0, duration: 0.75, stagger: 0.08, ease: 'power3.out' },
+      )
+    }
+  }, [scene])
+
+  const garmentIdx = scene >= 1 && scene <= 9 ? scene - 1 : -1
+  const activeGarment = garmentIdx >= 0 ? garments[garmentIdx] : null
+  const isIntro = scene === 0
+  const isBoards = scene >= 10
+  const isGarment = !isIntro && !isBoards
+
+  // Sky variant: light garments use sky-a as main, dark use sky-b
+  const lightTheme = !activeGarment || isIntro || isLight(activeGarment.theme.bg)
+
+  // Background color for the stage (animates via CSS transition)
+  const stageBg = isIntro
+    ? '#1a1210'
+    : isBoards
+    ? '#1a1210'
+    : (activeGarment?.theme.bg ?? '#1a1210')
+
+  // Accent glow color (semi-transparent version of theme.accent)
+  const accentGlow = activeGarment
+    ? activeGarment.theme.accent + '55'
+    : 'rgba(255,207,122,0.22)'
+
+  const stageStyle: CSSProperties = {
+    backgroundColor: stageBg,
+    '--fg': activeGarment?.theme.fg ?? 'var(--bone)',
+    '--accent': activeGarment?.theme.accent ?? '#c4a35a',
+    '--accent-glow': accentGlow,
+  } as CSSProperties
+
+  const scrollToTop = useCallback(() => {
+    outerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [])
+
+  return (
+    <div
+      ref={outerRef}
+      className={styles.outer}
+      id="top"
+      style={{ '--total-svh': TOTAL_SVH } as CSSProperties}
+    >
+      {/* ── Sticky stage (shown only after JS activates) ── */}
+      <section
+        ref={stageRef}
+        className={styles.stage}
+        style={mounted ? stageStyle : undefined}
+        data-scene={mounted ? scene : undefined}
+        data-intro={mounted ? isIntro : undefined}
+        data-boards={mounted ? isBoards : undefined}
+        data-live={liveAnim}
+        aria-label="REVERENZA — Presentación de la colección"
+      >
+        {/* ── Background layers ── */}
+        <div className={styles.bgLayer} aria-hidden="true">
+          {/* Sky A — warm/light atmosphere (intro + light garments) */}
+          <div
+            className={styles.skyA}
+            data-anim="clouds"
+            style={{ opacity: lightTheme ? (isIntro ? 1 : 0.18) : 0.05 }}
+          >
+            <Image
+              src={`${E}/sky-a.webp`}
+              alt=""
+              fill
+              sizes="100vw"
+              priority
+              draggable={false}
+              className={styles.skyImg}
+            />
+            <Image
+              src={`${E}/sky-a-fill.webp`}
+              alt=""
+              fill
+              sizes="100vw"
+              priority
+              draggable={false}
+              className={styles.skyImg}
+            />
+          </div>
+
+          {/* Sky B — darker atmosphere (dark garments) */}
+          <div
+            className={styles.skyB}
+            style={{ opacity: !lightTheme ? 0.22 : 0 }}
+          >
+            <Image
+              src={`${E}/sky-b.webp`}
+              alt=""
+              fill
+              sizes="100vw"
+              draggable={false}
+              className={styles.skyImg}
+            />
+          </div>
+
+          {/* Orb — central light source (intro) */}
+          <div
+            className={styles.orb}
+            data-anim="orb"
+            style={{ opacity: isIntro ? 1 : 0.06 }}
+          >
+            <Image
+              src={`${E}/orb.webp`}
+              alt=""
+              width={900}
+              height={1177}
+              priority
+              draggable={false}
+              className={styles.orbImg}
+            />
+          </div>
+
+          {/* Foreground atmosphere */}
+          <div
+            className={styles.fgA}
+            data-anim="fg"
+            style={{ opacity: isIntro ? 1 : 0 }}
+          >
+            <Image
+              src={`${E}/fg-a.webp`}
+              alt=""
+              fill
+              sizes="100vw"
+              priority
+              draggable={false}
+              className={styles.skyImg}
+            />
+          </div>
+
+          {/* Per-garment accent glow */}
+          <div className={styles.accentGlow} style={{ opacity: isGarment ? 1 : 0 }} />
+
+          {/* Vignette + shade */}
+          <div className={styles.shade} />
+          <div className={styles.scrim} />
+        </div>
+
+        {/* ── Intro layer ── */}
+        <div
+          className={styles.introWrap}
+          data-anim="intro-layer"
+          style={{ opacity: isIntro ? 1 : 0, pointerEvents: isIntro ? 'auto' : 'none' }}
+          aria-hidden={!isIntro}
+        >
+          <h1 className={styles.mainTitle} data-anim="title">
+            REVERENZA
+          </h1>
+          <p className={styles.brandLine} data-anim="brand">
+            MNFSTO — ART DEPT
+          </p>
+          <p className={styles.scrollHint} data-anim="hint" aria-hidden="true">
+            Desplázate para descubrir
+          </p>
+        </div>
+
+        {/* ── Garment stage ── */}
+        <div
+          className={styles.garmentArea}
+          data-visible={isGarment}
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {garments.map((g, i) => {
+            const active = garmentIdx === i
+            return (
+              <div
+                key={g.id}
+                className={styles.garmentSlot}
+                data-garment={g.id}
+                data-active={active}
+                aria-hidden={!active}
+              >
+                {g.imagesPending ? (
+                  <div className={styles.garmentPending}>
+                    <span className={styles.pendingLabel}>{g.name}</span>
+                    <span className={styles.pendingNote}>Próximamente</span>
+                  </div>
+                ) : (
+                  <div
+                    className={styles.garmentImgWrap}
+                    style={{ '--ar': g.views.front.width / g.views.front.height } as CSSProperties}
+                  >
+                    <Image
+                      className={styles.garmentImg}
+                      src={g.views.front.src}
+                      width={g.views.front.width}
+                      height={g.views.front.height}
+                      alt={`${g.name} — ${g.type} (mockup provisional)`}
+                      priority={i === 0}
+                      draggable={false}
+                    />
+                  </div>
+                )}
+
+              </div>
+            )
+          })}
+        </div>
+
+        {/* ── Active garment info — outside opacity transition to avoid crossfade overlap ── */}
+        {isGarment && activeGarment && (
+          <div className={styles.garmentInfo} aria-live="polite" aria-atomic="true">
+            <span className={styles.garmentNum}>
+              {String(garmentIdx + 1).padStart(2, '0')}
+            </span>
+            <span className={styles.garmentTotal}>/ {String(garments.length).padStart(2, '0')}</span>
+            <span className={styles.garmentName}>{activeGarment.name}</span>
+            <span className={styles.garmentType}>{activeGarment.type}</span>
+          </div>
+        )}
+
+        {/* ── Boards closure ── */}
+        <div
+          className={styles.boardsArea}
+          data-active={isBoards}
+          aria-hidden={!isBoards}
+          aria-label="Complementos MNFSTO ART DEPT"
+        >
+          <p className={styles.boardsKicker}>Complementos · MNFSTO ART DEPT</p>
+          <p className={styles.boardsLine}>Cuatro tablas.<br /><em>Nueve prendas.</em></p>
+          <div className={styles.boardsGrid}>
+            {BOARDS.map((b, i) => (
+              <div key={b.id} className={styles.boardItem} data-board={i}>
+                <Image
+                  src={b.src}
+                  width={b.w}
+                  height={b.h}
+                  alt={`Tabla ${b.name} — complemento de REVERENZA`}
+                  draggable={false}
+                  className={styles.boardImg}
+                />
+              </div>
+            ))}
+          </div>
+          {cta && (
+            <a href={cta.href} className={styles.cta}>
+              {cta.label}
+            </a>
+          )}
+        </div>
+
+        {/* ── Progress indicator ── */}
+        <div className={styles.progress} aria-hidden="true" data-visible={!isIntro}>
+          {garments.map((g, i) => (
+            <div
+              key={g.id}
+              className={styles.progressDot}
+              data-active={garmentIdx === i}
+            />
+          ))}
+          <div
+            className={`${styles.progressDot} ${styles.progressDotBoards}`}
+            data-active={isBoards}
+          />
+        </div>
+
+        {/* ── Back button ── */}
+        <button
+          className={styles.backBtn}
+          data-visible={scene > 0}
+          onClick={scrollToTop}
+          aria-label="Volver al inicio de la presentación"
+        >
+          <span aria-hidden="true">↑</span>
+          <span className={styles.backLabel}>Volver</span>
+        </button>
+      </section>
+
+      {/* ── Static fallback (no JS) ── */}
+      <div className={styles.fallback}>
+        <article className={styles.fallbackSec}>
+          <Image src={`${E}/sky-a.webp`} alt="" fill sizes="100vw" className={styles.skyImg} />
+          <div className={styles.fallbackOrb}>
+            <Image src={`${E}/orb.webp`} alt="" width={900} height={1177} className={styles.orbImg} />
+          </div>
+          <h1 className={styles.fallbackTitle}>REVERENZA</h1>
+          <p className={styles.fallbackBrand}>MNFSTO — ART DEPT</p>
+        </article>
+        {garments.filter(g => !g.imagesPending).slice(0, 4).map((g) => (
+          <article key={g.id} className={styles.fallbackSec} style={{ backgroundColor: g.theme.bg }}>
+            <div className={styles.fallbackGarment}>
+              <Image
+                src={g.views.front.src}
+                width={g.views.front.width}
+                height={g.views.front.height}
+                alt={`${g.name} — ${g.type}`}
+                className={styles.fallbackImg}
+              />
+            </div>
+            <p className={styles.fallbackCap} style={{ color: g.theme.fg }}>
+              <b>{g.name}</b>
+            </p>
+          </article>
+        ))}
+        {cta && (
+          <div className={styles.fallbackCta}>
+            <a href={cta.href} className={styles.ctaStatic}>{cta.label}</a>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
