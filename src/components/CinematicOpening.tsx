@@ -99,29 +99,29 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
     const { gsap } = getGsap()
     const q = gsap.utils.selector(stage)
 
-    // 1. Far clouds drift in from right
+    // 1. Far clouds drift in from right — luminous sky foundation
     gsap.fromTo(
       q('[data-anim="cloud-far"]'),
       { opacity: 0, xPercent: 6, scale: 1.12 },
-      { opacity: 0.4, xPercent: 0, scale: 1.04, duration: 2.8, delay: 0.2, ease: 'power2.out' },
+      { opacity: 0.32, xPercent: 0, scale: 1.04, duration: 2.8, delay: 0.2, ease: 'power2.out' },
     )
-    // 2. Mid clouds drift in from left
+    // 2. Mid clouds drift in from left — pink cloud mass
     gsap.fromTo(
       q('[data-anim="cloud-mid"]'),
       { opacity: 0, xPercent: -5, scale: 1.06 },
-      { opacity: 0.3, xPercent: 0, scale: 1.0, duration: 2.4, delay: 0.6, ease: 'power2.out' },
+      { opacity: 0.24, xPercent: 0, scale: 1.0, duration: 2.4, delay: 0.6, ease: 'power2.out' },
     )
-    // 3. Warm golden glow emerges
+    // 3. Subtle warm accent
     gsap.fromTo(
       q('[data-anim="glow"]'),
       { opacity: 0 },
-      { opacity: 0.7, duration: 2, delay: 1.0, ease: 'power1.out' },
+      { opacity: 0.35, duration: 2, delay: 1.0, ease: 'power1.out' },
     )
-    // 4. Near clouds drift in from bottom
+    // 4. Near clouds drift in from bottom — most texture
     gsap.fromTo(
       q('[data-anim="cloud-near"]'),
       { opacity: 0, yPercent: 4, scale: 1.04 },
-      { opacity: 0.35, yPercent: 0, scale: 1.0, duration: 2, delay: 1.4, ease: 'power2.out' },
+      { opacity: 0.28, yPercent: 0, scale: 1.0, duration: 2, delay: 1.4, ease: 'power2.out' },
     )
     // 6. Title emerges through the atmosphere
     gsap.fromTo(
@@ -217,8 +217,9 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
   const lightTheme = !activeGarment || isIntro || isLight(activeGarment.theme.bg)
 
   // Background color for the stage (animates via CSS transition)
+  // Intro uses warm cream base for Proposal A luminous sky composition
   const stageBg = isIntro
-    ? '#060403'
+    ? '#d6cdc2'
     : isBoards
     ? '#1a1210'
     : (activeGarment?.theme.bg ?? '#1a1210')
@@ -303,7 +304,7 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
           <div
             className={styles.cloud1}
             data-anim="cloud-far"
-            style={{ opacity: isIntro ? 0.4 : 0 }}
+            style={{ opacity: isIntro ? 0.32 : 0 }}
           >
             <Image
               src={`${E}/cloud-1.webp`}
@@ -319,7 +320,7 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
           <div
             className={styles.cloud2}
             data-anim="cloud-mid"
-            style={{ opacity: isIntro ? 0.3 : 0 }}
+            style={{ opacity: isIntro ? 0.24 : 0 }}
           >
             <Image
               src={`${E}/cloud-2.webp`}
@@ -332,11 +333,11 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
             />
           </div>
 
-          {/* Warm golden glow — central atmospheric light */}
+          {/* Subtle warm accent glow — clouds already bring warmth */}
           <div
             className={styles.warmGlow}
             data-anim="glow"
-            style={{ opacity: isIntro ? 0.7 : 0 }}
+            style={{ opacity: isIntro ? 0.35 : 0 }}
           />
 
           {/* Orb — Blake vision (ambient in garment scenes, hidden in intro) */}
@@ -359,7 +360,7 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
           <div
             className={styles.cloud3}
             data-anim="cloud-near"
-            style={{ opacity: isIntro ? 0.35 : 0 }}
+            style={{ opacity: isIntro ? 0.28 : 0 }}
           >
             <Image
               src={`${E}/cloud-3.webp`}
