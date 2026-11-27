@@ -17,6 +17,10 @@
  *   --threshold N        Below this cloudness → transparent (default: 0.15)
  *   --solid N            Above this cloudness → fully opaque (default: 0.55)
  *   --blur N             Gaussian blur radius for mask smoothing (default: 3)
+ *   --denoise [N]        Vertical N-row average on source RGB to remove scan lines
+ *                        (default N=3 when flag given without value)
+ *   --source-blur N      Gaussian blur (sigma N) on source before cloudness computation
+ *                        (removes moiré/scan-line artifacts from scanned artwork)
  *   --preview            Also save a _mask.png showing just the alpha channel
  */
 
@@ -39,6 +43,8 @@ let threshold = 0.15
 let solid = 0.55
 let blurRadius = 3
 let savePreview = false
+let denoiseRows = 0  // 0 = off; N = average over N vertical rows (3 removes scan lines)
+let sourceBlur = 0   // 0 = off; Gaussian sigma applied to source BEFORE cloudness computation
 
 for (let i = 2; i < args.length; i++) {
   const a = args[i], v = args[i + 1]
@@ -48,6 +54,9 @@ for (let i = 2; i < args.length; i++) {
   else if (a === '--threshold' && v) { threshold = parseFloat(v); i++ }
   else if (a === '--solid' && v) { solid = parseFloat(v); i++ }
   else if (a === '--blur' && v) { blurRadius = parseInt(v); i++ }
+  else if (a === '--denoise' && v && !v.startsWith('--')) { denoiseRows = parseInt(v); i++ }
+  else if (a === '--denoise') { denoiseRows = 3 }
+  else if (a === '--source-blur' && v) { sourceBlur = parseFloat(v); i++ }
   else if (a === '--preview') { savePreview = true }
 }
 
@@ -66,6 +75,107 @@ async function run() {
 
   const { width, height, channels } = info
   console.log(`Input: ${width}×${height}, ${channels}ch`)
+
+  // Cream background color (crema stage bg) used throughout
+  const BG_R = 0xd6, BG_G = 0xcd, BG_B = 0xc2
+
+  // ── Step 0a: Flatten source alpha ─────────────────────────────
+  // Some cloud assets (near-2.webp) have alternating alpha=0/255 pixels
+  // from V3.5 extraction (scan-line artifact). Each such transparent pixel
+  // is filled from the nearest opaque pixel in the same COLUMN so local
+  // cloud colors are preserved.
+  //
+  // Distinction: scan-line gaps have a close opaque neighbour (≤ SCANLINE_MAX
+  // rows away in the same column). Geometric-clip pixels (circle/ellipse mask)
+  // are far from any opaque neighbour. Only scan-line gaps are filled; clip
+  // pixels are flagged so the output keeps alpha=0 there regardless of warmth.
+  const SCANLINE_MAX = 3  // max row distance to call it a scan-line gap
+  const clipMask = new Uint8Array(width * height)  // 1 = geometric clip (keep transparent)
+
+  {
+    let hadAlpha = false, scanFilled = 0, clipPx = 0
+    const src = Buffer.from(data)  // snapshot before any modifications
+
+    for (let x = 0; x < width; x++) {
+      for (let y = 0; y < height; y++) {
+        const i = (y * width + x) * channels
+        if (data[i + 3] >= 128) continue  // already opaque
+        hadAlpha = true
+
+        // Search for nearest opaque pixel above and below in same column
+        let srcY = -1, minDist = Infinity
+        for (let dy = 1; dy < height; dy++) {
+          const ny = y - dy
+          if (ny >= 0 && src[(ny * width + x) * channels + 3] >= 128) {
+            if (dy < minDist) { srcY = ny; minDist = dy }
+            break
+          }
+        }
+        for (let dy = 1; dy <= minDist + 1 && dy <= SCANLINE_MAX + 1; dy++) {
+          const ny = y + dy
+          if (ny < height && src[(ny * width + x) * channels + 3] >= 128) {
+            if (dy < minDist) { srcY = ny; minDist = dy }
+            break
+          }
+        }
+
+        if (minDist <= SCANLINE_MAX && srcY >= 0) {
+          // Scan-line gap: fill from nearest opaque
+          const si = (srcY * width + x) * channels
+          data[i]     = src[si]
+          data[i + 1] = src[si + 1]
+          data[i + 2] = src[si + 2]
+          data[i + 3] = 255
+          scanFilled++
+        } else {
+          // Geometric clip boundary: fill with bg for warmth computation
+          // but mark as clip so final output stays transparent
+          data[i] = BG_R; data[i + 1] = BG_G; data[i + 2] = BG_B
+          data[i + 3] = 255
+          clipMask[y * width + x] = 1
+          clipPx++
+        }
+      }
+    }
+
+    if (hadAlpha) console.log(`Source alpha: ${scanFilled} scan-line gaps filled, ${clipPx} clip pixels preserved`)
+  }
+
+  // ── Step 0b: Source blur via sharp — applied to separate pipeline ─
+  if (sourceBlur > 0) {
+    const { data: blurred } = await sharp(data, { raw: { width, height, channels } })
+      .blur(sourceBlur)
+      .raw()
+      .toBuffer({ resolveWithObject: true })
+    blurred.copy(data)
+    console.log(`Source blur: Gaussian σ=${sourceBlur} applied to flattened RGB`)
+  }
+
+  // ── Step 0c: Vertical denoising — remove scan-line artifacts ───
+  // A simple N-row vertical average on RGB eliminates the high-frequency
+  // alternating-row pattern common in scanned artwork without blurring
+  // horizontal cloud edges. Alpha channel is ignored here.
+  if (denoiseRows > 0) {
+    const half = Math.floor(denoiseRows / 2)
+    const src = Buffer.from(data)
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const di = (y * width + x) * channels
+        for (let c = 0; c < 3; c++) {
+          let sum = 0, count = 0
+          for (let dy = -half; dy <= half; dy++) {
+            const ny = y + dy
+            if (ny >= 0 && ny < height) {
+              sum += src[(ny * width + x) * channels + c]
+              count++
+            }
+          }
+          data[di + c] = Math.round(sum / count)
+        }
+      }
+    }
+    console.log(`Denoised: ${denoiseRows}-row vertical average`)
+  }
 
   // ── Step 1: Compute "cloudness" per pixel ─────────────────────
   const cloudness = new Float32Array(width * height)
@@ -143,24 +253,59 @@ async function run() {
   }
 
   // ── Step 3: Smooth the mask to avoid jagged edges ─────────────
-  let maskImg = sharp(maskBuf, { raw: { width, height, channels: 1 } })
+  // Note: sharp().blur() on 1-channel raw buffers produces incorrect output
+  // (alternating artifacts). Use a pure-JS separable Gaussian blur instead.
+  let smoothMask
   if (blurRadius > 0) {
-    maskImg = maskImg.blur(blurRadius)
+    const sigma = blurRadius
+    const radius = Math.ceil(sigma * 2)
+    // Build 1D Gaussian kernel
+    const kernel = []
+    let ksum = 0
+    for (let k = -radius; k <= radius; k++) {
+      const v = Math.exp(-0.5 * (k / sigma) ** 2)
+      kernel.push(v)
+      ksum += v
+    }
+    for (let j = 0; j < kernel.length; j++) kernel[j] /= ksum
+
+    // Horizontal pass
+    const temp = new Float32Array(width * height)
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        let sum = 0, wsum = 0
+        for (let k = -radius; k <= radius; k++) {
+          const nx = x + k
+          if (nx >= 0 && nx < width) { sum += kernel[k + radius] * maskBuf[y * width + nx]; wsum += kernel[k + radius] }
+        }
+        temp[y * width + x] = sum / wsum
+      }
+    }
+
+    // Vertical pass
+    smoothMask = Buffer.alloc(width * height)
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        let sum = 0, wsum = 0
+        for (let k = -radius; k <= radius; k++) {
+          const ny = y + k
+          if (ny >= 0 && ny < height) { sum += kernel[k + radius] * temp[ny * width + x]; wsum += kernel[k + radius] }
+        }
+        smoothMask[y * width + x] = Math.round(Math.min(255, Math.max(0, sum / wsum)))
+      }
+    }
+  } else {
+    smoothMask = Buffer.from(maskBuf)
   }
-  const smoothMask = await maskImg.raw().toBuffer()
 
   // ── Step 4: Apply mask to original RGB ────────────────────────
   const out = Buffer.alloc(width * height * 4)
   let transparentPx = 0, solidPx = 0, semiPx = 0
 
-  // Background color: shift sky-colored pixels toward crema so
-  // semi-transparent sky tones blend invisibly on the crema stage.
-  // The blend is driven by cloudness (warm/cold), not by alpha.
-  const BG_R = 0xd6, BG_G = 0xcd, BG_B = 0xc2
-
   for (let i = 0; i < width * height; i++) {
     const si = i * channels
-    const a = smoothMask[i]
+    // Geometric clip pixels always stay transparent, regardless of warmth
+    const a = clipMask[i] ? 0 : smoothMask[i]
 
     // Use cloudness to decide how much to shift RGB toward crema.
     // Sky pixels (low cloudness): RGB → crema, so they're invisible on crema bg.
