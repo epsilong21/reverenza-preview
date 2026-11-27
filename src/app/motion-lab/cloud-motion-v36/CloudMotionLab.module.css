@@ -24,7 +24,7 @@
   background-size: cover;
   background-position: center;
   opacity: 0.3;
-  mix-blend-mode: multiply;
+  mix-blend-mode: normal;
 }
 
 .cloud {
@@ -33,7 +33,7 @@
   left: 0;
   width: auto;
   max-width: none;
-  mix-blend-mode: multiply;
+  mix-blend-mode: normal;
   pointer-events: none;
   will-change: transform, opacity;
 }

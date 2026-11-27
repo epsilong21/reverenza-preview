@@ -18,15 +18,15 @@ interface CloudDef {
 }
 
 const CLOUDS: CloudDef[] = [
-  // Far plane — slow, wide, distant haze
-  { src: '/cloud-lab/far-1.webp', plane: 'far', startX: -20, startY: 5, scale: 1.5, opacity: 0.3, side: -1 },
-  { src: '/cloud-lab/far-2.webp', plane: 'far', startX: 65, startY: 10, scale: 1.4, opacity: 0.28, side: 1 },
-  // Mid plane — moderate speed, main atmospheric mass
-  { src: '/cloud-lab/mid-1.webp', plane: 'mid', startX: -30, startY: 15, scale: 1.2, opacity: 0.4, side: -1 },
-  { src: '/cloud-lab/mid-2.webp', plane: 'mid', startX: 60, startY: 50, scale: 1.35, opacity: 0.38, side: 1 },
-  // Near plane — fast, close, enveloping
-  { src: '/cloud-lab/near-1.webp', plane: 'near', startX: -20, startY: 45, scale: 1.15, opacity: 0.52, side: -1 },
-  { src: '/cloud-lab/near-2.webp', plane: 'near', startX: 55, startY: 30, scale: 1.2, opacity: 0.48, side: 1 },
+  // Far plane — slow, wide, distant haze (organic masks)
+  { src: '/cloud-lab/far1-organic.webp', plane: 'far', startX: -20, startY: 5, scale: 1.5, opacity: 0.45, side: -1 },
+  { src: '/cloud-lab/far2-organic.webp', plane: 'far', startX: 65, startY: 10, scale: 1.4, opacity: 0.42, side: 1 },
+  // Mid plane — moderate speed, main atmospheric mass (organic masks)
+  { src: '/cloud-lab/mid1-organic.webp', plane: 'mid', startX: -30, startY: 15, scale: 1.2, opacity: 0.6, side: -1 },
+  { src: '/cloud-lab/mid2-organic.webp', plane: 'mid', startX: 60, startY: 50, scale: 1.35, opacity: 0.55, side: 1 },
+  // Near plane — fast, close, enveloping (organic masks)
+  { src: '/cloud-lab/near1-organic.webp', plane: 'near', startX: -20, startY: 45, scale: 1.15, opacity: 0.72, side: -1 },
+  { src: '/cloud-lab/near2-organic.webp', plane: 'near', startX: 55, startY: 30, scale: 1.2, opacity: 0.65, side: 1 },
 ]
 
 const PLANE_SPEED = { far: 0.3, mid: 0.65, near: 1.0 } as const
@@ -304,7 +304,7 @@ export function CloudMotionLab() {
       {showControls && (
         <div className={styles.controls}>
           <div className={styles.controlRow}>
-            <span className={styles.controlLabel}>V3.6.2 Cloud Motion Lab</span>
+            <span className={styles.controlLabel}>V3.6.4 Cloud Motion Lab</span>
             <button onClick={isPlaying ? pause : play} className={styles.btn}>
               {isPlaying ? 'Pause' : phase === 'done' ? 'Replay' : 'Play'}
             </button>
