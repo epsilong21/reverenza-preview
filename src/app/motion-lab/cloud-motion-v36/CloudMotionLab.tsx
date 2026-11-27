@@ -211,7 +211,7 @@ export function CloudMotionLab() {
       tlRef.current = tl
     }
 
-    /* ── Occlusion mode (V3.7.2) — single near-2 traversal ───── */
+    /* ── Occlusion mode (V3.7.3) — single near-2 traversal ───── */
     function buildOcclusionMode() {
       const el = soloCloudRef.current
       if (!el) return
@@ -226,11 +226,9 @@ export function CloudMotionLab() {
       const cw = el.offsetWidth || 600
       const half = cw / 2
 
-      // cx: compute GSAP x value so the cloud's visual center lands at fraction * vw
-      // Visual center = x_translate + half (transform-origin at element center)
       const cx = (fraction: number) => fraction * vw - half
 
-      const exitScale = 2.6
+      const exitScale = 3.2
 
       const tl = gsap.timeline({
         paused: true,
@@ -249,12 +247,11 @@ export function CloudMotionLab() {
         },
       })
 
-      // Initial: fully offscreen right, opacity already solid (no fade-in)
       gsap.set(el, {
-        x: vw + 100,
+        x: vw + half + 200,
         yPercent: 15,
-        scale: 1.0,
-        opacity: 0.92,
+        scale: 1.2,
+        opacity: 0.90,
         rotation: -2,
       })
 
@@ -263,7 +260,6 @@ export function CloudMotionLab() {
       const occlusionStart = approachStart + SOLO_DUR.approach
       const exitStart = occlusionStart + SOLO_DUR.occlusion
 
-      // Sky reactions — dim during passage, brighten after
       const sky = skyRef.current
       if (sky) {
         tl.to(sky, { opacity: 0.25, duration: SOLO_DUR.entry, ease: 'none' }, entryStart)
@@ -272,7 +268,6 @@ export function CloudMotionLab() {
         tl.to(sky, { opacity: 0.32, duration: SOLO_DUR.exit, ease: 'power2.out' }, exitStart)
       }
 
-      // Ambient lighting — stage background darkens at peak
       const stage = stageRef.current
       if (stage) {
         tl.to(stage, { backgroundColor: '#cec3b5', duration: SOLO_DUR.approach, ease: 'power1.in' }, approachStart)
@@ -280,51 +275,52 @@ export function CloudMotionLab() {
         tl.to(stage, { backgroundColor: '#d6cdc2', duration: SOLO_DUR.exit, ease: 'power2.out' }, exitStart)
       }
 
-      // Phase 1: Entry — cloud slides in from right edge
+      // Phase 1: Entry — right edge stays offscreen, leading edge sweeps in
       tl.to(el, {
-        x: cx(0.72),
-        yPercent: 10,
-        scale: 1.2,
-        opacity: 0.92,
+        x: cx(0.62),
+        yPercent: 8,
+        scale: 1.5,
+        opacity: 0.93,
         rotation: -1.2,
         duration: SOLO_DUR.entry,
         ease: 'power2.out',
       }, entryStart)
 
-      // Phase 2: Approach — grows, sweeps toward center
+      // Phase 2: Approach — larger scale pushes feathered edge toward viewport edge
       tl.to(el, {
-        x: cx(0.38),
-        yPercent: 4,
-        scale: 1.7,
-        opacity: 0.94,
+        x: cx(0.30),
+        yPercent: 0,
+        scale: 2.2,
+        opacity: 0.96,
         rotation: -0.3,
         duration: SOLO_DUR.approach,
         ease: 'power1.inOut',
       }, approachStart)
 
-      // Phase 3: Occlusion — solid core passes over center, peak coverage
+      // Phase 3: Occlusion — solid core sweeps past center, near-opaque
       tl.to(el, {
-        x: cx(0.12),
-        yPercent: -3,
-        scale: 2.2,
-        opacity: 0.95,
+        x: cx(-0.02),
+        yPercent: -5,
+        scale: 2.8,
+        opacity: 0.98,
         rotation: 0.3,
         duration: SOLO_DUR.occlusion,
         ease: 'none',
       }, occlusionStart)
 
-      // Phase 4: Exit — continues displacement left, still opaque
+      // Phase 4: Exit — displacement left, still opaque
       tl.to(el, {
-        x: -(half * (1 + exitScale) + 100),
+        x: -(half * (1 + exitScale) + 200),
         yPercent: -10,
         scale: exitScale,
-        opacity: 0.92,
+        opacity: 0.93,
         rotation: 0.8,
         duration: SOLO_DUR.exit,
         ease: 'power2.in',
       }, exitStart)
 
       tl.set({}, {}, SOLO_TOTAL)
+      tl.render(0, true, true)
       tlRef.current = tl
     }
   }, [mode, reducedMotion])
@@ -484,7 +480,7 @@ export function CloudMotionLab() {
         <div className={styles.controls}>
           <div className={styles.controlRow}>
             <span className={styles.controlLabel}>
-              {mode === 'occlusion' ? 'V3.7.2 Occlusion Test' : 'V3.7.1 Cloud Motion Lab'}
+              {mode === 'occlusion' ? 'V3.7.3 Occlusion Test' : 'V3.7.1 Cloud Motion Lab'}
             </span>
             <button onClick={isPlaying ? pause : play} className={styles.btn}>
               {isPlaying ? 'Pause' : phase === 'done' ? 'Replay' : 'Play'}
