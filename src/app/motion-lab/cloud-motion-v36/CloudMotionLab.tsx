@@ -211,7 +211,7 @@ export function CloudMotionLab() {
       tlRef.current = tl
     }
 
-    /* ── Occlusion mode (V3.7.3) — single near-2 traversal ───── */
+    /* ── Occlusion mode (V3.7.4) — dedicated cloud traversal ──── */
     function buildOcclusionMode() {
       const el = soloCloudRef.current
       if (!el) return
@@ -228,7 +228,13 @@ export function CloudMotionLab() {
 
       const cx = (fraction: number) => fraction * vw - half
 
-      const exitScale = 3.2
+      // Dynamic scaling: adapt to the actual cloud-to-viewport ratio
+      const coverRatio = vw / cw
+      const base = Math.max(1.0, coverRatio * 1.1)
+      const entryScale = base * 0.9
+      const approachScale = base * 1.15
+      const occlusionScale = base * 1.4
+      const exitScale = base * 1.65
 
       const tl = gsap.timeline({
         paused: true,
@@ -248,11 +254,11 @@ export function CloudMotionLab() {
       })
 
       gsap.set(el, {
-        x: vw + half + 200,
-        yPercent: 15,
-        scale: 1.2,
-        opacity: 0.90,
-        rotation: -2,
+        x: vw + half + 100,
+        yPercent: 10,
+        scale: entryScale,
+        opacity: 0.92,
+        rotation: -1.5,
       })
 
       const entryStart = 0
@@ -275,46 +281,42 @@ export function CloudMotionLab() {
         tl.to(stage, { backgroundColor: '#d6cdc2', duration: SOLO_DUR.exit, ease: 'power2.out' }, exitStart)
       }
 
-      // Phase 1: Entry — right edge stays offscreen, leading edge sweeps in
       tl.to(el, {
-        x: cx(0.62),
-        yPercent: 8,
-        scale: 1.5,
+        x: cx(0.65),
+        yPercent: 5,
+        scale: entryScale,
         opacity: 0.93,
-        rotation: -1.2,
+        rotation: -1,
         duration: SOLO_DUR.entry,
         ease: 'power2.out',
       }, entryStart)
 
-      // Phase 2: Approach — larger scale pushes feathered edge toward viewport edge
       tl.to(el, {
-        x: cx(0.30),
+        x: cx(0.32),
         yPercent: 0,
-        scale: 2.2,
+        scale: approachScale,
         opacity: 0.96,
         rotation: -0.3,
         duration: SOLO_DUR.approach,
         ease: 'power1.inOut',
       }, approachStart)
 
-      // Phase 3: Occlusion — solid core sweeps past center, near-opaque
       tl.to(el, {
-        x: cx(-0.02),
-        yPercent: -5,
-        scale: 2.8,
+        x: cx(0.02),
+        yPercent: -3,
+        scale: occlusionScale,
         opacity: 0.98,
-        rotation: 0.3,
+        rotation: 0.2,
         duration: SOLO_DUR.occlusion,
         ease: 'none',
       }, occlusionStart)
 
-      // Phase 4: Exit — displacement left, still opaque
       tl.to(el, {
         x: -(half * (1 + exitScale) + 200),
-        yPercent: -10,
+        yPercent: -8,
         scale: exitScale,
         opacity: 0.93,
-        rotation: 0.8,
+        rotation: 0.6,
         duration: SOLO_DUR.exit,
         ease: 'power2.in',
       }, exitStart)
@@ -459,15 +461,21 @@ export function CloudMotionLab() {
           />
         ))}
 
-        {/* Solo occlusion cloud — near-2 (V3.7.2) */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          ref={soloCloudRef}
-          src="/cloud-lab/near2-organic.webp"
-          alt=""
-          role="presentation"
-          className={styles.soloCloud}
-        />
+        {/* Solo occlusion cloud — responsive: mobile (portrait ≤600) / desktop (V3.7.4) */}
+        <picture>
+          <source
+            srcSet="/cloud-lab/occlusion-mobile.webp"
+            media="(max-width: 600px)"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            ref={soloCloudRef}
+            src="/cloud-lab/occlusion-desktop.webp"
+            alt=""
+            role="presentation"
+            className={styles.soloCloud}
+          />
+        </picture>
 
         {/* Phase indicator overlay */}
         <div className={styles.phaseTag} aria-live="polite">
@@ -480,7 +488,7 @@ export function CloudMotionLab() {
         <div className={styles.controls}>
           <div className={styles.controlRow}>
             <span className={styles.controlLabel}>
-              {mode === 'occlusion' ? 'V3.7.3 Occlusion Test' : 'V3.7.1 Cloud Motion Lab'}
+              {mode === 'occlusion' ? 'V3.7.4 Occlusion Test' : 'V3.7.1 Cloud Motion Lab'}
             </span>
             <button onClick={isPlaying ? pause : play} className={styles.btn}>
               {isPlaying ? 'Pause' : phase === 'done' ? 'Replay' : 'Play'}
@@ -562,7 +570,7 @@ export function CloudMotionLab() {
               Phase: <strong>{phase}</strong> | Progress:{' '}
               <strong>{(progress * 100).toFixed(1)}%</strong> |{' '}
               Time: <strong>{(progress * activeTotalDur).toFixed(1)}s</strong> / {activeTotalDur}s
-              {mode === 'occlusion' && ' | Cloud: near-2'}
+              {mode === 'occlusion' && ' | Cloud: occlusion (responsive)'}
             </span>
           </div>
         </div>
