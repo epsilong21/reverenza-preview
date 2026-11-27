@@ -33,18 +33,25 @@ const PLANE_SPEED = { far: 0.2, mid: 0.55, near: 1.0 } as const
 const PLANE_Z = { far: 1, mid: 2, near: 3 } as const
 const PLANE_OFFSCREEN = { far: 90, mid: 130, near: 155 } as const
 
-/** Phase durations — rebalanced: quicker entry, longer coverage, deliberate clearing */
+/** Ensemble phase durations — rebalanced: quicker entry, longer coverage, deliberate clearing */
 const PHASE_DUR = { entry: 2.5, immersion: 3.5, coverage: 4, clearing: 4 } as const
 const TOTAL_DUR = PHASE_DUR.entry + PHASE_DUR.immersion + PHASE_DUR.coverage + PHASE_DUR.clearing
 
-type Phase = 'idle' | 'entry' | 'immersion' | 'coverage' | 'clearing' | 'done'
+/** Occlusion test phase durations (V3.7.2) — longer for clear observation */
+const SOLO_DUR = { entry: 3, approach: 4, occlusion: 5, exit: 4 } as const
+const SOLO_TOTAL = SOLO_DUR.entry + SOLO_DUR.approach + SOLO_DUR.occlusion + SOLO_DUR.exit
+
+type LabMode = 'ensemble' | 'occlusion'
+type Phase = 'idle' | 'entry' | 'immersion' | 'coverage' | 'clearing' | 'approach' | 'occlusion' | 'exit' | 'done'
 
 export function CloudMotionLab() {
   const stageRef = useRef<HTMLDivElement>(null)
   const skyRef = useRef<HTMLDivElement>(null)
   const tlRef = useRef<gsap.core.Timeline | null>(null)
   const cloudRefs = useRef<(HTMLImageElement | null)[]>([])
+  const soloCloudRef = useRef<HTMLImageElement | null>(null)
 
+  const [mode, setMode] = useState<LabMode>('ensemble')
   const [phase, setPhase] = useState<Phase>('idle')
   const [progress, setProgress] = useState(0)
   const [showControls, setShowControls] = useState(true)
@@ -61,6 +68,8 @@ export function CloudMotionLab() {
     cloudRefs.current[i] = el
   }, [])
 
+  const activeTotalDur = mode === 'occlusion' ? SOLO_TOTAL : TOTAL_DUR
+
   /* ── Build GSAP timeline ────────────────────────────────────── */
   const buildTimeline = useCallback(() => {
     if (tlRef.current) {
@@ -68,83 +77,82 @@ export function CloudMotionLab() {
       tlRef.current = null
     }
 
-    const els = cloudRefs.current.filter(Boolean) as HTMLImageElement[]
-    if (els.length === 0) return
+    if (mode === 'occlusion') {
+      buildOcclusionMode()
+    } else {
+      buildEnsembleMode()
+    }
 
-    if (reducedMotion) {
-      els.forEach((el) => {
-        gsap.set(el, { opacity: 0.3, x: 0, y: 0 })
+    /* ── Ensemble mode (V3.7.1 — unchanged) ───────────────────── */
+    function buildEnsembleMode() {
+      const els = cloudRefs.current.filter(Boolean) as HTMLImageElement[]
+      if (els.length === 0) return
+
+      if (reducedMotion) {
+        els.forEach((el) => {
+          gsap.set(el, { opacity: 0.3, x: 0, y: 0 })
+        })
+        queueMicrotask(() => setPhase('done'))
+        return
+      }
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate() {
+          const p = tl.progress()
+          setProgress(p)
+          const t = p * TOTAL_DUR
+          if (t < PHASE_DUR.entry) setPhase('entry')
+          else if (t < PHASE_DUR.entry + PHASE_DUR.immersion) setPhase('immersion')
+          else if (t < PHASE_DUR.entry + PHASE_DUR.immersion + PHASE_DUR.coverage) setPhase('coverage')
+          else setPhase('clearing')
+        },
+        onComplete() {
+          setPhase('done')
+          setIsPlaying(false)
+        },
       })
-      queueMicrotask(() => setPhase('done'))
-      return
-    }
 
-    const tl = gsap.timeline({
-      paused: true,
-      onUpdate() {
-        const p = tl.progress()
-        setProgress(p)
-
-        const t = p * TOTAL_DUR
-        if (t < PHASE_DUR.entry) setPhase('entry')
-        else if (t < PHASE_DUR.entry + PHASE_DUR.immersion) setPhase('immersion')
-        else if (t < PHASE_DUR.entry + PHASE_DUR.immersion + PHASE_DUR.coverage) setPhase('coverage')
-        else setPhase('clearing')
-      },
-      onComplete() {
-        setPhase('done')
-        setIsPlaying(false)
-      },
-    })
-
-    // Set initial state: all clouds off-screen and invisible (V3.7)
-    CLOUDS.forEach((def, i) => {
-      const el = cloudRefs.current[i]
-      if (!el) return
-      gsap.set(el, {
-        xPercent: def.side * PLANE_OFFSCREEN[def.plane],
-        yPercent: def.startY,
-        scale: def.scale * 0.5,
-        opacity: 0,
-        rotation: def.side * -4,
+      CLOUDS.forEach((def, i) => {
+        const el = cloudRefs.current[i]
+        if (!el) return
+        gsap.set(el, {
+          xPercent: def.side * PLANE_OFFSCREEN[def.plane],
+          yPercent: def.startY,
+          scale: def.scale * 0.5,
+          opacity: 0,
+          rotation: def.side * -4,
+        })
       })
-    })
 
-    const entryStart = 0
-    const immersionStart = PHASE_DUR.entry
-    const coverageStart = immersionStart + PHASE_DUR.immersion
-    const clearingStart = coverageStart + PHASE_DUR.coverage
+      const entryStart = 0
+      const immersionStart = PHASE_DUR.entry
+      const coverageStart = immersionStart + PHASE_DUR.immersion
+      const clearingStart = coverageStart + PHASE_DUR.coverage
 
-    // ── SKY BASE reaction: dim during coverage, brighten on clearing (V3.7)
-    const sky = skyRef.current
-    if (sky) {
-      tl.to(sky, { opacity: 0.28, duration: PHASE_DUR.entry, ease: 'none' }, entryStart)
-      tl.to(sky, { opacity: 0.14, duration: PHASE_DUR.immersion, ease: 'power1.in' }, immersionStart)
-      tl.to(sky, { opacity: 0.06, duration: PHASE_DUR.coverage, ease: 'power1.in' }, coverageStart)
-      tl.to(sky, { opacity: 0.35, duration: PHASE_DUR.clearing, ease: 'power2.out' }, clearingStart)
-    }
+      const sky = skyRef.current
+      if (sky) {
+        tl.to(sky, { opacity: 0.28, duration: PHASE_DUR.entry, ease: 'none' }, entryStart)
+        tl.to(sky, { opacity: 0.14, duration: PHASE_DUR.immersion, ease: 'power1.in' }, immersionStart)
+        tl.to(sky, { opacity: 0.06, duration: PHASE_DUR.coverage, ease: 'power1.in' }, coverageStart)
+        tl.to(sky, { opacity: 0.35, duration: PHASE_DUR.clearing, ease: 'power2.out' }, clearingStart)
+      }
 
-    // ── AMBIENT LIGHTING: warm base dims at peak density (V3.7)
-    const stage = stageRef.current
-    if (stage) {
-      tl.to(stage, { backgroundColor: '#cec3b5', duration: PHASE_DUR.immersion, ease: 'power1.in' }, immersionStart)
-      tl.to(stage, { backgroundColor: '#c2b5a5', duration: PHASE_DUR.coverage, ease: 'power1.in' }, coverageStart)
-      tl.to(stage, { backgroundColor: '#d6cdc2', duration: PHASE_DUR.clearing, ease: 'power2.out' }, clearingStart)
-    }
+      const stage = stageRef.current
+      if (stage) {
+        tl.to(stage, { backgroundColor: '#cec3b5', duration: PHASE_DUR.immersion, ease: 'power1.in' }, immersionStart)
+        tl.to(stage, { backgroundColor: '#c2b5a5', duration: PHASE_DUR.coverage, ease: 'power1.in' }, coverageStart)
+        tl.to(stage, { backgroundColor: '#d6cdc2', duration: PHASE_DUR.clearing, ease: 'power2.out' }, clearingStart)
+      }
 
-    CLOUDS.forEach((def, i) => {
-      const el = cloudRefs.current[i]
-      if (!el) return
-      const speed = PLANE_SPEED[def.plane]
+      CLOUDS.forEach((def, i) => {
+        const el = cloudRefs.current[i]
+        if (!el) return
+        const speed = PLANE_SPEED[def.plane]
+        const entryDelay = speed * 0.5
+        const isNear = def.plane === 'near'
 
-      // Far enters first → near enters last (depth-ordered approach)
-      const entryDelay = speed * 0.5
-
-      // ── PHASE 1: Entry — near enters with solid core (V3.7.1)
-      const isNear = def.plane === 'near'
-      tl.to(
-        el,
-        {
+        tl.to(el, {
           xPercent: def.startX,
           yPercent: def.startY,
           scale: isNear ? def.scale * 0.85 : def.scale * 0.75,
@@ -152,20 +160,15 @@ export function CloudMotionLab() {
           rotation: def.side * -2,
           duration: PHASE_DUR.entry - entryDelay,
           ease: 'power2.out',
-        },
-        entryStart + entryDelay,
-      )
+        }, entryStart + entryDelay)
 
-      // ── PHASE 2: Immersion — near sweeps inward across frame (V3.7.1)
-      const immersionX = isNear
-        ? def.startX + (50 - def.startX) * 0.7
-        : def.startX + (50 - def.startX) * 0.5 * speed
-      const immersionY = isNear
-        ? def.startY + (35 - def.startY) * 0.4
-        : def.startY + (40 - def.startY) * 0.3 * speed
-      tl.to(
-        el,
-        {
+        const immersionX = isNear
+          ? def.startX + (50 - def.startX) * 0.7
+          : def.startX + (50 - def.startX) * 0.5 * speed
+        const immersionY = isNear
+          ? def.startY + (35 - def.startY) * 0.4
+          : def.startY + (40 - def.startY) * 0.3 * speed
+        tl.to(el, {
           xPercent: immersionX,
           yPercent: immersionY,
           scale: isNear ? def.scale * 1.2 : def.scale * (1 + 0.3 * speed),
@@ -173,21 +176,16 @@ export function CloudMotionLab() {
           rotation: def.side * -0.8,
           duration: PHASE_DUR.immersion,
           ease: 'power1.inOut',
-        },
-        immersionStart,
-      )
+        }, immersionStart)
 
-      // ── PHASE 3: Coverage — near overshoots center via displacement (V3.7.1)
-      const convergeFactor = 0.55 + 0.4 * speed
-      const coverageX = isNear
-        ? def.startX + (50 - def.startX) * 1.1
-        : def.startX + (50 - def.startX) * convergeFactor
-      const coverageY = isNear
-        ? def.startY + (35 - def.startY) * 0.8
-        : def.startY + (40 - def.startY) * (0.3 + 0.35 * speed)
-      tl.to(
-        el,
-        {
+        const convergeFactor = 0.55 + 0.4 * speed
+        const coverageX = isNear
+          ? def.startX + (50 - def.startX) * 1.1
+          : def.startX + (50 - def.startX) * convergeFactor
+        const coverageY = isNear
+          ? def.startY + (35 - def.startY) * 0.8
+          : def.startY + (40 - def.startY) * (0.3 + 0.35 * speed)
+        tl.to(el, {
           xPercent: coverageX,
           yPercent: coverageY,
           scale: isNear ? def.scale * 1.7 : def.scale * (1 + 0.55 * speed),
@@ -195,15 +193,10 @@ export function CloudMotionLab() {
           rotation: 0,
           duration: PHASE_DUR.coverage,
           ease: isNear ? 'none' : 'power1.in',
-        },
-        coverageStart,
-      )
+        }, coverageStart)
 
-      // ── PHASE 4: Clearing — near continues through opposite side (V3.7.1)
-      const clearDelay = (1 - speed) * 0.7
-      tl.to(
-        el,
-        {
+        const clearDelay = (1 - speed) * 0.7
+        tl.to(el, {
           xPercent: isNear ? -def.side * 130 : def.side * 70 + def.startX * 0.2,
           yPercent: isNear ? def.startY + def.side * 30 : def.startY - 30 * speed,
           scale: isNear ? def.scale * 2.0 : def.scale * (1.3 + 0.3 * speed),
@@ -211,16 +204,130 @@ export function CloudMotionLab() {
           rotation: isNear ? -def.side * 2 : def.side * 3,
           duration: PHASE_DUR.clearing - clearDelay,
           ease: 'power2.inOut',
+        }, clearingStart + clearDelay)
+      })
+
+      tl.set({}, {}, TOTAL_DUR)
+      tlRef.current = tl
+    }
+
+    /* ── Occlusion mode (V3.7.2) — single near-2 traversal ───── */
+    function buildOcclusionMode() {
+      const el = soloCloudRef.current
+      if (!el) return
+
+      if (reducedMotion) {
+        gsap.set(el, { opacity: 0.3, x: 0, y: 0, scale: 1 })
+        queueMicrotask(() => setPhase('done'))
+        return
+      }
+
+      const vw = window.innerWidth
+      const cw = el.offsetWidth || 600
+      const half = cw / 2
+
+      // cx: compute GSAP x value so the cloud's visual center lands at fraction * vw
+      // Visual center = x_translate + half (transform-origin at element center)
+      const cx = (fraction: number) => fraction * vw - half
+
+      const exitScale = 2.6
+
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate() {
+          const p = tl.progress()
+          setProgress(p)
+          const t = p * SOLO_TOTAL
+          if (t < SOLO_DUR.entry) setPhase('entry')
+          else if (t < SOLO_DUR.entry + SOLO_DUR.approach) setPhase('approach')
+          else if (t < SOLO_DUR.entry + SOLO_DUR.approach + SOLO_DUR.occlusion) setPhase('occlusion')
+          else setPhase('exit')
         },
-        clearingStart + clearDelay,
-      )
-    })
+        onComplete() {
+          setPhase('done')
+          setIsPlaying(false)
+        },
+      })
 
-    // Anchor the timeline to exact total duration
-    tl.set({}, {}, TOTAL_DUR)
+      // Initial: fully offscreen right, opacity already solid (no fade-in)
+      gsap.set(el, {
+        x: vw + 100,
+        yPercent: 15,
+        scale: 1.0,
+        opacity: 0.92,
+        rotation: -2,
+      })
 
-    tlRef.current = tl
-  }, [reducedMotion])
+      const entryStart = 0
+      const approachStart = SOLO_DUR.entry
+      const occlusionStart = approachStart + SOLO_DUR.approach
+      const exitStart = occlusionStart + SOLO_DUR.occlusion
+
+      // Sky reactions — dim during passage, brighten after
+      const sky = skyRef.current
+      if (sky) {
+        tl.to(sky, { opacity: 0.25, duration: SOLO_DUR.entry, ease: 'none' }, entryStart)
+        tl.to(sky, { opacity: 0.15, duration: SOLO_DUR.approach, ease: 'power1.in' }, approachStart)
+        tl.to(sky, { opacity: 0.08, duration: SOLO_DUR.occlusion, ease: 'power1.in' }, occlusionStart)
+        tl.to(sky, { opacity: 0.32, duration: SOLO_DUR.exit, ease: 'power2.out' }, exitStart)
+      }
+
+      // Ambient lighting — stage background darkens at peak
+      const stage = stageRef.current
+      if (stage) {
+        tl.to(stage, { backgroundColor: '#cec3b5', duration: SOLO_DUR.approach, ease: 'power1.in' }, approachStart)
+        tl.to(stage, { backgroundColor: '#c0b3a3', duration: SOLO_DUR.occlusion, ease: 'power1.in' }, occlusionStart)
+        tl.to(stage, { backgroundColor: '#d6cdc2', duration: SOLO_DUR.exit, ease: 'power2.out' }, exitStart)
+      }
+
+      // Phase 1: Entry — cloud slides in from right edge
+      tl.to(el, {
+        x: cx(0.72),
+        yPercent: 10,
+        scale: 1.2,
+        opacity: 0.92,
+        rotation: -1.2,
+        duration: SOLO_DUR.entry,
+        ease: 'power2.out',
+      }, entryStart)
+
+      // Phase 2: Approach — grows, sweeps toward center
+      tl.to(el, {
+        x: cx(0.38),
+        yPercent: 4,
+        scale: 1.7,
+        opacity: 0.94,
+        rotation: -0.3,
+        duration: SOLO_DUR.approach,
+        ease: 'power1.inOut',
+      }, approachStart)
+
+      // Phase 3: Occlusion — solid core passes over center, peak coverage
+      tl.to(el, {
+        x: cx(0.12),
+        yPercent: -3,
+        scale: 2.2,
+        opacity: 0.95,
+        rotation: 0.3,
+        duration: SOLO_DUR.occlusion,
+        ease: 'none',
+      }, occlusionStart)
+
+      // Phase 4: Exit — continues displacement left, still opaque
+      tl.to(el, {
+        x: -(half * (1 + exitScale) + 100),
+        yPercent: -10,
+        scale: exitScale,
+        opacity: 0.92,
+        rotation: 0.8,
+        duration: SOLO_DUR.exit,
+        ease: 'power2.in',
+      }, exitStart)
+
+      tl.set({}, {}, SOLO_TOTAL)
+      tlRef.current = tl
+    }
+  }, [mode, reducedMotion])
 
   useEffect(() => {
     buildTimeline()
@@ -263,8 +370,37 @@ export function CloudMotionLab() {
     setPlaneVisibility((prev) => ({ ...prev, [plane]: !prev[plane] }))
   }, [])
 
+  const switchMode = useCallback((newMode: LabMode) => {
+    if (newMode === mode) return
+    if (tlRef.current) {
+      tlRef.current.kill()
+      tlRef.current = null
+    }
+    setMode(newMode)
+    setPhase('idle')
+    setProgress(0)
+    setIsPlaying(false)
+  }, [mode])
+
   /* ── Phase markers for the progress bar ─────────────────────── */
-  const phaseMarkers = [
+  const phaseMarkers = mode === 'occlusion' ? [
+    { label: 'Entry', start: 0, end: SOLO_DUR.entry / SOLO_TOTAL },
+    {
+      label: 'Approach',
+      start: SOLO_DUR.entry / SOLO_TOTAL,
+      end: (SOLO_DUR.entry + SOLO_DUR.approach) / SOLO_TOTAL,
+    },
+    {
+      label: 'Occlusion',
+      start: (SOLO_DUR.entry + SOLO_DUR.approach) / SOLO_TOTAL,
+      end: (SOLO_DUR.entry + SOLO_DUR.approach + SOLO_DUR.occlusion) / SOLO_TOTAL,
+    },
+    {
+      label: 'Exit',
+      start: (SOLO_DUR.entry + SOLO_DUR.approach + SOLO_DUR.occlusion) / SOLO_TOTAL,
+      end: 1,
+    },
+  ] : [
     { label: 'Entry', start: 0, end: PHASE_DUR.entry / TOTAL_DUR },
     {
       label: 'Immersion',
@@ -291,9 +427,25 @@ export function CloudMotionLab() {
         className={styles.stage}
         data-phase={phase}
         data-masks={showMasks || undefined}
+        data-mode={mode}
       >
         <div ref={skyRef} className={styles.skyBase} />
 
+        {/* Reference target — lab-only visual reference for occlusion proof */}
+        <div className={styles.referenceTarget} aria-hidden="true">
+          <div className={styles.reticleH} />
+          <div className={styles.reticleV} />
+          <div className={styles.reticleCircle} />
+          <div className={styles.reticleDot} />
+          <span className={styles.reticleTitle}>REVERENZA</span>
+          <span className={styles.reticleSub}>OCCLUSION TARGET</span>
+          <div className={styles.cornerMark} data-pos="tl" />
+          <div className={styles.cornerMark} data-pos="tr" />
+          <div className={styles.cornerMark} data-pos="bl" />
+          <div className={styles.cornerMark} data-pos="br" />
+        </div>
+
+        {/* Ensemble clouds */}
         {CLOUDS.map((def, i) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -311,6 +463,16 @@ export function CloudMotionLab() {
           />
         ))}
 
+        {/* Solo occlusion cloud — near-2 (V3.7.2) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          ref={soloCloudRef}
+          src="/cloud-lab/near2-organic.webp"
+          alt=""
+          role="presentation"
+          className={styles.soloCloud}
+        />
+
         {/* Phase indicator overlay */}
         <div className={styles.phaseTag} aria-live="polite">
           {phase !== 'idle' && phase}
@@ -321,7 +483,9 @@ export function CloudMotionLab() {
       {showControls && (
         <div className={styles.controls}>
           <div className={styles.controlRow}>
-            <span className={styles.controlLabel}>V3.7.1 Cloud Motion Lab</span>
+            <span className={styles.controlLabel}>
+              {mode === 'occlusion' ? 'V3.7.2 Occlusion Test' : 'V3.7.1 Cloud Motion Lab'}
+            </span>
             <button onClick={isPlaying ? pause : play} className={styles.btn}>
               {isPlaying ? 'Pause' : phase === 'done' ? 'Replay' : 'Play'}
             </button>
@@ -356,18 +520,38 @@ export function CloudMotionLab() {
           </div>
 
           <div className={styles.controlRow}>
-            <span className={styles.controlLabel}>Planes:</span>
-            {(['far', 'mid', 'near'] as const).map((p) => (
-              <button
-                key={p}
-                onClick={() => togglePlane(p)}
-                className={styles.btn}
-                data-active={planeVisibility[p] || undefined}
-              >
-                {p}
-              </button>
-            ))}
+            <span className={styles.controlLabel}>Mode:</span>
+            <button
+              onClick={() => switchMode('ensemble')}
+              className={styles.btn}
+              data-active={mode === 'ensemble' || undefined}
+            >
+              Ensemble
+            </button>
+            <button
+              onClick={() => switchMode('occlusion')}
+              className={styles.btn}
+              data-active={mode === 'occlusion' || undefined}
+            >
+              Occlusion
+            </button>
             <span className={styles.sep} />
+            {mode === 'ensemble' && (
+              <>
+                <span className={styles.controlLabel}>Planes:</span>
+                {(['far', 'mid', 'near'] as const).map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => togglePlane(p)}
+                    className={styles.btn}
+                    data-active={planeVisibility[p] || undefined}
+                  >
+                    {p}
+                  </button>
+                ))}
+                <span className={styles.sep} />
+              </>
+            )}
             <button
               onClick={() => setShowMasks(!showMasks)}
               className={styles.btn}
@@ -381,7 +565,8 @@ export function CloudMotionLab() {
             <span className={styles.info}>
               Phase: <strong>{phase}</strong> | Progress:{' '}
               <strong>{(progress * 100).toFixed(1)}%</strong> |{' '}
-              Time: <strong>{(progress * TOTAL_DUR).toFixed(1)}s</strong> / {TOTAL_DUR}s
+              Time: <strong>{(progress * activeTotalDur).toFixed(1)}s</strong> / {activeTotalDur}s
+              {mode === 'occlusion' && ' | Cloud: near-2'}
             </span>
           </div>
         </div>

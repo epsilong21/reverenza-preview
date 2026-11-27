@@ -221,6 +221,122 @@
   transform: translateY(-100%);
 }
 
+/* ── Reference target (occlusion mode only) ─────────────────── */
+
+.referenceTarget {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.stage:not([data-mode='occlusion']) .referenceTarget {
+  visibility: hidden;
+}
+
+.reticleH {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(30, 21, 12, 0.22);
+}
+
+.reticleV {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(30, 21, 12, 0.22);
+}
+
+.reticleCircle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 160px;
+  height: 160px;
+  border: 1px solid rgba(30, 21, 12, 0.2);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.reticleDot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  background: rgba(30, 21, 12, 0.3);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.reticleTitle {
+  position: absolute;
+  top: calc(50% - 10px);
+  left: 50%;
+  transform: translate(-50%, -100%);
+  font: 300 28px/1 'Bodoni Moda', 'Bodoni MT', serif;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: rgba(30, 21, 12, 0.3);
+  white-space: nowrap;
+}
+
+.reticleSub {
+  position: absolute;
+  top: calc(50% + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  font: 500 9px/1 'IBM Plex Mono', monospace;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(30, 21, 12, 0.2);
+  white-space: nowrap;
+}
+
+.cornerMark {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: rgba(30, 21, 12, 0.15);
+  border-style: solid;
+  border-width: 0;
+}
+.cornerMark[data-pos='tl'] { top: 24px; left: 24px; border-top-width: 1px; border-left-width: 1px; }
+.cornerMark[data-pos='tr'] { top: 24px; right: 24px; border-top-width: 1px; border-right-width: 1px; }
+.cornerMark[data-pos='bl'] { bottom: 24px; left: 24px; border-bottom-width: 1px; border-left-width: 1px; }
+.cornerMark[data-pos='br'] { bottom: 24px; right: 24px; border-bottom-width: 1px; border-right-width: 1px; }
+
+/* ── Solo cloud (occlusion mode only) ───────────────────────── */
+
+.soloCloud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: auto;
+  max-width: none;
+  height: 95%;
+  pointer-events: none;
+  will-change: transform, opacity;
+  z-index: 5;
+}
+
+.stage:not([data-mode='occlusion']) .soloCloud {
+  visibility: hidden;
+}
+
+.stage[data-mode='occlusion'] .cloud {
+  visibility: hidden;
+}
+
+.stage[data-masks] .soloCloud {
+  outline: 1px solid rgba(255, 100, 100, 0.6);
+}
+
 /* ── Responsive ──────────────────────────────────────────────── */
 
 @media (max-width: 600px) {
@@ -236,6 +352,31 @@
     height: 75%;
   }
 
+  .soloCloud {
+    height: 75%;
+  }
+
+  .reticleCircle {
+    width: 100px;
+    height: 100px;
+  }
+  .reticleTitle {
+    font-size: 18px;
+    letter-spacing: 0.25em;
+  }
+  .reticleSub {
+    font-size: 8px;
+    top: calc(50% + 12px);
+  }
+  .cornerMark {
+    width: 14px;
+    height: 14px;
+  }
+  .cornerMark[data-pos='tl'] { top: 16px; left: 16px; }
+  .cornerMark[data-pos='tr'] { top: 16px; right: 16px; }
+  .cornerMark[data-pos='bl'] { bottom: 16px; left: 16px; }
+  .cornerMark[data-pos='br'] { bottom: 16px; right: 16px; }
+
   .controls {
     padding: 8px 10px 12px;
     gap: 6px;
@@ -250,7 +391,8 @@
 /* ── Reduced motion ──────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  .cloud {
+  .cloud,
+  .soloCloud {
     opacity: 0.3 !important;
     transform: none !important;
     will-change: auto;
