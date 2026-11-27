@@ -24,9 +24,9 @@ const CLOUDS: CloudDef[] = [
   // Mid plane — main atmospheric body, moderate presence (V3.7)
   { src: '/cloud-lab/mid1-organic.webp', plane: 'mid', startX: -35, startY: 15, scale: 1.55, opacity: 0.62, side: -1 },
   { src: '/cloud-lab/mid2-organic.webp', plane: 'mid', startX: 70, startY: 55, scale: 1.65, opacity: 0.55, side: 1 },
-  // Near plane — dominant foreground, nearly opaque (V3.7)
-  { src: '/cloud-lab/near1-organic.webp', plane: 'near', startX: -20, startY: 40, scale: 1.35, opacity: 0.90, side: -1 },
-  { src: '/cloud-lab/near2-organic.webp', plane: 'near', startX: 65, startY: 22, scale: 1.4, opacity: 0.85, side: 1 },
+  // Near plane — traversal trajectory, solid core (V3.7.1)
+  { src: '/cloud-lab/near1-organic.webp', plane: 'near', startX: -35, startY: 45, scale: 1.35, opacity: 0.90, side: -1 },
+  { src: '/cloud-lab/near2-organic.webp', plane: 'near', startX: 90, startY: 18, scale: 1.4, opacity: 0.85, side: 1 },
 ]
 
 const PLANE_SPEED = { far: 0.2, mid: 0.55, near: 1.0 } as const
@@ -140,14 +140,15 @@ export function CloudMotionLab() {
       // Far enters first → near enters last (depth-ordered approach)
       const entryDelay = speed * 0.5
 
-      // ── PHASE 1: Entry — clouds drift in from edges
+      // ── PHASE 1: Entry — near enters with solid core (V3.7.1)
+      const isNear = def.plane === 'near'
       tl.to(
         el,
         {
           xPercent: def.startX,
           yPercent: def.startY,
-          scale: def.scale * 0.75,
-          opacity: def.opacity * 0.4,
+          scale: isNear ? def.scale * 0.85 : def.scale * 0.75,
+          opacity: isNear ? def.opacity * 0.75 : def.opacity * 0.4,
           rotation: def.side * -2,
           duration: PHASE_DUR.entry - entryDelay,
           ease: 'power2.out',
@@ -155,16 +156,20 @@ export function CloudMotionLab() {
         entryStart + entryDelay,
       )
 
-      // ── PHASE 2: Immersion — approach effect, near clouds grow fast
-      const immersionX = def.startX + (50 - def.startX) * 0.5 * speed
-      const immersionY = def.startY + (40 - def.startY) * 0.3 * speed
+      // ── PHASE 2: Immersion — near sweeps inward across frame (V3.7.1)
+      const immersionX = isNear
+        ? def.startX + (50 - def.startX) * 0.7
+        : def.startX + (50 - def.startX) * 0.5 * speed
+      const immersionY = isNear
+        ? def.startY + (35 - def.startY) * 0.4
+        : def.startY + (40 - def.startY) * 0.3 * speed
       tl.to(
         el,
         {
           xPercent: immersionX,
           yPercent: immersionY,
-          scale: def.scale * (1 + 0.3 * speed),
-          opacity: def.opacity * 0.65,
+          scale: isNear ? def.scale * 1.2 : def.scale * (1 + 0.3 * speed),
+          opacity: isNear ? def.opacity * 0.9 : def.opacity * 0.65,
           rotation: def.side * -0.8,
           duration: PHASE_DUR.immersion,
           ease: 'power1.inOut',
@@ -172,34 +177,38 @@ export function CloudMotionLab() {
         immersionStart,
       )
 
-      // ── PHASE 3: Coverage — near converges to center, far stays peripheral
+      // ── PHASE 3: Coverage — near overshoots center via displacement (V3.7.1)
       const convergeFactor = 0.55 + 0.4 * speed
-      const coverageX = def.startX + (50 - def.startX) * convergeFactor
-      const coverageY = def.startY + (40 - def.startY) * (0.3 + 0.35 * speed)
+      const coverageX = isNear
+        ? def.startX + (50 - def.startX) * 1.1
+        : def.startX + (50 - def.startX) * convergeFactor
+      const coverageY = isNear
+        ? def.startY + (35 - def.startY) * 0.8
+        : def.startY + (40 - def.startY) * (0.3 + 0.35 * speed)
       tl.to(
         el,
         {
           xPercent: coverageX,
           yPercent: coverageY,
-          scale: def.scale * (1 + 0.55 * speed),
+          scale: isNear ? def.scale * 1.7 : def.scale * (1 + 0.55 * speed),
           opacity: def.opacity,
           rotation: 0,
           duration: PHASE_DUR.coverage,
-          ease: 'power1.in',
+          ease: isNear ? 'none' : 'power1.in',
         },
         coverageStart,
       )
 
-      // ── PHASE 4: Clearing — near parts first, far lingers longest
+      // ── PHASE 4: Clearing — near continues through opposite side (V3.7.1)
       const clearDelay = (1 - speed) * 0.7
       tl.to(
         el,
         {
-          xPercent: def.side * 70 + def.startX * 0.2,
-          yPercent: def.startY - 30 * speed,
-          scale: def.scale * (1.3 + 0.3 * speed),
+          xPercent: isNear ? -def.side * 130 : def.side * 70 + def.startX * 0.2,
+          yPercent: isNear ? def.startY + def.side * 30 : def.startY - 30 * speed,
+          scale: isNear ? def.scale * 2.0 : def.scale * (1.3 + 0.3 * speed),
           opacity: 0,
-          rotation: def.side * 3,
+          rotation: isNear ? -def.side * 2 : def.side * 3,
           duration: PHASE_DUR.clearing - clearDelay,
           ease: 'power2.inOut',
         },
@@ -312,7 +321,7 @@ export function CloudMotionLab() {
       {showControls && (
         <div className={styles.controls}>
           <div className={styles.controlRow}>
-            <span className={styles.controlLabel}>V3.7 Cloud Motion Lab</span>
+            <span className={styles.controlLabel}>V3.7.1 Cloud Motion Lab</span>
             <button onClick={isPlaying ? pause : play} className={styles.btn}>
               {isPlaying ? 'Pause' : phase === 'done' ? 'Replay' : 'Play'}
             </button>
