@@ -38,15 +38,17 @@
   will-change: transform, opacity;
 }
 
-/* Plane-specific base sizing — larger for better frame coverage */
+/* Plane-specific base sizing + depth blur — V3.7 */
 .cloud[data-plane='far'] {
-  height: 55%;
+  height: 75%;
+  filter: blur(2px);
 }
 .cloud[data-plane='mid'] {
-  height: 70%;
+  height: 85%;
+  filter: blur(0.8px);
 }
 .cloud[data-plane='near'] {
-  height: 65%;
+  height: 95%;
 }
 
 /* Mask debug mode — show cloud bounds per plane */
@@ -223,13 +225,15 @@
 
 @media (max-width: 600px) {
   .cloud[data-plane='far'] {
-    height: 40%;
+    height: 50%;
+    filter: blur(1.5px);
   }
   .cloud[data-plane='mid'] {
-    height: 55%;
+    height: 65%;
+    filter: blur(0.5px);
   }
   .cloud[data-plane='near'] {
-    height: 50%;
+    height: 75%;
   }
 
   .controls {
