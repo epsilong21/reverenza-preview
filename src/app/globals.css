@@ -36,6 +36,22 @@
   --bg: var(--bone);
   --fg: var(--ink);
   --accent: var(--blood);
+
+  /* ── Sistema editorial — tokens de tipografía ─────────────────────────
+     tracking: ultra (firma), eyebrow (openers de sección), label (etiquetas UI),
+               data (datos, pies, señalizaciones), micro (metadatos en segundo plano).
+     Uso: aplicar directamente en cada componente; los valores no cambian entre temas.  */
+  --track-ultra:   0.38em;   /* logotipo, firma de marca */
+  --track-eyebrow: 0.26em;   /* openers de sección, kicker de colección */
+  --track-label:   0.20em;   /* etiquetas UI, kicker de lámina */
+  --track-data:    0.14em;   /* datos inline, pies de foto, pie de lámina */
+  --track-micro:   0.08em;   /* metadatos, notas, señalizaciones */
+
+  /* lead: interlineado para cada nivel */
+  --lead-display: 0.90;      /* títulos monumentales (Bodoni a >3rem) */
+  --lead-heading: 1.05;      /* subtítulos y nombres de prenda */
+  --lead-body:    1.55;      /* párrafos y descripciones */
+  --lead-data:    1.35;      /* listas de datos, especificaciones */
 }
 
 html {

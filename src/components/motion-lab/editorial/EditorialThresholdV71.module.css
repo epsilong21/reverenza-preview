@@ -1,0 +1,112 @@
+/* ── Umbral V7.1 — cine → láminas ──────────────────────────────────────────
+   Del negro del cierre cinematográfico (#1a1310) al papel de la primera lámina
+   (--paper, el tema de la prenda I). El centinela de tono va al final, ya sobre
+   papel, para que la navegación cambie de color donde cambia el fondo.          */
+
+.threshold {
+  position: relative;
+  /* Por encima del stage del cine (z-index: 1) para que el velo de empalme lo cubra. */
+  z-index: 2;
+  background: linear-gradient(
+    to bottom,
+    #1a1310 0%,
+    #1a1310 8%,
+    color-mix(in srgb, #1a1310 72%, var(--paper, #d8c9a4)) 34%,
+    color-mix(in srgb, #1a1310 30%, var(--paper, #d8c9a4)) 62%,
+    var(--paper, #d8c9a4) 88%,
+    var(--paper, #d8c9a4) 100%
+  );
+}
+
+/* Empalme con el cine.
+   El cine no termina en un color plano: sus texturas de cielo van en `mix-blend-mode:
+   overlay` y su viñeta de suelo oscurece el borde, de modo que la última fila cae entre
+   rgb(22,20,19) y rgb(25,23,22) según el viewport. Ningún color fijo empalma con las
+   cinco variantes, así que en vez de empalmar se disuelve: este velo sube sobre los
+   últimos 96 px del cine, de transparente al negro del umbral. No captura el puntero,
+   así que el botón «volver arriba» del cine sigue siendo pulsable. */
+.threshold::before {
+  content: '';
+  position: absolute;
+  top: -96px;
+  left: 0;
+  right: 0;
+  height: 96px;
+  background: linear-gradient(to bottom, rgba(26, 19, 16, 0) 0%, #1a1310 100%);
+  pointer-events: none;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.9rem, 2.4svh, 1.6rem);
+  padding: clamp(5rem, 16svh, 10rem) clamp(1.25rem, 6vw, 4rem) clamp(4rem, 12svh, 8rem);
+  text-align: center;
+}
+
+.kicker {
+  margin: 0;
+  font: 400 clamp(0.6rem, 1.1vw, 0.74rem) / var(--lead-data, 1.35) var(--font-mono, monospace);
+  letter-spacing: var(--track-eyebrow, 0.26em);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--bone, #ece6d8) 72%, transparent);
+}
+
+.title {
+  margin: 0;
+  max-width: 22ch;
+  text-wrap: balance;
+  font: 400 clamp(1.9rem, 5.4vw, 3.6rem) / var(--lead-display, 0.9) var(--font-display, serif);
+  font-style: italic;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--bone, #ece6d8) 88%, transparent);
+}
+
+.numerals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(0.7rem, 2.6vw, 2rem);
+  margin: clamp(0.6rem, 2svh, 1.4rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.numerals li {
+  font: 400 clamp(0.72rem, 1.5vw, 0.95rem) / 1 var(--font-mono, monospace);
+  letter-spacing: var(--track-data, 0.14em);
+  /* El numeral nace en el tono del cierre y se asienta en la tinta del papel. */
+  color: color-mix(in srgb, var(--ink, #14100a) 58%, transparent);
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition: opacity 0.7s ease calc(var(--d, 0) * 70ms), transform 0.7s ease calc(var(--d, 0) * 70ms);
+}
+
+.numerals li[data-in] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Centinela de tono: alto cero, ya sobre papel. */
+.flip {
+  display: block;
+  height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .numerals li {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Sin JS no hay IntersectionObserver: los numerales deben verse igual. */
+@media (scripting: none) {
+  .numerals li {
+    opacity: 1;
+    transform: none;
+  }
+}
