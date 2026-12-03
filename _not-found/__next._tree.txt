@@ -1,4 +1,4 @@
 :HL["/reverenza-preview/_next/static/chunks/1uc0ikz73behp.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"EppFAtmOs8yO7UAncnq5D","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"GkhC6itRdLW1zndxrDxk7","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
