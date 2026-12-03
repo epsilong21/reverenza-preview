@@ -2,6 +2,10 @@ node_modules/
 .next/
 .next-pages/
 out/
+# Builds de lanzamiento (V7.2) y sus pruebas de estado
+out-release/
+.next-release/
+.qa-release/
 *.tsbuildinfo
 next-env.d.ts
 .env*

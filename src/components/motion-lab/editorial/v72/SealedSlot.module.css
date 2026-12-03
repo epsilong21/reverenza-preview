@@ -1,0 +1,109 @@
+/* ── Hueco sellado del cine (V7.2) ────────────────────────────────────────────
+   Representación cinematográfica propia de una prenda aún no publicada. Se dibuja
+   entera con CSS: no hay imagen, silueta ni recorte que pedir al servidor, de modo
+   que no existe archivo reservado en el despliegue. La forma es la MISMA para todas
+   las piezas selladas (una masa velada), así que tampoco delata el corte.              */
+
+.veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* La masa velada: un cuerpo de luz suave, sin contorno de prenda. */
+.veil::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  width: 62%;
+  height: 84%;
+  translate: -50% 0;
+  border-radius: 46% 46% 30% 30% / 26% 26% 12% 12%;
+  background:
+    radial-gradient(ellipse 70% 52% at 50% 24%, rgba(236, 230, 216, 0.17) 0%, rgba(236, 230, 216, 0.06) 52%, transparent 78%),
+    linear-gradient(to bottom, rgba(236, 230, 216, 0.1) 0%, rgba(20, 18, 16, 0.26) 72%, rgba(20, 18, 16, 0.44) 100%);
+  filter: blur(0.6px);
+}
+
+/* Trama fina: da materia al velo sin dibujar nada reconocible. */
+.veil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    -58deg,
+    rgba(236, 230, 216, 0.05) 0 1px,
+    transparent 1px 7px
+  );
+  mask-image: radial-gradient(ellipse 54% 62% at 50% 46%, #000 20%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 54% 62% at 50% 46%, #000 20%, transparent 82%);
+}
+
+/* Numeral fantasma: la unidad narrativa sigue teniendo identidad, la prenda no. */
+.veilGhost {
+  position: relative;
+  z-index: 1;
+  font: 400 clamp(4rem, 17cqi, 11rem) / 1 var(--font-display, serif);
+  color: color-mix(in srgb, var(--bone, #ece6d8) 15%, transparent);
+  letter-spacing: 0.04em;
+  user-select: none;
+}
+
+/* Línea de escaneo: el único movimiento del hueco. */
+.veilScan {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in srgb, var(--accent, #8d8275) 48%, transparent),
+    transparent
+  );
+  animation: scan 7s ease-in-out infinite;
+}
+
+@keyframes scan {
+  0%, 100% { top: 16%; opacity: 0; }
+  12%      { opacity: 0.85; }
+  88%      { opacity: 0.85; }
+  50%      { top: 84%; }
+}
+
+/* Nombre redactado: ocupa el renglón del nombre para que el bloque no cambie de altura. */
+.name {
+  display: flex;
+  align-items: center;
+}
+
+.redacted,
+.redactedInline {
+  display: inline-block;
+  height: 0.62em;
+  border-radius: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--fg, #ece6d8) 22%, transparent) 0 0.52em,
+    transparent 0.52em 0.78em
+  );
+}
+
+.redacted { width: min(7.5em, 62vw); }
+.redactedInline { width: 5.2em; vertical-align: -0.08em; }
+
+/* Versión sin scripting / lista de respaldo. */
+.fallbackVeil {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 0.78;
+  background: linear-gradient(to bottom, rgba(236, 230, 216, 0.08), rgba(20, 18, 16, 0.4));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veilScan { animation: none; opacity: 0.5; top: 50%; }
+}

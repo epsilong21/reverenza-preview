@@ -1,0 +1,18 @@
+/* La caja de silueta de V6.5 conserva su tamaño y su sitio en la lámina; lo que cambia es
+   que ya no lleva máscara de la prenda (`--sil`), sino el velo genérico dibujado en CSS.      */
+
+.generic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  container-type: inline-size;
+  /* Anula cualquier máscara heredada del sistema V6.5: aquí no hay archivo que enmascarar. */
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+.generic > * {
+  position: absolute;
+  inset: 0;
+}
