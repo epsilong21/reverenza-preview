@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>V3.6.3 Cloud Mask Test</title>
+<style>
+*{margin:0;box-sizing:border-box}
+body{background:#0e0805;color:#d6cdc2;font:11px/1.4 monospace;min-height:100vh;display:flex;flex-direction:column}
+.stage{flex:1;position:relative;overflow:hidden;background:#d6cdc2}
+.cloud{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:65%;pointer-events:none}
+.lbl{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:rgba(30,21,12,.4);pointer-events:none;white-space:nowrap}
+.bar{position:fixed;bottom:0;left:0;right:0;background:rgba(14,8,5,.95);padding:8px 12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;z-index:10}
+.bar button{background:rgba(214,205,194,.08);border:1px solid rgba(214,205,194,.15);color:#d6cdc2;padding:3px 8px;font:inherit;cursor:pointer}
+.bar button.on{background:rgba(214,205,194,.2);border-color:rgba(214,205,194,.4)}
+.bar span{font-size:9px;opacity:.5}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <img class="cloud" id="cloud" src="near2-organic.webp" alt="">
+  <span class="lbl" id="lbl">ORGANIC · normal · crema</span>
+</div>
+<div class="bar">
+  <button onclick="toggle('src')" id="bSrc" class="on">Organic</button>
+  <button onclick="toggle('blend')" id="bBlend">Multiply</button>
+  <button onclick="toggle('bg')" id="bBg">BG: crema</button>
+  <span>V3.6.3 — click to toggle</span>
+</div>
+<script>
+const c=document.getElementById('cloud'),s=document.getElementById('stage'),l=document.getElementById('lbl');
+let organic=true,multiply=false,bgIdx=0;
+const bgs=['#d6cdc2','#1a1410','repeating-conic-gradient(#ccc 0% 25%,#fff 0% 50%) 50%/20px 20px'];
+function toggle(w){
+  if(w==='src'){organic=!organic;c.src=organic?'near2-organic.webp':'near-2.webp';document.getElementById('bSrc').className=organic?'on':'';document.getElementById('bSrc').textContent=organic?'Organic':'Geometric'}
+  if(w==='blend'){multiply=!multiply;c.style.mixBlendMode=multiply?'multiply':'normal';document.getElementById('bBlend').className=multiply?'on':''}
+  if(w==='bg'){bgIdx=(bgIdx+1)%3;const names=['crema','dark','checker'];s.style.background=bgs[bgIdx];document.getElementById('bBg').textContent='BG: '+names[bgIdx]}
+  l.textContent=(organic?'ORGANIC':'GEOMETRIC')+' · '+(multiply?'multiply':'normal')+' · '+['crema','dark','checker'][bgIdx]
+}
+</script>
+</body>
+</html>
