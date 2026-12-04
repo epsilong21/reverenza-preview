@@ -133,7 +133,7 @@
   font: 500 0.84rem/1 var(--font-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.56;
+  opacity: 0.74;
   transition: opacity 240ms var(--ease-out);
 }
 .view[aria-pressed='true'] { opacity: 1; }
@@ -264,9 +264,9 @@
 .noteFoot {
   margin: clamp(1rem, 2.4cqi, 1.3rem) 0 0;
   max-width: 46ch;
-  font-size: 0.84rem;
+  font-size: 0.74rem;
   line-height: var(--lead-body);
-  opacity: 0.78;
+  opacity: 0.56;
 }
 
 /* ── Lámina sellada: misma pauta, solo la silueta ── */
@@ -340,7 +340,7 @@
   .stage { gap: clamp(0.9rem, 2.2cqi, 1.6rem); }
   .title { font-size: clamp(3.2rem, calc(56cqi / var(--word)), 8rem); line-height: 0.84; }
   .plate[data-type='italic'] .title { letter-spacing: -0.026em; }
-  .shot { height: min(76svh, var(--scale)); }
+  .shot { height: min(68svh, var(--scale)); }
   .notes { align-content: start; }
   .obra[data-art='true'] { grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr); gap: clamp(1rem, 2.4cqi, 1.4rem); }
   .artwork img { max-height: 9rem; }

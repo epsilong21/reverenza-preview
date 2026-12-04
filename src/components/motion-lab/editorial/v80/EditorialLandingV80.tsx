@@ -44,7 +44,7 @@ export function EditorialLandingV80() {
   const first = units[0]
   const paper = first.released ? first.theme.bg : SEALED_THEME.bg
   const navLinks = [
-    { href: '#coleccion-fichas', label: 'Colección' },
+    { href: '#', label: 'Colección' },
     { href: first.released ? `#prenda-${first.id}` : `#prenda-${first.ordinal}`, label: 'Prendas' },
   ]
 
