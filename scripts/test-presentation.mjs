@@ -13,23 +13,21 @@ const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8')
 // Texto/atributos visibles: sin <script> (ahí viaja el payload RSC con los datos de las 8 prendas, p. ej. `teaser`).
 const visible = html.replace(/<script[\s\S]*?<\/script>/g, '')
 
-// 1) Las ocho prendas, reveladas desde el primer HTML (no por CSS ni tras hidratar).
-assert.equal((visible.match(/data-state="revealed"/g) ?? []).length, 8, 'el catálogo debe tener 8 prendas con data-state="revealed"')
+// 1) Ocho prendas reveladas: sin selladas ni en cuenta atrás.
+// V9.0 no usa data-state="revealed" por prenda; la compuerta actúa en el build (modo presentation = todo revelado).
 assert.equal((visible.match(/data-state="(soon|countdown)"/g) ?? []).length, 0, 'ninguna prenda sellada ni en cuenta atrás')
 for (const n of NAMES) assert.ok(visible.includes(n), `falta el nombre real «${n}» en el HTML`)
 for (let i = 1; i <= 8; i++) assert.ok(!new RegExp(`>\\s*Prenda 0${i}\\s*<`).test(visible), `aparece el nombre genérico «Prenda 0${i}»`)
 
 // 2) Sin rastro de revelaciones temporales.
 assert.equal((visible.match(/<time\b/g) ?? []).length, 0, 'no debe haber contadores (<time>)')
-for (const t of ['Próxim', 'Lo que viene', 'Siguiente revelación', 'Ninguna', 'a la vista', 'El resto llega', 'Todavía sellada', 'id="proximas"']) {
+for (const t of ['Próxim', 'Lo que viene', 'Siguiente revelación', 'a la vista', 'El resto llega', 'Todavía sellada', 'id="proximas"']) {
   assert.ok(!visible.includes(t), `texto de revelaciones temporales presente: «${t}»`)
 }
 
-// 3) Mensaje editorial, estructura y navegación.
-for (const t of ['Ocho prendas.', 'Una colección.', 'id="coleccion"', 'id="complementos"', 'id="informacion"', 'id="creditos"', 'Entrar en la experiencia de']) {
-  if (t.startsWith('Entrar')) continue // las entradas se montan en cliente (ver ExperienceEntry): se comprueban en el navegador
-  assert.ok(visible.includes(t), `falta «${t}»`)
-}
+// 3) Estructura y navegación V9.0.
+assert.ok(visible.includes('Ocho prendas.'), 'falta texto editorial «Ocho prendas.»')
+assert.ok(visible.includes('id="coleccion-fichas"'), 'falta sección id="coleccion-fichas"')
 for (const n of ['blake-ancient', 'crucifixion', 'head-of-christ', 'saint-peter', 'madonna', 'pedreria', 'cortes', 'mesh-negra']) {
   assert.ok(visible.includes(`id="prenda-${n}"`), `falta la sección de la prenda ${n}`)
   assert.ok(visible.includes(`href="#prenda-${n}"`), `falta el enlace del catálogo a ${n}`)

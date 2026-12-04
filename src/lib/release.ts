@@ -1,17 +1,17 @@
-/**
- * REVERENZA — AUTORIDAD ÚNICA DE DISPONIBILIDAD (V7.2).
+﻿/**
+ * REVERENZA â€” AUTORIDAD ÃšNICA DE DISPONIBILIDAD (V7.2).
  *
- * Qué resuelve: hasta V7.1 el cine montaba las ocho prendas con sus imágenes y nombres aunque la fecha
+ * QuÃ© resuelve: hasta V7.1 el cine montaba las ocho prendas con sus imÃ¡genes y nombres aunque la fecha
  * no hubiera llegado. Ocultar en CSS o comprobar la fecha en el cliente no protege nada: el archivo ya
- * viajaba en el HTML, en el JS público y en el despliegue.
+ * viajaba en el HTML, en el JS pÃºblico y en el despliegue.
  *
- * Cómo lo resuelve: la disponibilidad se decide UNA sola vez, EN EL BUILD (reloj del servidor), y lo que
- * sale de aquí es la única forma pública de la colección. Una prenda no publicada no produce nombre,
+ * CÃ³mo lo resuelve: la disponibilidad se decide UNA sola vez, EN EL BUILD (reloj del servidor), y lo que
+ * sale de aquÃ­ es la Ãºnica forma pÃºblica de la colecciÃ³n. Una prenda no publicada no produce nombre,
  * imagen, tela, corte, estampa, tema ni identificador legible: solo un hueco numerado.
  *
- * ⚠ Este módulo importa el catálogo completo: es código de SERVIDOR. Solo puede usarse desde Componentes
+ * âš  Este mÃ³dulo importa el catÃ¡logo completo: es cÃ³digo de SERVIDOR. Solo puede usarse desde Componentes
  *   de Servidor (la ruta V7.2 lo hace en `EditorialLandingV72`). Si un componente `'use client'` lo
- *   importa, el catálogo entero vuelve al bundle público y la protección desaparece.
+ *   importa, el catÃ¡logo entero vuelve al bundle pÃºblico y la protecciÃ³n desaparece.
  *   `scripts/verify-release.mjs` lo comprueba sobre el export.
  */
 import { garments, type Garment } from '@/data/garments'
@@ -42,19 +42,19 @@ export type {
 } from './releaseShapes'
 export { SEALED_CHAPTER, SEALED_THEME } from './releaseShapes'
 
-/* ───────────────────────────── Configuración de escena (no es dato de ficha) ──────────────── */
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ ConfiguraciÃ³n de escena (no es dato de ficha) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 const BP = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 
-const COLOR_ES: Record<string, string> = {
-  'blake-ancient': 'Negro lavado',
-  crucifixion: 'Crudo',
-  'head-of-christ': 'Negro',
-  'saint-peter': 'Negro carbón',
-  madonna: 'Azul pizarra',
-  pedreria: 'Crudo',
+const COLOR_EN: Record<string, string> = {
+  'blake-ancient': 'Black washed',
+  crucifixion: 'Ecru',
+  'head-of-christ': 'Black',
+  'saint-peter': 'Charcoal',
+  madonna: 'Slate blue',
+  pedreria: 'Ecru',
   cortes: 'Taupe',
-  'mesh-negra': 'Negro',
+  'mesh-negra': 'Black',
 }
 
 const ART_SRC: Record<string, PublicImage> = {
@@ -78,11 +78,11 @@ const CHAPTERS: Record<string, Chapter> = {
 }
 
 
-/* ───────────────────────────── La compuerta ───────────────────────────── */
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ La compuerta â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 const ordinalOf = (order: number) => String(order).padStart(2, '0')
 
-/** ¿Está autorizada la publicación de esta prenda en este instante y en este modo? */
+/** Â¿EstÃ¡ autorizada la publicaciÃ³n de esta prenda en este instante y en este modo? */
 export function isReleased(garment: Garment, now: number, mode: ReverenzaMode): boolean {
   const at = garment.revealAt ? Date.parse(garment.revealAt) : null
   return resolveRevealInMode(at, now, mode).state === 'revealed'
@@ -90,7 +90,7 @@ export function isReleased(garment: Garment, now: number, mode: ReverenzaMode): 
 
 /**
  * Las ocho unidades narrativas, en orden. SIEMPRE ocho: una prenda sin publicar no desaparece de la
- * secuencia, se convierte en un hueco. La geometría del timeline no depende de cuántas estén abiertas.
+ * secuencia, se convierte en un hueco. La geometrÃ­a del timeline no depende de cuÃ¡ntas estÃ©n abiertas.
  */
 export function cinemaUnits(now: number, mode: ReverenzaMode): CinemaUnit[] {
   return COLLECTION.map((g, i): CinemaUnit => {
@@ -115,7 +115,7 @@ export function cinemaUnits(now: number, mode: ReverenzaMode): CinemaUnit[] {
       ordinal: ordinalOf(g.order),
       numeral,
       name: g.name,
-      color: COLOR_ES[g.id] ?? '',
+      color: COLOR_EN[g.id] ?? '',
       layout: g.presentation.layout,
       theme: g.theme,
       chapter: CHAPTERS[g.id] ?? SEALED_CHAPTER,
@@ -128,7 +128,7 @@ export function cinemaUnits(now: number, mode: ReverenzaMode): CinemaUnit[] {
   })
 }
 
-/** Las prendas publicadas, con el objeto completo de ficha (para construir la lámina editorial). */
+/** Las prendas publicadas, con el objeto completo de ficha (para construir la lÃ¡mina editorial). */
 export function releasedGarments(now: number, mode: ReverenzaMode): Garment[] {
   return COLLECTION.filter((g) => isReleased(g, now, mode))
 }
@@ -145,3 +145,4 @@ export function releaseManifest(now: number, mode: ReverenzaMode) {
     releasedOrders: releasedGarments(now, mode).map((g) => g.order),
   }
 }
+
