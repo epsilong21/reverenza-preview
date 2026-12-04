@@ -553,6 +553,16 @@
 }
 
 /* ── 9. CLOSING SCENE ─────────────────────────────────────────────── */
+/* Flechas Unicode (arrow chars) no estan en el latin subset; forzar system-ui. */
+.cta span[aria-hidden],
+.ctaSeeDetails span[aria-hidden],
+.closingCta span[aria-hidden],
+.backBtn span[aria-hidden] {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 1.1em;
+  letter-spacing: 0;
+}
+
 
 .closingScene {
   position: absolute;

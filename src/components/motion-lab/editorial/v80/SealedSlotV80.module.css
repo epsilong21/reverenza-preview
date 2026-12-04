@@ -1,0 +1,146 @@
+/* ── Hueco sellado V8.0 "The Unrevealed" ────────────────────────────────────
+   Campo atmosférico sin imagen ni silueta. Se dibuja puro en CSS: ningún
+   archivo reservado llega al cliente. La forma es idéntica para todas las
+   piezas no reveladas: no delata el corte.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* ─ Contenedor del campo ─ */
+.field {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  container-type: size;
+  /* Niebla fotográfica: foco tenue en el centro, sombra en la base */
+  background:
+    radial-gradient(ellipse 72% 56% at 50% 44%,
+      color-mix(in srgb, var(--fg, #ece6d8) 10%, transparent),
+      transparent 68%),
+    radial-gradient(ellipse 44% 32% at 50% 30%,
+      color-mix(in srgb, var(--fg, #ece6d8) 6%, transparent),
+      transparent 62%),
+    linear-gradient(to bottom,
+      transparent 0% 55%,
+      color-mix(in srgb, var(--fg, #ece6d8) 4%, transparent) 100%);
+  transition: background 0.9s ease;
+}
+
+/* Hover: el campo gana luminosidad lentamente */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .field:hover {
+    background:
+      radial-gradient(ellipse 72% 56% at 50% 44%,
+        color-mix(in srgb, var(--fg, #ece6d8) 16%, transparent),
+        transparent 68%),
+      radial-gradient(ellipse 44% 32% at 50% 30%,
+        color-mix(in srgb, var(--fg, #ece6d8) 10%, transparent),
+        transparent 62%),
+      linear-gradient(to bottom,
+        transparent 0% 55%,
+        color-mix(in srgb, var(--fg, #ece6d8) 7%, transparent) 100%);
+  }
+}
+
+/* ─ Marco de línea fina: cuatro trazos que no cierran del todo ─ */
+.frameT, .frameB, .frameL, .frameR {
+  position: absolute;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--fg, #ece6d8) 16%, transparent);
+  transition: background 0.6s ease;
+}
+.frameT { top: 0; left: 7cqw; right: 7cqw; height: 1px; }
+.frameB { bottom: 0; left: 7cqw; right: 7cqw; height: 1px; }
+.frameL { left: 0; top: 7cqh; bottom: 7cqh; width: 1px; }
+.frameR { right: 0; top: 7cqh; bottom: 7cqh; width: 1px; }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .field:hover .frameT,
+  .field:hover .frameB,
+  .field:hover .frameL,
+  .field:hover .frameR {
+    background: color-mix(in srgb, var(--accent, #8d8275) 44%, transparent);
+  }
+}
+
+/* ─ Numeral fantasma: identidad sin desvelar la pieza ─ */
+.ghost {
+  position: absolute;
+  font: 400 clamp(5rem, 24cqw, 13rem) / 1 var(--font-display, serif);
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--fg, #ece6d8) 11%, transparent);
+  letter-spacing: 0.04em;
+  user-select: none;
+  pointer-events: none;
+  transition: -webkit-text-stroke 0.6s ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .field:hover .ghost {
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--accent, #8d8275) 36%, transparent);
+  }
+}
+
+/* ─ Trama de grano: textura material, sin forma reconocible ─ */
+.grain {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    -62deg,
+    color-mix(in srgb, var(--fg, #ece6d8) 4%, transparent) 0 1px,
+    transparent 1px 8px
+  );
+  mask-image: radial-gradient(ellipse 60% 66% at 50% 46%, #000 15%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 66% at 50% 46%, #000 15%, transparent 80%);
+  pointer-events: none;
+}
+
+/* ─ Línea de escaneo: el único movimiento del campo ─ */
+.scan {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in srgb, var(--accent, #8d8275) 52%, transparent) 22%,
+    color-mix(in srgb, var(--accent, #8d8275) 78%, transparent) 50%,
+    color-mix(in srgb, var(--accent, #8d8275) 52%, transparent) 78%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scan {
+    animation: scanV80 9s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  }
+  /* En las últimas 48 h (intense): doble velocidad */
+  .field[data-intense='true'] .scan {
+    animation-duration: 4.4s;
+  }
+}
+
+@keyframes scanV80 {
+  0%, 100% { top: 14%; opacity: 0; }
+  10%       { opacity: 1; }
+  90%       { opacity: 1; }
+  50%       { top: 86%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan { top: 50%; opacity: 0.38; }
+}
+
+/* ─ Nombre redactado: ocupa el renglón del nombre sin revelarlo ─ */
+.redacted {
+  display: inline-block;
+  height: 0.6em;
+  width: min(7em, 60vw);
+  border-radius: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--fg, #ece6d8) 20%, transparent) 0 0.5em,
+    transparent 0.5em 0.76em
+  );
+}

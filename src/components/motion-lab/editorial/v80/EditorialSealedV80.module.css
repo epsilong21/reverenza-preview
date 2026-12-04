@@ -1,0 +1,76 @@
+/* ── Lámina sellada V8.0 — anula y extiende EditorialPlate.module.css ─────── */
+
+/* Campo visual: mismo espacio que la silueta de V6.5, sin máscara de forma. */
+.fieldWrap {
+  position: relative;
+  /* Proporciones cinematográficas: ligeramente verticales, neutras (sin revelar silueta) */
+  width: min(72cqi, 48svh);
+  aspect-ratio: 0.86;
+  margin-inline: auto;
+  overflow: hidden;
+  container-type: size;
+  /* Anula cualquier máscara heredada del sistema V6.5 */
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+/* ── Estado "sin fecha anunciada" — composición tipográfica deliberada ── */
+.tba {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+/* Dashes largas: elemento visual, no texto de relleno */
+.tbaDashes {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 4.5cqi, 2rem);
+  letter-spacing: 0.46em;
+  color: var(--accent);
+  opacity: 0.32;
+  user-select: none;
+}
+
+/* Texto de estado: pequeño, muy espaciado */
+.tbaText {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.48;
+}
+
+/* ── Countdown: ligeramente más austero que en V6.5 ── */
+.cdWrap {
+  display: flex;
+  justify-content: center;
+  --cd-size: clamp(2.1rem, 7.5cqi, 3.8rem);
+  --cd-size-intense: clamp(2.8rem, 11cqi, 5.5rem);
+}
+
+/* Versión de escritorio: contador alineado a la izquierda junto al campo */
+@container (min-width: 900px) {
+  .cdWrap { justify-content: flex-start; }
+}
+
+/* ── Nota de pie — tono más editorial ── */
+.noteFoot {
+  margin: clamp(0.8rem, 2cqi, 1.1rem) 0 0;
+  max-width: 40ch;
+  font-size: 0.84rem;
+  line-height: var(--lead-body, 1.55);
+  opacity: 0.62;
+}
+
+/* ── Desbloqueo en vivo: mismo cortinaje que V6.5 ── */
+@media (prefers-reduced-motion: no-preference) {
+  .plate[data-unlock] .sheet { animation: unlockV80 1.6s var(--ease-out, cubic-bezier(0.16,1,0.3,1)) both; }
+}
+@keyframes unlockV80 {
+  from { opacity: 0; clip-path: inset(0 0 100% 0); }
+  to   { opacity: 1; clip-path: inset(0 0 0 0); }
+}
