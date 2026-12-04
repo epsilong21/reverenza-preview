@@ -92,11 +92,15 @@ if (!fs.existsSync(manifestPath)) {
 }
 
 /* 4. Las ocho unidades siguen ahí. */
-const ROUTE = process.env.RELEASE_ROUTE ?? 'reverenza-v73'
-const pageRe = new RegExp(`${ROUTE}([\\\\/]index)?\\.html$`)
-const page = files.find((f) => pageRe.test(f))
+// V9.0: la pagina de lanzamiento es la RAIZ. RELEASE_ROUTE sigue sirviendo si se compila un
+// laboratorio concreto en su lugar.
+const ROUTE = process.env.RELEASE_ROUTE ?? ''
+const asPosix = (f) => String(f).split(path.sep).join('/')
+const page = ROUTE
+  ? files.find((f) => asPosix(f).includes('/' + ROUTE + '/index.html'))
+  : files.find((f) => asPosix(f) === asPosix(dir) + '/index.html')
 if (!page) {
-  failures.push(`no se encontró la página de lanzamiento (${ROUTE})`)
+  failures.push(`no se encontró la página de lanzamiento (${ROUTE || 'raíz'})`)
 } else {
   const html = fs.readFileSync(page, 'utf8')
   // Solo las secciones; `prenda-07-title` es el rótulo al que apunta `aria-labelledby`.

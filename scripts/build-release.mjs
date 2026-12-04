@@ -26,14 +26,16 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const APP = path.join(ROOT, 'src/app')
 const STASH = path.join(ROOT, '.release-stash')
-const ROUTE = process.env.RELEASE_ROUTE ?? 'reverenza-v73'
+/* V9.0: el producto vive en la RAÍZ, así que ya no hay ruta de motion-lab que conservar.
+   `RELEASE_ROUTE` sigue disponible para apartar todo menos un laboratorio concreto. */
+const ROUTE = process.env.RELEASE_ROUTE ?? ''
 
 const base = process.argv[2] ?? ''
 const now = process.env.REVERENZA_NOW ?? new Date().toISOString()
 const distDir = base ? '.next-release' : 'out-release'
 
 /** Rutas que SÍ se compilan. Todo lo demás se aparta: su JS contiene el catálogo entero. */
-const KEEP_IN_MOTION_LAB = new Set([ROUTE])
+const KEEP_IN_MOTION_LAB = new Set(ROUTE ? [ROUTE] : [])
 
 const rel = (p) => path.relative(ROOT, p).replace(/\\/g, '/')
 
@@ -62,9 +64,8 @@ function restoreAll() {
 function stashOtherRoutes() {
   fs.mkdirSync(STASH, { recursive: true })
   const moved = []
-  // Raíz: la landing principal no forma parte del lanzamiento de prueba.
-  const rootPage = path.join(APP, 'page.tsx')
-  if (fs.existsSync(rootPage)) { stashEntry(rootPage, 'page.tsx'); moved.push('src/app/page.tsx') }
+  /* Raíz: desde V9.0 ES el lanzamiento (apertura + ocho unidades + compuerta), así que se conserva.
+     Hasta V8.0 se apartaba porque servía la landing V2.5 con el catálogo entero. */
 
   const ml = path.join(APP, 'motion-lab')
   for (const e of fs.readdirSync(ml, { withFileTypes: true })) {
