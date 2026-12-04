@@ -1,4 +1,4 @@
-:HL["/reverenza-preview/_next/static/chunks/1-_j1tbt1sns5.css","style"]
+:HL["/_next/static/chunks/0xz-tayoqnxik.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"QBujKOyMSPZJxTpC9weE9","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"5LVZbSLVVm8SHjh4cU1Z3","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
