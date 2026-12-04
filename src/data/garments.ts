@@ -444,3 +444,12 @@ export const garments: Garment[] = withBase([
 ])
 
 export const garmentById = (id: string) => garments.find((g) => g.id === id)
+
+/**
+ * Las prendas ANUNCIADAS de REVERENZA: ocho. `garments` lleva además inventario interno sin
+ * imágenes (`imagesPending`), que no se publica. Antes cada componente derivaba el total de
+ * `garments.length` y la interfaz decía «nueve» y numeraba «/ 09»: ese era el defecto de
+ * continuidad. El denominador sale de aquí, y solo de aquí.
+ */
+export const officialGarments = garments.filter((x) => !x.imagesPending && x.order <= 8)
+export const OFFICIAL_TOTAL = officialGarments.length

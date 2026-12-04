@@ -1,0 +1,797 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   REVERENZA — Editorial Cinema V5.5
+   "THE LIVING FRESCO"
+   8 garments × 3D scroll-driven flip · layered depth · pictorial atmosphere
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. SHELL ──────────────────────────────────────────────────────── */
+
+.outer {
+  position: relative;
+  height: calc(var(--total-svh, 1800) * 1svh);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background-color: #0c0a09;
+  transition: background-color 0.9s ease;
+  /* Stage-level custom props updated by React on garment change */
+  --fg: var(--bone, #ece6d8);
+  --accent: #c4a35a;
+  --accent-muted: rgba(196, 163, 90, 0.26);
+  --light-x: 50%;
+  --light-y: 20%;
+  --light-color: rgba(200, 165, 70, 0.14);
+  --light-radius: 60% 42%;
+  --gutter: clamp(24px, 5vw, 80px);
+}
+
+/* ── 2. BACKGROUND SYSTEM ─────────────────────────────────────────── */
+
+.bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.bgImg {
+  object-fit: cover;
+  mix-blend-mode: overlay;
+}
+
+.skyA {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.9s ease;
+}
+
+.skyB {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.9s ease;
+}
+
+/* Directional light — changes per garment via stage CSS vars */
+.lightLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  /* Background set directly on element via React */
+  background: radial-gradient(
+    ellipse var(--light-radius) at var(--light-x) var(--light-y),
+    var(--light-color) 0%,
+    transparent 70%
+  );
+}
+
+/* Theater framing — top and bottom vignettes */
+.stageCeiling {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 22%;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.42) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.stageFloor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.5) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Lateral vignettes — depth framing */
+.stageSidesL,
+.stageSidesR {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 12%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.stageSidesL {
+  left: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.3) 0%, transparent 100%);
+}
+
+.stageSidesR {
+  right: 0;
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.3) 0%, transparent 100%);
+}
+
+/* ── 3. ART OVERLAYS ───────────────────────────────────────────────── */
+
+.artOverlay {
+  position: absolute;
+  /* Default: art on LEFT side of stage */
+  top: 4svh;
+  bottom: 4svh;
+  left: 0;
+  width: 46%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 2.5vw;
+  pointer-events: none;
+  z-index: 3;
+  /* Opacity and translateY set by RAF */
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+/* Garment is on LEFT → art goes RIGHT */
+.artOverlay[data-layout='left'] {
+  left: auto;
+  right: 0;
+  justify-content: flex-start;
+  padding-right: 0;
+  padding-left: 2.5vw;
+}
+
+/* Center layout: art on left (default) */
+
+.artImg {
+  display: block;
+  height: min(80svh, 82vh, 840px);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  /* Dark backgrounds: luminous screen blend */
+  mix-blend-mode: screen;
+  opacity: 0.24;
+  filter: contrast(0.84) saturate(0.58) sepia(0.08);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Light backgrounds: multiply blend */
+.artOverlay[data-light-bg='true'] .artImg {
+  mix-blend-mode: multiply;
+  opacity: 0.17;
+  filter: contrast(0.78) saturate(0.52);
+}
+
+/* ── 4. GARMENT SLOTS ─────────────────────────────────────────────── */
+
+.garmentArea {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+
+.garmentSlot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  /* Y entrance animation via CSS var set by RAF */
+  transform: translateY(var(--slot-ty, 0%));
+  will-change: opacity, transform;
+}
+
+/* ── 5. GHOST NUMERAL ─────────────────────────────────────────────── */
+
+.numeral {
+  position: absolute;
+  font: 400 clamp(120px, 20vw, 320px) / 1 var(--font-display);
+  color: transparent;
+  -webkit-text-stroke: 1px var(--accent-muted, rgba(196, 163, 90, 0.18));
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  /* Default: numeral on RIGHT side */
+  right: clamp(16px, 3.5vw, 64px);
+  top: 50%;
+  transform: translateY(-50%);
+  letter-spacing: -0.02em;
+}
+
+/* Garment on RIGHT → numeral on LEFT */
+.garmentSlot[data-layout='right'] .numeral {
+  right: auto;
+  left: clamp(16px, 3.5vw, 64px);
+}
+
+/* Garment on LEFT → numeral on RIGHT (default) */
+
+/* ── 6. GROUND SHADOW — anchors garment in space ──────────────────── */
+
+.groundShadow {
+  position: absolute;
+  bottom: 10svh;
+  /* Default centering (overridden by layout) */
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(44svh, 36vw, 460px);
+  height: clamp(28px, 5svh, 60px);
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.72) 0%, transparent 70%);
+  filter: blur(18px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.garmentSlot[data-layout='right'] .groundShadow {
+  left: auto;
+  right: clamp(40px, 8vw, 160px);
+  transform: none;
+}
+
+.garmentSlot[data-layout='left'] .groundShadow {
+  left: clamp(40px, 8vw, 160px);
+  transform: none;
+}
+
+/* ── 7. GARMENT FIGURE & 3D FLIP SYSTEM ───────────────────────────── */
+
+.garmentFigure {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  /* Default: center layout — push slightly right to give art space */
+  justify-content: center;
+  padding-left: clamp(16px, 6vw, 120px);
+  padding-right: clamp(16px, 6vw, 120px);
+  padding-bottom: clamp(80px, 14svh, 140px);
+  z-index: 2;
+}
+
+.garmentSlot[data-layout='right'] .garmentFigure {
+  justify-content: flex-end;
+  padding-left: 0;
+  padding-right: clamp(40px, 8vw, 160px);
+}
+
+.garmentSlot[data-layout='left'] .garmentFigure {
+  justify-content: flex-start;
+  padding-left: clamp(40px, 8vw, 160px);
+  padding-right: 0;
+}
+
+/* Perspective container */
+.perspectiveWrap {
+  perspective: 1400px;
+  perspective-origin: 50% 38%;
+  flex-shrink: 0;
+}
+
+/* 3D flip card */
+.flipCard {
+  position: relative;
+  transform-style: preserve-3d;
+  width: min(60svh, 46vw, 620px);
+  aspect-ratio: var(--card-ar, 0.94);
+  /* Rotation set via CSS var by RAF: --ry */
+  transform: rotateY(var(--ry, 0deg));
+  will-change: transform;
+}
+
+/* Each face fills the card */
+.flipFace {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Back face starts rotated 180° — becomes visible at ~180° card rotation */
+.flipFace[data-side='back'] {
+  transform: rotateY(180deg);
+}
+
+/* Garment images */
+.garmentImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Front: warm upward light sculpting */
+.flipFace[data-side='front'] .garmentImg {
+  filter:
+    drop-shadow(0 -4px 6px rgba(255, 220, 160, 0.14))
+    drop-shadow(-8px 24px 32px rgba(0, 0, 0, 0.72))
+    drop-shadow(-2px 6px 10px rgba(0, 0, 0, 0.5));
+}
+
+/* Back: slightly cooler, deeper shadow */
+.flipFace[data-side='back'] .garmentImg {
+  filter:
+    drop-shadow(0 -2px 4px rgba(200, 190, 160, 0.10))
+    drop-shadow(8px 24px 32px rgba(0, 0, 0, 0.78))
+    drop-shadow(2px 6px 10px rgba(0, 0, 0, 0.55));
+}
+
+/* ── 8. EDITORIAL TEXT ────────────────────────────────────────────── */
+
+.garmentInfo {
+  position: absolute;
+  bottom: clamp(24px, 5svh, 56px);
+  /* Default and left layout: left-aligned */
+  left: var(--gutter);
+  right: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(6px, 1.2svh, 14px);
+  z-index: 5;
+  max-width: min(42ch, 50vw);
+}
+
+/* Garment on left → info on right */
+.garmentSlot[data-layout='left'] .garmentInfo {
+  left: auto;
+  right: var(--gutter);
+  align-items: flex-end;
+  text-align: right;
+}
+
+.infoRule {
+  display: block;
+  width: 32px;
+  height: 1px;
+  background: var(--fg);
+  opacity: 0.45;
+}
+
+.garmentSlot[data-layout='left'] .infoRule {
+  align-self: flex-end;
+}
+
+.garmentMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.garmentNum {
+  font: 400 clamp(10px, 1.1vw, 13px) / 1 var(--font-mono, monospace);
+  color: var(--accent);
+  letter-spacing: 0.08em;
+}
+
+.metaDivider {
+  color: var(--fg);
+  opacity: 0.35;
+  font-size: 11px;
+}
+
+.garmentColorEn {
+  font: 400 clamp(10px, 1.1vw, 13px) / 1 var(--font-mono, monospace);
+  color: var(--fg);
+  opacity: 0.75;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.garmentName {
+  margin: 0;
+  font: 400 clamp(28px, 4.8vw, 80px) / 0.9 var(--font-display);
+  color: var(--fg);
+  letter-spacing: -0.01em;
+}
+
+/* Phase-aware hints */
+.phaseHint,
+.phaseHintBack {
+  font: 400 clamp(9px, 0.95vw, 11px) / 1 var(--font-mono, monospace);
+  color: var(--fg);
+  opacity: 0;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: opacity 0.5s ease;
+  margin-top: 2px;
+}
+
+.garmentSlot[data-phase='front'] .phaseHint { opacity: 0.55; }
+.garmentSlot[data-phase='back'] .phaseHintBack { opacity: 0.55; }
+
+.garmentActions {
+  margin-top: clamp(4px, 0.8svh, 10px);
+}
+
+.ctaSeeDetails {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 400 clamp(10px, 1vw, 12px) / 1 var(--font-mono, monospace);
+  color: var(--fg);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  opacity: 0.8;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+  transition: opacity 0.25s;
+}
+
+.ctaSeeDetails:hover,
+.ctaSeeDetails:focus-visible {
+  opacity: 1;
+}
+
+/* ── 9. CLOSING SCENE ─────────────────────────────────────────────── */
+
+.closingScene {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  opacity: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2.2svh, 28px);
+  /* Background set by lightLayer + stageFloor gradients */
+}
+
+.closingKicker {
+  margin: 0;
+  font: 400 clamp(9px, 0.9vw, 11px) / 1 var(--font-mono, monospace);
+  color: var(--bone, #ece6d8);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.closingTitle {
+  margin: 0;
+  font: 400 clamp(52px, 11vw, 190px) / 0.88 var(--font-display);
+  color: var(--bone, #ece6d8);
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.closingTagline {
+  margin: 0;
+  font: 400 italic clamp(14px, 1.4vw, 20px) / 1.4 var(--font-display);
+  color: var(--bone, #ece6d8);
+  opacity: 0.65;
+  text-align: center;
+}
+
+.closingList {
+  list-style: none;
+  margin: clamp(4px, 1svh, 16px) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(6px, 0.8svh, 12px) clamp(16px, 2.5vw, 36px);
+}
+
+.closingItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 clamp(9px, 0.9vw, 11px) / 1 var(--font-mono, monospace);
+  color: var(--bone, #ece6d8);
+  opacity: 0.6;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.closingItem span:first-child {
+  color: var(--accent, #c4a35a);
+  opacity: 0.8;
+  font-size: 0.85em;
+}
+
+.closingCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: clamp(8px, 1.5svh, 20px);
+  font: 400 clamp(10px, 1vw, 12px) / 1 var(--font-mono, monospace);
+  color: var(--bone, #ece6d8);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  opacity: 0.75;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+  transition: opacity 0.25s;
+}
+
+.closingCta:hover,
+.closingCta:focus-visible {
+  opacity: 1;
+}
+
+/* ── 10. PROGRESS UI ──────────────────────────────────────────────── */
+
+.progress {
+  position: absolute;
+  right: clamp(16px, 2.5vw, 36px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 8;
+  opacity: 1;
+  transition: opacity 0.4s;
+}
+
+.progress[data-visible='false'] {
+  opacity: 0;
+}
+
+.progressDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--fg, #ece6d8);
+  opacity: 0.28;
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.progressDot[data-active='true'] {
+  opacity: 0.9;
+  transform: scale(1.6);
+}
+
+.backBtn {
+  position: absolute;
+  bottom: clamp(20px, 4svh, 44px);
+  right: clamp(16px, 2.5vw, 36px);
+  z-index: 8;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--fg, #ece6d8);
+  background: transparent;
+  color: var(--fg, #ece6d8);
+  font-size: 14px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.4s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.backBtn[data-visible='true'] {
+  opacity: 0.45;
+}
+
+.backBtn:hover {
+  opacity: 0.9;
+}
+
+/* ── 11. STATIC FALLBACK (no-JS) ──────────────────────────────────── */
+
+.fallback {
+  display: none;
+}
+
+/* Show fallback only without JS */
+@media (scripting: none) {
+  .fallback {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stage {
+    display: none;
+  }
+
+  .outer {
+    height: auto;
+  }
+}
+
+.fallbackGarment {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 4vw, 60px);
+  padding: clamp(40px, 8svh, 100px) clamp(24px, 8vw, 120px);
+}
+
+.fallbackImg {
+  width: min(50vw, 44svh, 480px);
+  height: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.fallbackInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fallbackName {
+  font: 400 clamp(28px, 5vw, 72px) / 0.9 var(--font-display);
+}
+
+.fallbackColorEn {
+  font: 400 12px / 1 var(--font-mono, monospace);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.fallbackCta {
+  font: 400 11px / 1 var(--font-mono, monospace);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  opacity: 0.8;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+  width: fit-content;
+}
+
+/* ── 12. MOBILE / PORTRAIT ────────────────────────────────────────── */
+
+@media (max-width: 699px), (max-aspect-ratio: 3/4) {
+  /* Art overlay: visible but subtle behind garment */
+  .artOverlay {
+    width: 90%;
+    left: 5%;
+    top: 8svh;
+    bottom: 8svh;
+    justify-content: center;
+    padding: 0;
+    opacity: 0; /* Will be overridden by RAF value × 0.5 via CSS */
+  }
+
+  .artOverlay[data-layout='left'] {
+    left: 5%;
+    right: auto;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .artImg {
+    height: min(52svh, 65vw, 320px);
+    opacity: 0.11;
+  }
+
+  .artOverlay[data-light-bg='true'] .artImg {
+    opacity: 0.09;
+  }
+
+  /* Garment centered on mobile regardless of layout */
+  .garmentSlot .garmentFigure {
+    justify-content: center;
+    padding-left: clamp(16px, 5vw, 32px);
+    padding-right: clamp(16px, 5vw, 32px);
+    padding-bottom: clamp(100px, 20svh, 160px);
+  }
+
+  .flipCard {
+    width: min(78vw, 56svh, 400px);
+  }
+
+  .groundShadow {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(78vw, 56svh, 380px);
+  }
+
+  /* Info: always left-aligned, responsive width */
+  .garmentSlot .garmentInfo {
+    left: clamp(16px, 5vw, 32px);
+    right: clamp(16px, 5vw, 32px);
+    max-width: none;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .garmentName {
+    font-size: clamp(28px, 9vw, 48px);
+  }
+
+  /* Numeral smaller */
+  .numeral {
+    font-size: clamp(72px, 18vw, 140px);
+    opacity: 0.6;
+  }
+
+  /* Closing scene */
+  .closingTitle {
+    font-size: clamp(44px, 14vw, 100px);
+  }
+
+  .closingList {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Progress: horizontal bottom */
+  .progress {
+    right: auto;
+    left: 50%;
+    top: auto;
+    bottom: clamp(20px, 4svh, 36px);
+    transform: translateX(-50%);
+    flex-direction: row;
+  }
+
+  .backBtn {
+    right: clamp(12px, 4vw, 24px);
+    bottom: clamp(16px, 3svh, 32px);
+  }
+}
+
+/* ── 13. LARGE DESKTOP ────────────────────────────────────────────── */
+
+@media (min-width: 1600px) {
+  .flipCard {
+    width: min(60svh, 44vw, 680px);
+  }
+
+  .garmentName {
+    font-size: clamp(48px, 5vw, 96px);
+  }
+}
+
+/* ── 14. REDUCED MOTION ───────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  /* Disable 3D flip; use opacity crossfade instead */
+  .perspectiveWrap {
+    perspective: none;
+  }
+
+  .flipCard {
+    transform: none !important;
+    transform-style: flat;
+  }
+
+  .flipFace {
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
+    transition: opacity 0.6s ease;
+  }
+
+  .flipFace[data-side='back'] {
+    transform: none;
+    opacity: 0;
+  }
+
+  /* Phase-driven crossfade */
+  .garmentSlot[data-phase='flipping'] .flipFace[data-side='front'],
+  .garmentSlot[data-phase='back'] .flipFace[data-side='front'] {
+    opacity: 0;
+  }
+
+  .garmentSlot[data-phase='flipping'] .flipFace[data-side='back'],
+  .garmentSlot[data-phase='back'] .flipFace[data-side='back'] {
+    opacity: 1;
+  }
+
+  /* Disable stage background transition */
+  .stage {
+    transition: none;
+  }
+
+  /* Disable art parallax */
+  .artOverlay {
+    transition: opacity 0.6s ease;
+  }
+}

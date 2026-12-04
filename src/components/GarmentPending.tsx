@@ -1,4 +1,4 @@
-import { garments, type Garment } from '@/data/garments'
+import { garments, type Garment, OFFICIAL_TOTAL } from '@/data/garments'
 import styles from './GarmentPending.module.css'
 
 export function GarmentPending({ garment }: { garment: Garment }) {
@@ -12,7 +12,7 @@ export function GarmentPending({ garment }: { garment: Garment }) {
       aria-labelledby={titleId}
     >
       <p className={styles.kicker}>
-        <span>Prenda {String(index).padStart(2, '0')} / {String(garments.length).padStart(2, '0')}</span>
+        <span>Prenda {String(index).padStart(2, '0')} / {String(OFFICIAL_TOTAL).padStart(2, '0')}</span>
         <span>{garment.type}</span>
       </p>
       <h2 id={titleId} className={styles.title}>{garment.name}</h2>

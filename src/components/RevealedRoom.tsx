@@ -1,7 +1,7 @@
 'use client'
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
-import { garments, type Garment } from '@/data/garments'
+import { garments, type Garment, OFFICIAL_TOTAL } from '@/data/garments'
 import { REVEAL_CLIP } from '@/lib/effects'
 import { getGsap } from '@/lib/gsap'
 import styles from './GarmentRoom.module.css'
@@ -112,7 +112,7 @@ export function RevealedRoom({ garment, liveUnlock, onUnlockDone }: { garment: G
 
         <p className={styles.kicker}>
           <span>
-            Prenda {String(index).padStart(2, '0')} / {String(garments.length).padStart(2, '0')}
+            Prenda {String(index).padStart(2, '0')} / {String(OFFICIAL_TOTAL).padStart(2, '0')}
           </span>
           <span>{garment.type}</span>
         </p>

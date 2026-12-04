@@ -1,0 +1,207 @@
+/* ── CloudApertureV56 — cloud motion corrected ────────────────────────────── */
+
+.outer {
+  position: relative;
+  height: calc(var(--outer-svh, 240) * 1svh);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  /* V56: start slightly lighter (#261a10) to avoid pure-black flash */
+  background-color: #261a10;
+}
+
+/* ── Sky base texture ──────────────────────────────────────────────────────── */
+.skyBase {
+  position: absolute;
+  inset: -10% -10%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  /* V56: start at 0.08 (not 0) to avoid hard cut on initial render */
+  opacity: 0.08;
+  background-color: #2a1f14;
+}
+
+/* ── Cloud images ──────────────────────────────────────────────────────────── */
+.cloud {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 80vmax;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.cloud[data-plane='far'] {
+  width: 70vmax;
+  opacity: 0;
+}
+
+.cloud[data-plane='mid'] {
+  width: 85vmax;
+  opacity: 0;
+}
+
+.cloud[data-plane='near'] {
+  width: 100vmax;
+  opacity: 0;
+}
+
+/* ── Warm center glow ──────────────────────────────────────────────────────── */
+.warmGlow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 60%, rgba(220, 190, 140, 0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ── Title layer ───────────────────────────────────────────────────────────── */
+.titleWrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.4rem, 1.2svh, 0.9rem);
+  padding: 0 1.5rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.kicker {
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: clamp(0.55rem, 1.2svw, 0.75rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #3d2e1e;
+  opacity: 0;
+  margin: 0;
+}
+
+.title {
+  font-family: var(--font-display, 'Bodoni Moda', serif);
+  font-size: clamp(3.5rem, 11svw, 10rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 0.9;
+  color: #1e1208;
+  opacity: 0;
+  margin: 0;
+  margin-top: -0.06em;
+}
+
+.subline {
+  font-family: var(--font-body, 'Archivo', sans-serif);
+  font-size: clamp(0.8rem, 1.6svw, 1rem);
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: #3d2e1e;
+  opacity: 0;
+  margin: 0;
+  margin-top: 0.25rem;
+}
+
+.cta {
+  display: inline-block;
+  font-family: var(--font-body, 'Archivo', sans-serif);
+  font-size: clamp(0.7rem, 1.3svw, 0.85rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #3d2e1e;
+  text-decoration: none;
+  opacity: 0;
+  margin-top: 0.5rem;
+  padding: 0.6em 1.2em;
+  border-bottom: 1px solid rgba(61, 46, 30, 0.35);
+  pointer-events: auto;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.cta:hover,
+.cta:focus-visible {
+  color: #1e1208;
+  border-color: rgba(30, 18, 8, 0.6);
+  outline: none;
+}
+
+.cta:focus-visible {
+  outline: 2px solid #1e1208;
+  outline-offset: 3px;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────────── */
+@media (max-width: 430px) {
+  .cloud[data-plane='near'] {
+    width: 130vmax;
+  }
+
+  .cloud[data-plane='mid'] {
+    width: 110vmax;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .cloud {
+    width: 60vmax;
+  }
+
+  .cloud[data-plane='near'] {
+    width: 80vmax;
+  }
+
+  .title {
+    font-size: clamp(2.5rem, 7svw, 6rem);
+  }
+}
+
+/* ── Reduced-motion ────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    background-color: #d8c9a4 !important;
+  }
+
+  .cloud {
+    opacity: 0.12 !important;
+  }
+
+  .kicker,
+  .title,
+  .subline,
+  .cta {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media (scripting: none) {
+  .stage {
+    background-color: #d8c9a4;
+  }
+
+  .skyBase {
+    opacity: 0.2;
+  }
+
+  .cloud {
+    opacity: 0.12;
+    translate: -50% -50% !important;
+    transform: none !important;
+  }
+
+  .kicker,
+  .title,
+  .subline,
+  .cta {
+    opacity: 1;
+    transform: none;
+  }
+}

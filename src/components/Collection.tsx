@@ -1,14 +1,14 @@
 'use client'
 import Image from 'next/image'
 import { useEffect, useRef } from 'react'
-import { BRAND, COLLECTION_NAME, garments } from '@/data/garments'
+import { BRAND, COLLECTION_NAME, officialGarments } from '@/data/garments'
 import { getGsap } from '@/lib/gsap'
 import { IS_PRESENTATION } from '@/lib/mode'
 import { splitRemaining } from '@/lib/reveal'
 import { useAllReveals } from '@/lib/useReveal'
 import styles from './Collection.module.css'
 
-const WORDS = ['Ninguna', 'Una', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Las nueve']
+const WORDS = ['Ninguna', 'Una', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Las ocho']
 
 /**
  * Introducción a la colección (copy provisional = propuesta editorial, NO texto oficial de marca)
@@ -18,8 +18,8 @@ const WORDS = ['Ninguna', 'Una', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siet
 /** `variant="flow"` (solo el flujo experimental): índice 4×2 en escritorio y arranque más cercano al umbral. Por defecto, la landing V2.5 intacta. */
 export function Collection({ variant = 'default' }: { variant?: 'default' | 'flow' }) {
   const root = useRef<HTMLElement>(null)
-  const reveals = useAllReveals(garments)
-  const count = garments.filter((g) => reveals[g.id].state === 'revealed').length
+  const reveals = useAllReveals(officialGarments)
+  const count = officialGarments.filter((g) => reveals[g.id].state === 'revealed').length
 
   useEffect(() => {
     const el = root.current
@@ -67,7 +67,7 @@ export function Collection({ variant = 'default' }: { variant?: 'default' | 'flo
           </span>
         </span>
         <span className={styles.line} data-line style={{ '--d': 1 } as React.CSSProperties}>
-          <span>Nueve prendas.</span>
+          <span>Ocho prendas.</span>
         </span>
         {IS_PRESENTATION ? (
           <span className={styles.line} data-line style={{ '--d': 2 } as React.CSSProperties}>
@@ -94,7 +94,7 @@ export function Collection({ variant = 'default' }: { variant?: 'default' | 'flo
       </p>
 
       <ol className={styles.index} data-index data-presentation={IS_PRESENTATION || undefined} aria-label="Catálogo de prendas">
-        {garments.map((g, i) => {
+        {officialGarments.map((g, i) => {
           const r = reveals[g.id]
           const { days, hours } = splitRemaining(r.remainingMs)
           const status =

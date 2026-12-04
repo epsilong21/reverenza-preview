@@ -1,7 +1,7 @@
 'use client'
 import Image from 'next/image'
 import { useEffect, useRef, type CSSProperties } from 'react'
-import { garments } from '@/data/garments'
+import { garments, OFFICIAL_TOTAL } from '@/data/garments'
 import styles from './Threshold.module.css'
 
 const BP = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
@@ -40,7 +40,7 @@ export function Threshold() {
       <span className={styles.flip} data-tone-flip />
       <p className={styles.kicker}>
         <span>Colección REVERENZA</span>
-        <span>I — {ROMAN[garments.length - 1]}</span>
+        <span>I — {ROMAN[OFFICIAL_TOTAL - 1]}</span>
       </p>
       <ul className={styles.numerals}>
         {garments.map((g, i) => (

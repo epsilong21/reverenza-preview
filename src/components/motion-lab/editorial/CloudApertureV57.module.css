@@ -1,0 +1,297 @@
+/* ── CloudApertureV57 — nearly static Renaissance sky composition ──────────── */
+/* Nubes en composición pictórica fija + deriva ambiental CSS (6-14 px max)   */
+/* GSAP solo para: calentamiento del fondo + revelación del título             */
+
+.outer {
+  position: relative;
+  height: calc(var(--outer-svh, 200) * 1svh);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  /* Inicial oscuro-cálido; GSAP calienta a #d8c9a4 durante el scroll */
+  background-color: #3d2a14;
+  /* z-index: 2 para solapar sobre EditorialCinema (z-index: 1) durante el overlap */
+  z-index: 2;
+}
+
+/* ── Sky base texture ──────────────────────────────────────────────────────── */
+.skyBase {
+  position: absolute;
+  inset: -10% -10%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.08;
+  background-color: #2a1f14;
+}
+
+/* ── Cloud images — composición estática ──────────────────────────────────── */
+/* Las nubes se posicionan por CSS (data-index), sin GSAP xPercent/yPercent   */
+.cloud {
+  position: absolute;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Far plane — cielo superior, cobertura amplia */
+.cloud[data-index='0'] {
+  left: -15%;
+  top: -12%;
+  width: 68vmax;
+  opacity: 0.26;
+  animation: cloudDrift1 32s ease-in-out infinite;
+  animation-delay: -8s;
+}
+
+.cloud[data-index='1'] {
+  right: -18%;
+  top: -8%;
+  width: 65vmax;
+  opacity: 0.23;
+  animation: cloudDrift2 28s ease-in-out infinite;
+  animation-delay: -18s;
+}
+
+/* Mid plane — masa principal de nubes, centro */
+.cloud[data-index='2'] {
+  left: -12%;
+  top: 18%;
+  width: 80vmax;
+  opacity: 0.58;
+  animation: cloudDrift3 24s ease-in-out infinite;
+  animation-delay: -4s;
+}
+
+.cloud[data-index='3'] {
+  right: -14%;
+  top: 28%;
+  width: 78vmax;
+  opacity: 0.52;
+  animation: cloudDrift4 26s ease-in-out infinite;
+  animation-delay: -14s;
+}
+
+/* Near plane — base atmosférica inferior, presencia sutil */
+.cloud[data-index='4'] {
+  left: -8%;
+  bottom: 2%;
+  width: 90vmax;
+  opacity: 0.22;
+  animation: cloudDrift5 30s ease-in-out infinite;
+  animation-delay: -10s;
+}
+
+.cloud[data-index='5'] {
+  right: -10%;
+  bottom: -2%;
+  width: 86vmax;
+  opacity: 0.19;
+  animation: cloudDrift6 22s ease-in-out infinite;
+  animation-delay: -6s;
+}
+
+/* ── Drift keyframes — deriva ambiental, máx 14 px ───────────────────────── */
+@keyframes cloudDrift1 {
+  0%, 100% { transform: none; }
+  50%      { transform: translate(12px, 8px); }
+}
+
+@keyframes cloudDrift2 {
+  0%, 100% { transform: none; }
+  50%      { transform: translate(-10px, 6px); }
+}
+
+@keyframes cloudDrift3 {
+  0%, 100% { transform: none; }
+  40%      { transform: translate(14px, 9px); }
+  70%      { transform: translate(7px, 4px); }
+}
+
+@keyframes cloudDrift4 {
+  0%, 100% { transform: none; }
+  45%      { transform: translate(-12px, 7px); }
+}
+
+@keyframes cloudDrift5 {
+  0%, 100% { transform: none; }
+  50%      { transform: translate(10px, -7px); }
+}
+
+@keyframes cloudDrift6 {
+  0%, 100% { transform: none; }
+  50%      { transform: translate(-9px, -5px); }
+}
+
+/* ── Bottom edge fade — oculta el corte entre CloudAperture y EditorialCinema */
+/* GSAP lo anima de opacity:0 a opacity:1 junto con el calentamiento del fondo */
+.bottomFade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 55%;
+  background: linear-gradient(to bottom, transparent 0%, rgba(216, 201, 164, 0.6) 50%, #d8c9a4 100%);
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+}
+
+/* ── Warm center glow ──────────────────────────────────────────────────────── */
+.warmGlow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 60%, rgba(220, 190, 140, 0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ── Title layer ───────────────────────────────────────────────────────────── */
+.titleWrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.4rem, 1.2svh, 0.9rem);
+  padding: 0 1.5rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.kicker {
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: clamp(0.55rem, 1.2svw, 0.75rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #3d2e1e;
+  opacity: 0;
+  margin: 0;
+}
+
+.title {
+  font-family: var(--font-display, 'Bodoni Moda', serif);
+  font-size: clamp(3.5rem, 11svw, 10rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 0.9;
+  color: #1e1208;
+  opacity: 0;
+  margin: 0;
+  margin-top: -0.06em;
+}
+
+.subline {
+  font-family: var(--font-body, 'Archivo', sans-serif);
+  font-size: clamp(0.8rem, 1.6svw, 1rem);
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: #3d2e1e;
+  opacity: 0;
+  margin: 0;
+  margin-top: 0.25rem;
+}
+
+.cta {
+  display: inline-block;
+  font-family: var(--font-body, 'Archivo', sans-serif);
+  font-size: clamp(0.7rem, 1.3svw, 0.85rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #3d2e1e;
+  text-decoration: none;
+  opacity: 0;
+  margin-top: 0.5rem;
+  padding: 0.6em 1.2em;
+  border-bottom: 1px solid rgba(61, 46, 30, 0.35);
+  pointer-events: auto;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.cta:hover,
+.cta:focus-visible {
+  color: #1e1208;
+  border-color: rgba(30, 18, 8, 0.6);
+  outline: none;
+}
+
+.cta:focus-visible {
+  outline: 2px solid #1e1208;
+  outline-offset: 3px;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────────── */
+@media (max-width: 430px) {
+  .cloud[data-index='2'],
+  .cloud[data-index='3'] {
+    width: 95vmax;
+  }
+
+  .cloud[data-index='4'],
+  .cloud[data-index='5'] {
+    width: 110vmax;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .cloud[data-index='0'],
+  .cloud[data-index='1'] {
+    width: 50vmax;
+  }
+
+  .cloud[data-index='2'],
+  .cloud[data-index='3'] {
+    width: 65vmax;
+  }
+
+  .title {
+    font-size: clamp(2.5rem, 7svw, 6rem);
+  }
+}
+
+/* ── Reduced-motion ────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    background-color: #d8c9a4 !important;
+  }
+
+  .cloud {
+    animation: none;
+  }
+
+  .bottomFade {
+    opacity: 1 !important;
+  }
+
+  .kicker,
+  .title,
+  .subline,
+  .cta {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media (scripting: none) {
+  .stage {
+    background-color: #d8c9a4;
+  }
+
+  .skyBase {
+    opacity: 0.2;
+  }
+
+  .kicker,
+  .title,
+  .subline,
+  .cta {
+    opacity: 1;
+    transform: none;
+  }
+}

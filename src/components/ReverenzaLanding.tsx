@@ -16,7 +16,7 @@ import { FlowNav } from '@/components/motion-lab/flow/FlowNav'
 import { HeadOfChristEntry } from '@/components/motion-lab/flow/HeadOfChristEntry'
 import { ReverenzaFlow } from '@/components/motion-lab/flow/ReverenzaFlow'
 import { MotionEnter } from '@/components/MotionEnter'
-import { garments } from '@/data/garments'
+import { officialGarments } from '@/data/garments'
 import { IS_PRESENTATION } from '@/lib/mode'
 
 /** Presentación: la agenda de desbloqueos no existe; se añaden Complementos y Créditos. Programado: los enlaces del flujo original. */
@@ -52,7 +52,7 @@ export function ReverenzaLanding() {
       <main>
         <ReverenzaFlow />
         <Collection variant="flow" />
-        {garments.map((g) => (
+        {officialGarments.map((g) => (
           <Fragment key={g.id}>
             <GarmentRoom garment={g} />
             {g.id === 'crucifixion' && <CrucifixionEntry />}

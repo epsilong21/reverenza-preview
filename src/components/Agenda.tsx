@@ -24,7 +24,7 @@ export function Agenda() {
       </h2>
 
       {pending.length === 0 ? (
-        <p className={styles.done}>Las nueve prendas ya están reveladas.</p>
+        <p className={styles.done}>Las ocho prendas ya están reveladas.</p>
       ) : (
         <div className={styles.grid}>
           {next && nr && nr.revealAtMs !== null && (

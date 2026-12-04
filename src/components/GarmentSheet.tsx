@@ -1,7 +1,7 @@
 'use client'
 import Image from 'next/image'
 import { useRef, useState } from 'react'
-import { garments, type Garment } from '@/data/garments'
+import { garments, type Garment, OFFICIAL_TOTAL } from '@/data/garments'
 import styles from './GarmentSheet.module.css'
 
 type Side = 'front' | 'back'
@@ -64,7 +64,7 @@ export function GarmentSheet({ garment }: { garment: Garment }) {
     >
       <p className={styles.kicker} data-enter>
         <span>
-          Prenda {String(index).padStart(2, '0')} / {String(garments.length).padStart(2, '0')}
+          Prenda {String(index).padStart(2, '0')} / {String(OFFICIAL_TOTAL).padStart(2, '0')}
         </span>
         <span>{garment.type}</span>
       </p>
@@ -123,13 +123,10 @@ export function GarmentSheet({ garment }: { garment: Garment }) {
             <div className={styles.specsRow} data-enter style={idx(2)}>
               <div>
                 <dt>Corte</dt>
-                <dd>{garment.fit === 'Mesh' ? 'Mesh femenina' : garment.fit}</dd>
-              </div>
-              <div>
-                <dt>Tela</dt>
                 <dd>
+                  {garment.fit === 'Mesh' ? 'Mesh femenina' : garment.fit}
+                  {' '}
                   <span className={styles.swatch} style={{ background: garment.fabric.color }} aria-hidden="true" />
-                  {garment.fabric.name}
                 </dd>
               </div>
             </div>

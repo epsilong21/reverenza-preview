@@ -1,5 +1,5 @@
 'use client'
-import { garments, type Garment } from '@/data/garments'
+import { garments, type Garment, OFFICIAL_TOTAL } from '@/data/garments'
 import type { ItemReveal } from '@/lib/useReveal'
 import { Countdown } from './Countdown'
 import styles from './GarmentRoom.module.css'
@@ -31,7 +31,7 @@ export function SealedRoom({ garment, reveal }: { garment: Garment; reveal: Item
       <div className={styles.sealedInner}>
         <p className={styles.kicker}>
           <span>
-            Prenda {String(index).padStart(2, '0')} / {String(garments.length).padStart(2, '0')}
+            Prenda {String(index).padStart(2, '0')} / {String(OFFICIAL_TOTAL).padStart(2, '0')}
           </span>
           <span>{soon ? 'Próximamente' : 'Próxima revelación'}</span>
         </p>

@@ -1,0 +1,677 @@
+/* EditorialCinemaV54 — cinematic garment cinema, full-stage absolute layout.
+   8 garments × 200svh + 100svh closing = 1700svh total.
+   JS activates outer[data-active]; without JS .fallback sections are shown. */
+
+/* ═══════════════════════════════════════════════
+   OUTER CONTAINER
+═══════════════════════════════════════════════ */
+.outer {
+  position: relative;
+  height: calc(var(--total-svh, 1700) * 1svh);
+}
+
+/* ═══════════════════════════════════════════════
+   STICKY STAGE
+═══════════════════════════════════════════════ */
+.stage {
+  display: none;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  isolation: isolate;
+  transition: background-color 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.outer[data-active] .stage {
+  display: block;
+}
+.stage > * { position: absolute; }
+
+/* ═══════════════════════════════════════════════
+   BACKGROUND LAYERS
+═══════════════════════════════════════════════ */
+.bg {
+  inset: 0;
+  z-index: 0;
+}
+.bg > * { position: absolute; }
+
+.skyA,
+.skyB {
+  inset: -6%;
+  transition: opacity 1s ease;
+  pointer-events: none;
+}
+.bgImg {
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+
+/* Per-garment accent glow */
+.accentGlow {
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 1s ease;
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 15%, var(--accent-glow, transparent) 0%, transparent 65%),
+    radial-gradient(ellipse 90% 90% at 50% 50%, transparent 45%, rgba(0,0,0,0.38) 100%);
+}
+
+/* Art overlay — the painting that inspired the garment.
+   Positioned on the opposite side from the garment image. */
+.artOverlay {
+  /* Default: art on LEFT side (for right/center layouts where garment is right/center) */
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 55%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 3vw;
+}
+.artOverlay[data-active='true'] { opacity: 1; }
+/* For 'left' layout: art on RIGHT */
+.artOverlay[data-layout='left'] {
+  left: auto;
+  right: 0;
+  justify-content: flex-start;
+  padding-right: 0;
+  padding-left: 3vw;
+}
+/* center layout: art centered-left */
+.artOverlay[data-layout='center'] {
+  width: 50%;
+  justify-content: flex-end;
+  padding-right: 2vw;
+}
+
+.artImg {
+  display: block;
+  /* Full-height: art fills most of the stage */
+  height: min(84svh, 85vh, 900px);
+  width: auto;
+  object-fit: contain;
+  /* Dark backgrounds: screen blend brightens the art */
+  mix-blend-mode: screen;
+  opacity: 0.22;
+  filter: contrast(0.88) saturate(0.65);
+  user-select: none;
+  pointer-events: none;
+}
+/* Light backgrounds: multiply blend integrates the art into the background */
+.artOverlay[data-light-bg='true'] .artImg {
+  mix-blend-mode: multiply;
+  opacity: 0.15;
+}
+
+/* Gradient vignette — cinematic bottom-to-top */
+.shade {
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0,0,0,0.22) 0%,
+    transparent 20%,
+    transparent 55%,
+    rgba(0,0,0,0.5) 100%
+  );
+}
+
+/* Dark scrim at top (nav space) */
+.scrim {
+  inset: 0 0 auto;
+  height: clamp(80px, 14svh, 130px);
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.25) 50%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-live='true'] .skyA .bgImg { animation: drift 44s ease-in-out infinite alternate; }
+  .stage[data-live='true'] .skyB .bgImg { animation: drift 50s ease-in-out infinite alternate-reverse; }
+  .stage[data-live='false'] * { animation-play-state: paused !important; }
+}
+@keyframes drift {
+  from { transform: translate3d(-1.2%, 0, 0) scale(1.03); }
+  to   { transform: translate3d(1.2%, -0.5%, 0) scale(1.03); }
+}
+
+/* ═══════════════════════════════════════════════
+   GARMENT SLOTS — full-stage absolute layout
+═══════════════════════════════════════════════ */
+.garmentArea {
+  inset: 0;
+  z-index: 10;
+}
+
+.garmentSlot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  /* Padding top for nav, bottom for info */
+  padding-top: clamp(60px, 10svh, 90px);
+  padding-bottom: clamp(60px, 8svh, 80px);
+}
+.garmentSlot[data-active='true'] {
+  pointer-events: auto;
+}
+
+/* ── Roman numeral ghost ── */
+.numeral {
+  position: absolute;
+  top: clamp(10px, 3svh, 32px);
+  right: var(--gutter);
+  font: 400 clamp(80px, 14vw, 220px) / 1 var(--font-display);
+  color: var(--fg, var(--bone));
+  opacity: 0.045;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+.garmentSlot[data-layout='left'] .numeral {
+  right: auto;
+  left: var(--gutter);
+}
+.garmentSlot[data-layout='center'] .numeral {
+  right: var(--gutter);
+}
+
+/* ── Garment figure — full-stage, centered ── */
+.garmentFigure {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  /* Default: center; shift right of center for 'center'/'right' layouts */
+  justify-content: center;
+  z-index: 2;
+  /* Slight rightward offset for center/right layouts so art fits left */
+  padding-left: 0;
+  padding-right: 0;
+}
+.garmentSlot[data-layout='right'] .garmentFigure {
+  justify-content: flex-end;
+  padding-right: clamp(32px, 8vw, 100px);
+}
+.garmentSlot[data-layout='left'] .garmentFigure {
+  justify-content: flex-start;
+  padding-left: clamp(32px, 8vw, 100px);
+}
+.garmentSlot[data-layout='center'] .garmentFigure {
+  /* Slight right bias: art sits left */
+  padding-left: clamp(16px, 10vw, 160px);
+}
+
+/* ── Garment image wrapper ── */
+.garmentImgWrap {
+  position: relative;
+  /* BIG protagonist: significantly larger than V53's min(42svh, 65vw, 480px) */
+  width: min(60svh, 50vw, 640px);
+  aspect-ratio: var(--ar, 0.94);
+  flex-shrink: 0;
+  /* Cinematic drop shadow */
+  filter:
+    drop-shadow(0 -2px 2px rgba(255,235,195,0.18))
+    drop-shadow(-10px 28px 36px rgba(0,0,0,0.65))
+    drop-shadow(-3px 8px 10px rgba(0,0,0,0.44));
+  transition: aspect-ratio 0.5s ease;
+}
+
+/* Front / back images */
+.garmentImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  /* Phase transition — CSS-driven via data-phase on the slot */
+  transition: opacity 0.5s ease;
+}
+/* Front visible by default */
+.garmentImg[data-side='front'] { opacity: 1; }
+.garmentImg[data-side='back']  { opacity: 0; }
+/* Back visible when phase='back' */
+.garmentSlot[data-phase='back'] .garmentImg[data-side='front'] { opacity: 0; }
+.garmentSlot[data-phase='back'] .garmentImg[data-side='back']  { opacity: 1; }
+
+/* Floating animation (active garment only) */
+@media (prefers-reduced-motion: no-preference) {
+  .garmentSlot[data-active='true'] .garmentImgWrap {
+    animation: float 5s ease-in-out infinite alternate;
+  }
+}
+@keyframes float {
+  from { transform: translateY(0) rotate(-0.3deg); }
+  to   { transform: translateY(-16px) rotate(0.3deg); }
+}
+
+/* ── Garment info — absolute bottom overlay ── */
+.garmentInfo {
+  position: absolute;
+  bottom: clamp(28px, 5svh, 60px);
+  /* Default: bottom-left (center/right layouts) */
+  left: var(--gutter);
+  right: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4svh, 16px);
+  z-index: 3;
+  max-width: min(42ch, 50vw);
+}
+/* left layout: info at bottom-right */
+.garmentSlot[data-layout='left'] .garmentInfo {
+  left: auto;
+  right: var(--gutter);
+  align-items: flex-end;
+  text-align: right;
+}
+
+/* Top decorative rule */
+.infoRule {
+  display: block;
+  width: 32px;
+  height: 1px;
+  background: var(--fg, var(--bone));
+  opacity: 0.35;
+  flex-shrink: 0;
+}
+
+.garmentMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.garmentSlot[data-layout='left'] .garmentMeta {
+  justify-content: flex-end;
+}
+
+.garmentNum {
+  font: 500 clamp(9px, 0.9vw, 11px) / 1 var(--font-mono);
+  letter-spacing: 0.18em;
+  color: var(--fg, var(--bone));
+  opacity: 0.55;
+}
+.metaDivider {
+  font: 500 10px / 1 var(--font-mono);
+  color: var(--fg, var(--bone));
+  opacity: 0.3;
+}
+.garmentColorEn {
+  font: 500 clamp(9px, 0.9vw, 11px) / 1 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fg, var(--bone));
+  opacity: 0.55;
+}
+
+.garmentName {
+  margin: 0;
+  /* Larger than V53 */
+  font: 400 clamp(32px, 5.5vw, 92px) / 0.9 var(--font-display);
+  letter-spacing: 0.01em;
+  color: var(--fg, var(--bone));
+  text-shadow: 0 2px 28px rgba(0,0,0,0.55);
+  hyphens: none;
+}
+
+.phaseHint {
+  font: 500 clamp(8px, 0.85vw, 10px) / 1 var(--font-mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--fg, var(--bone));
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+/* Show scroll hint only on front phase */
+.garmentSlot[data-phase='front'] .phaseHint { opacity: 0.35; }
+
+.garmentActions {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 24px);
+  flex-wrap: wrap;
+}
+.garmentSlot[data-layout='left'] .garmentActions {
+  justify-content: flex-end;
+}
+
+/* CTA: See details */
+.ctaSeeDetails {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0 0 2px;
+  font: 500 clamp(10px, 1vw, 12px) / 1 var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fg, var(--bone));
+  text-decoration: none;
+  border-bottom: 1px solid rgba(236,230,216,0.4);
+  text-shadow: 0 1px 8px rgba(0,0,0,0.75);
+  transition: border-color 0.25s ease, opacity 0.25s ease;
+  white-space: nowrap;
+}
+.ctaSeeDetails span { font-size: 1.1em; }
+@media (hover: hover) {
+  .ctaSeeDetails:hover { border-bottom-color: var(--fg, var(--bone)); opacity: 0.9; }
+}
+.ctaSeeDetails:focus-visible { outline: 2px solid var(--fg, var(--bone)); outline-offset: 4px; }
+
+/* ═══════════════════════════════════════════════
+   CLOSING SCENE
+═══════════════════════════════════════════════ */
+.closingScene {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  opacity: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.6svh, 22px);
+  padding: clamp(60px, 10svh, 100px) var(--gutter) clamp(60px, 8svh, 100px);
+  text-align: center;
+  transition: opacity 0.8s ease;
+}
+.closingScene[data-active='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.closingKicker {
+  margin: 0;
+  font: 500 clamp(9px, 0.95vw, 12px) / 1 var(--font-mono);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(236,230,216,0.45);
+}
+.closingTitle {
+  margin: 0;
+  font: 400 clamp(52px, 11vw, 190px) / 0.88 var(--font-display);
+  letter-spacing: 0.04em;
+  color: #ece6d8;
+  -webkit-text-stroke: 0.5px rgba(255,245,220,0.2);
+  text-shadow: 0 2px 60px rgba(255,245,220,0.12);
+}
+.closingTagline {
+  margin: 0;
+  font: 400 italic clamp(13px, 1.3vw, 20px) / 1.4 var(--font-display);
+  color: rgba(236,230,216,0.6);
+  max-width: 36ch;
+}
+
+.closingList {
+  list-style: none;
+  margin: clamp(4px, 1svh, 14px) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 20px;
+}
+.closingItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 clamp(8px, 0.85vw, 10px) / 1 var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(236,230,216,0.38);
+}
+.closingItem span:first-child {
+  font: 400 clamp(9px, 0.9vw, 11px) / 1 var(--font-display);
+  color: rgba(236,230,216,0.22);
+}
+
+.closingCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  margin-top: clamp(4px, 1svh, 14px);
+  padding: 2px 0;
+  font: 500 clamp(9px, 0.95vw, 12px) / 1 var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(236,230,216,0.6);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(236,230,216,0.3);
+  transition: color 0.25s ease, border-color 0.25s ease;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .closingCta:hover { color: rgba(236,230,216,0.9); border-bottom-color: rgba(236,230,216,0.6); }
+}
+.closingCta:focus-visible { outline: 2px solid #ece6d8; outline-offset: 4px; }
+
+/* ═══════════════════════════════════════════════
+   PROGRESS INDICATOR
+═══════════════════════════════════════════════ */
+.progress {
+  right: clamp(14px, 2vw, 28px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.progress[data-visible='true'] { opacity: 1; }
+
+.progressDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(236,230,216,0.18);
+  border: 1px solid rgba(236,230,216,0.28);
+  transition: background 0.35s, border-color 0.35s, transform 0.35s;
+}
+.progressDot[data-active='true'] {
+  background: var(--fg, var(--bone));
+  border-color: var(--fg, var(--bone));
+  transform: scale(1.6);
+}
+/* Phase half-dot: 2 dots per garment */
+.progressDot[data-half='true'] {
+  width: 3px;
+  height: 3px;
+  opacity: 0.6;
+}
+
+@media (max-width: 699px) {
+  .progress {
+    right: auto;
+    left: 50%;
+    top: auto;
+    bottom: 2svh;
+    transform: translateX(-50%);
+    flex-direction: row;
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   BACK BUTTON
+═══════════════════════════════════════════════ */
+.backBtn {
+  left: var(--gutter);
+  top: calc(clamp(80px, 14svh, 130px) + 10px);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  font: 500 10px / 1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(236,230,216,0.55);
+  background: none;
+  border: none;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, color 0.3s;
+}
+.backBtn[data-visible='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.backBtn:focus-visible { outline: 2px solid var(--bone); outline-offset: 4px; }
+@media (hover: hover) { .backBtn:hover { color: var(--bone); } }
+
+/* ═══════════════════════════════════════════════
+   MOBILE OVERRIDES  (≤ 699px or portrait)
+═══════════════════════════════════════════════ */
+@media (max-width: 699px), (max-aspect-ratio: 3/4) {
+  /* Garment: centered top portion of stage */
+  .garmentSlot[data-layout='center'],
+  .garmentSlot[data-layout='left'],
+  .garmentSlot[data-layout='right'] {
+    padding-bottom: clamp(44px, 6svh, 70px);
+  }
+
+  .garmentSlot[data-layout='center'] .garmentFigure,
+  .garmentSlot[data-layout='left'] .garmentFigure,
+  .garmentSlot[data-layout='right'] .garmentFigure {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+    /* Offset up slightly to leave room for bottom info */
+    align-items: center;
+    padding-bottom: clamp(100px, 20svh, 160px);
+  }
+
+  .garmentImgWrap {
+    width: min(78vw, 56svh, 420px);
+  }
+
+  /* Info: bottom, centered */
+  .garmentSlot[data-layout='center'] .garmentInfo,
+  .garmentSlot[data-layout='left'] .garmentInfo,
+  .garmentSlot[data-layout='right'] .garmentInfo {
+    left: var(--gutter);
+    right: var(--gutter);
+    align-items: center;
+    text-align: center;
+  }
+
+  .garmentName {
+    font-size: clamp(28px, 9vw, 52px);
+  }
+
+  .numeral {
+    font-size: clamp(64px, 20vw, 110px);
+    top: clamp(50px, 9svh, 80px);
+    right: 50%;
+    transform: translateX(50%);
+    left: auto;
+    opacity: 0.035;
+  }
+  .garmentSlot[data-layout='left'] .numeral {
+    right: 50%;
+    left: auto;
+    transform: translateX(50%);
+  }
+
+  .garmentActions {
+    justify-content: center;
+  }
+
+  /* Art overlay: hidden on small mobile, too distracting */
+  .artOverlay {
+    display: none;
+  }
+
+  /* Closing scene: compact */
+  .closingList {
+    display: none;
+  }
+  .closingTitle {
+    font-size: clamp(44px, 14vw, 100px);
+  }
+}
+
+/* Landscape mobile */
+@media (min-width: 700px) and (max-height: 500px) {
+  .garmentImgWrap { width: min(58svh, 44vw, 380px); }
+  .garmentName { font-size: clamp(22px, 4.5vw, 48px); }
+  .numeral { font-size: clamp(60px, 10vw, 120px); }
+  .artImg { height: min(80svh, 82vh, 580px); }
+}
+
+/* Large desktops: even bigger garment */
+@media (min-width: 1600px) {
+  .garmentImgWrap { width: min(60svh, 46vw, 720px); }
+}
+
+/* ═══════════════════════════════════════════════
+   STATIC FALLBACK (no JS)
+═══════════════════════════════════════════════ */
+.fallback { display: block; }
+.outer[data-active] .fallback { display: none; }
+
+.fallbackGarment {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(16px, 3vw, 48px);
+  padding: 80px var(--gutter);
+  overflow: clip;
+}
+.fallbackImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70svh;
+  object-fit: contain;
+  filter: drop-shadow(0 20px 28px rgba(0,0,0,0.5));
+}
+.fallbackInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fallbackName {
+  display: block;
+  font: 400 clamp(24px, 5vw, 64px) / 1 var(--font-display);
+}
+.fallbackColorEn {
+  display: block;
+  font: 500 10px / 1 var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.fallbackCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0 0 2px;
+  font: 500 10px / 1 var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  opacity: 0.65;
+  margin-top: 8px;
+}
+@media (max-width: 699px) {
+  .fallbackGarment { grid-template-columns: 1fr; }
+}

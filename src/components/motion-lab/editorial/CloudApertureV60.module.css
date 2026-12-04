@@ -1,0 +1,185 @@
+/* ── CloudApertureV60 — composición fresco única ──────────────────────────── */
+/* Una sola imagen pictórica continua (sky-a.webp). Sin nubes recortadas.     */
+/* GSAP: zoom sutil 1.0→1.025 + revelación del título.                        */
+
+.outer {
+  position: relative;
+  height: calc(var(--outer-svh, 200) * 1svh);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background-color: #d8c9a4; /* cálido mientras carga sky-a.webp */
+  z-index: 2;
+}
+
+/* ── Fresco principal — única capa pictórica ─────────────────────────────── */
+.fresco {
+  position: absolute;
+  top: -4%;
+  left: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  object-position: center 20%; /* muestra la porción celestial superior */
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: center center;
+  /* GSAP animará scale 1.0 → 1.025 durante el scroll */
+}
+
+/* ── Velo cálido detrás del título para legibilidad ─────────────────────── */
+/* Gradiente radial centrado; no crea bordes geométricos visibles             */
+.titleVeil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 72% 58% at 50% 55%,
+    rgba(216, 201, 164, 0.30) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ── Bottom fade — oculta el borde inferior del stage ───────────────────── */
+.bottomFade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 55%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(216, 201, 164, 0.65) 55%,
+    #d8c9a4 100%
+  );
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+}
+
+/* ── Title layer ─────────────────────────────────────────────────────────── */
+.titleWrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.4rem, 1.2svh, 0.9rem);
+  padding: 0 1.5rem;
+  text-align: center;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.kicker {
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: clamp(0.55rem, 1.2svw, 0.75rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(30, 18, 8, 0.80);
+  opacity: 0;
+  margin: 0;
+}
+
+.title {
+  font-family: var(--font-display, 'Bodoni Moda', serif);
+  font-size: clamp(3.5rem, 11svw, 10rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 0.9;
+  color: #1e1208;
+  opacity: 0;
+  margin: 0;
+  margin-top: -0.06em;
+}
+
+.subline {
+  font-family: var(--font-body, 'Archivo', sans-serif);
+  font-size: clamp(0.8rem, 1.6svw, 1rem);
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: rgba(30, 18, 8, 0.75);
+  opacity: 0;
+  margin: 0;
+  margin-top: 0.25rem;
+}
+
+.cta {
+  display: inline-block;
+  font-family: var(--font-body, 'Archivo', sans-serif);
+  font-size: clamp(0.7rem, 1.3svw, 0.85rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(30, 18, 8, 0.75);
+  text-decoration: none;
+  opacity: 0;
+  margin-top: 0.5rem;
+  padding: 0.6em 1.2em;
+  border-bottom: 1px solid rgba(30, 18, 8, 0.30);
+  pointer-events: auto;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.cta:hover,
+.cta:focus-visible {
+  color: #1e1208;
+  border-color: rgba(30, 18, 8, 0.55);
+  outline: none;
+}
+
+.cta:focus-visible {
+  outline: 2px solid #1e1208;
+  outline-offset: 3px;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 430px) {
+  /* En móvil retrato la imagen cubre verticalmente; ajuste horizontal */
+  .fresco {
+    object-position: 42% 18%;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .title {
+    font-size: clamp(2.5rem, 7svw, 6rem);
+  }
+}
+
+/* ── Reduced-motion ──────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .fresco {
+    transform: none !important;
+  }
+
+  .bottomFade {
+    opacity: 1 !important;
+  }
+
+  .kicker,
+  .title,
+  .subline,
+  .cta {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media (scripting: none) {
+  .kicker,
+  .title,
+  .subline,
+  .cta {
+    opacity: 1;
+    transform: none;
+  }
+}

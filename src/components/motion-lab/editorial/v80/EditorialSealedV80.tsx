@@ -29,6 +29,9 @@ export function EditorialSealedV80({ slot }: { slot: SealedPayload }) {
   const at = slot.slot in overrides ? overrides[slot.slot] : slot.revealAtMs
   const reveal = resolveReveal(at, now)
   const soon = reveal.state === 'soon'
+  /* Solo la ÚLTIMA pieza cierra la colección. Antes, los dos huecos sellados repetían la misma
+     frase y los dos decían cerrarla: era falso en el 07 y sonaba a plantilla. */
+  const isLast = slot.ordinal === slot.total
 
   useReleaseWatch(slot.order, reveal.state === 'revealed')
 
@@ -98,7 +101,9 @@ export function EditorialSealedV80({ slot }: { slot: SealedPayload }) {
 
             <p className={plate.noteBody}>
               {soon
-                ? 'Esta pieza cierra la colección. Su revelación está por anunciarse.'
+                ? isLast
+                  ? 'Esta pieza cierra la colección. Su revelación está por anunciarse.'
+                  : 'Su revelación está por anunciarse.'
                 : 'Una pieza de la colección está a punto de descubrirse.'}
             </p>
 

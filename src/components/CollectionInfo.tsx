@@ -1,4 +1,4 @@
-import { BRAND, COLLECTION_NAME, garments } from '@/data/garments'
+import { BRAND, COLLECTION_NAME, garments, OFFICIAL_TOTAL } from '@/data/garments'
 import styles from './CollectionInfo.module.css'
 
 const FIT_LABEL: Record<string, string> = { Oversize: 'oversize', Regular: 'regular', Mesh: 'mesh femenina' }
@@ -24,14 +24,14 @@ export function CollectionInfo() {
         {BRAND}
       </h2>
       <p className={styles.lede}>
-        {COLLECTION_NAME} reúne {garments.length} prendas de MANIFESTO: camisetas y una mesh femenina, con estampados que citan obras de arte. Cada ficha
+        {COLLECTION_NAME} reúne {OFFICIAL_TOTAL} prendas de MANIFESTO: camisetas y una mesh femenina, con estampados que citan obras de arte. Cada ficha
         técnica indica su corte, tela, estampado y detalles de confección.
       </p>
 
       <dl className={styles.facts}>
         <div>
           <dt>Prendas</dt>
-          <dd>{garments.length}</dd>
+          <dd>{OFFICIAL_TOTAL}</dd>
         </div>
         <div>
           <dt>Cortes</dt>

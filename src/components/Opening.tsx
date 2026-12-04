@@ -234,7 +234,7 @@ export function Opening({ cta, sealed }: OpeningProps) {
         </div>
         <div className={`${styles.ui} ${styles.uiThree}`} data-ui="2">
           <p className={styles.kicker}>Complementos · MNFSTO ART DEPT</p>
-          <p className={styles.closing}>Cuatro tablas.<br /><em>Nueve prendas.</em></p>
+          <p className={styles.closing}>Cuatro tablas.<br /><em>Ocho prendas.</em></p>
           {cta && <a href={cta.href} className={styles.cta}>{cta.label}</a>}
         </div>
 
@@ -278,7 +278,7 @@ export function Opening({ cta, sealed }: OpeningProps) {
               <Image key={b.id} src={b.src} width={b.w} height={b.h} alt={`Tabla ${b.name} (provisional)`} />
             ))}
           </div>
-          <p className={`${styles.cap} ${styles.fbCap}`}>Cuatro tablas. <span>Nueve prendas.</span></p>
+          <p className={`${styles.cap} ${styles.fbCap}`}>Cuatro tablas. <span>Ocho prendas.</span></p>
           {cta && <a href={cta.href} className={styles.ctaStatic}>{cta.label}</a>}
         </article>
       </div>

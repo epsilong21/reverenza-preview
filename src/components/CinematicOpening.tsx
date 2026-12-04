@@ -2,7 +2,8 @@
 import Image from 'next/image'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { getGsap } from '@/lib/gsap'
-import { garments } from '@/data/garments'
+import { garments, OFFICIAL_TOTAL } from '@/data/garments'
+import { IS_PRESENTATION } from '@/lib/mode'
 import styles from './CinematicOpening.module.css'
 
 const BP = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
@@ -433,12 +434,12 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
                 data-fit={g.fit.toLowerCase()}
                 aria-hidden={!active}
               >
-                {g.imagesPending ? (
+                {g.imagesPending && !IS_PRESENTATION ? (
                   <div className={styles.garmentPending}>
                     <span className={styles.pendingLabel}>{g.name}</span>
                     <span className={styles.pendingNote}>Próximamente</span>
                   </div>
-                ) : (
+                ) : !g.imagesPending ? (
                   <div
                     className={styles.garmentImgWrap}
                     style={{ '--ar': g.views.front.width / g.views.front.height } as CSSProperties}
@@ -453,7 +454,7 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
                       draggable={false}
                     />
                   </div>
-                )}
+                ) : null}
                 {STAMP_ART[g.id] && (
                   <div className={styles.stampDetail} data-stamp={g.id}>
                     <Image
@@ -476,7 +477,7 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
             <span className={styles.garmentNum}>
               {String(garmentIdx + 1).padStart(2, '0')}
             </span>
-            <span className={styles.garmentTotal}>/ {String(garments.length).padStart(2, '0')}</span>
+            <span className={styles.garmentTotal}>/ {String(OFFICIAL_TOTAL).padStart(2, '0')}</span>
             <span className={styles.garmentName}>{activeGarment.name}</span>
             <span className={styles.garmentType}>{activeGarment.type}</span>
           </div>
@@ -490,7 +491,7 @@ export function CinematicOpening({ cta }: CinematicOpeningProps) {
           aria-label="Complementos MNFSTO ART DEPT"
         >
           <p className={styles.boardsKicker}>Complementos · MNFSTO ART DEPT</p>
-          <p className={styles.boardsLine}>Cuatro tablas.<br /><em>Nueve prendas.</em></p>
+          <p className={styles.boardsLine}>Cuatro tablas.<br /><em>Ocho prendas.</em></p>
           <div className={styles.boardsGrid}>
             {BOARDS.map((b, i) => (
               <div key={b.id} className={styles.boardItem} data-board={i}>

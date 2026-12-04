@@ -1,7 +1,7 @@
 'use client'
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
-import { garments, type Callout, type Garment, type PlateSpec } from '@/data/garments'
+import { garments, type Callout, type Garment, type PlateSpec, OFFICIAL_TOTAL } from '@/data/garments'
 import { getGsap } from '@/lib/gsap'
 import type { ItemReveal } from '@/lib/useReveal'
 import { Countdown } from './Countdown'
@@ -203,7 +203,7 @@ export function Plate({ garment, plate, reveal, liveUnlock, onUnlockDone }: Prop
           <p className={styles.kicker} data-fade>
             <span>Lámina {plate.numeral}</span>
             <span>
-              {String(index).padStart(2, '0')} / {String(garments.length).padStart(2, '0')}
+              {String(index).padStart(2, '0')} / {String(OFFICIAL_TOTAL).padStart(2, '0')}
             </span>
             <span>{kicker}</span>
           </p>
@@ -325,15 +325,12 @@ export function Plate({ garment, plate, reveal, liveUnlock, onUnlockDone }: Prop
           <div className={styles.facts} data-fade>
             <dl>
               <div>
-                <dt>Tela y color</dt>
-                <dd>
-                  <span className={styles.swatch} style={{ background: garment.fabric.color }} aria-hidden="true" />
-                  {garment.fabric.name}
-                </dd>
-              </div>
-              <div>
                 <dt>Corte</dt>
-                <dd>{garment.fit}</dd>
+                <dd>
+                  {garment.fit}
+                  {' '}
+                  <span className={styles.swatch} style={{ background: garment.fabric.color }} aria-hidden="true" />
+                </dd>
               </div>
               <div className={styles.wide}>
                 <dt>Estampado {side === 'front' ? 'delantero' : 'posterior'}</dt>

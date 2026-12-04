@@ -19,8 +19,8 @@ const plexMono = IBM_Plex_Mono({
 })
 
 const DESC = IS_PRESENTATION
-  ? 'REVERENZA: nueve prendas de MNFSTO — ART DEPT. Vista previa de la colección completa.'
-  : 'REVERENZA: nueve prendas de MNFSTO — ART DEPT, reveladas una a una.'
+  ? 'REVERENZA: ocho prendas de MNFSTO — ART DEPT. Vista previa de la colección completa.'
+  : 'REVERENZA: ocho prendas de MNFSTO — ART DEPT, reveladas una a una.'
 
 export const metadata: Metadata = {
   title: 'REVERENZA — MNFSTO ART DEPT',

@@ -1,7 +1,7 @@
 'use client'
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
-import { BRAND, COLLECTION_NAME, garments } from '@/data/garments'
+import { BRAND, COLLECTION_NAME, garments, OFFICIAL_TOTAL } from '@/data/garments'
 import { getGsap } from '@/lib/gsap'
 import { useAllReveals } from '@/lib/useReveal'
 import { PlateFrame } from './PlateFrame'
@@ -82,7 +82,7 @@ export function Hero() {
         <div className={styles.meta}>
           <span>{BRAND}</span>
           <span>
-            Colección · {revealedCount} de {garments.length} reveladas
+            Colección · {revealedCount} de {OFFICIAL_TOTAL} reveladas
           </span>
         </div>
 
