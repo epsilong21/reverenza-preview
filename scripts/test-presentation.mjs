@@ -48,7 +48,14 @@ for (const s of srcs) {
 // 5) Archivos que NO deben publicarse.
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]))
 const files = walk(root)
-const forbidden = files.filter((f) => /\.(pdf|psd|ai|map)$/i.test(f) || /assets-src|backup|\.env|\.png$/i.test(f.replace(root, '')))
+// PNG allowed only in cloud-lab (alpha mask textures for cloud animation); all other PNGs are forbidden.
+const forbidden = files.filter((f) => {
+  const rel = f.replace(root, '').replace(/\\/g, '/')
+  if (/\.(pdf|psd|ai|map)$/i.test(f)) return true
+  if (/assets-src|backup|\.env/i.test(rel)) return true
+  if (/\.png$/i.test(rel) && !/^[/\\]cloud-lab[/\\]/i.test(rel)) return true
+  return false
+})
 assert.deepEqual(forbidden, [], `archivos que no deben publicarse: ${forbidden.join(', ')}`)
 
 // 6) Nada interno en el export: inventarios que citan el PDF o rutas locales, y el precio de la ficha (no se publica sin aprobación).
