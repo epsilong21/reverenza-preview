@@ -51,7 +51,7 @@
 .headOrdinal { font-variant-numeric: tabular-nums; opacity: 0.8; }
 .headOrdinal b { font-weight: 500; font-size: 0.8rem; opacity: 1; }
 .headCollection { letter-spacing: var(--track-label); }
-.headType { margin-left: auto; opacity: 0.74; }
+.headType { margin-left: auto; opacity: 0.78; }
 .sealed .headType { color: var(--accent); opacity: 1; letter-spacing: var(--track-label); }
 
 .body { display: grid; gap: clamp(1.7rem, 4.6cqi, 3rem); }
@@ -109,10 +109,10 @@
 }
 .viewsLabel {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   letter-spacing: var(--track-micro);
   text-transform: uppercase;
-  opacity: 0.74;
+  opacity: 0.52;
   padding-bottom: 0.8rem;
   border-bottom: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
 }
@@ -124,23 +124,23 @@
 }
 .view {
   min-height: 44px;
-  padding: 0.85rem 0.3rem 0.8rem;
+  padding: 0.85rem 0.5rem 0.8rem;
   appearance: none;
   background: none;
   border: 0;
   color: var(--fg);
   cursor: pointer;
-  font: 500 0.8rem/1 var(--font-mono);
-  letter-spacing: 0.1em;
+  font: 500 0.84rem/1 var(--font-mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.68;
+  opacity: 0.56;
   transition: opacity 240ms var(--ease-out);
 }
 .view[aria-pressed='true'] { opacity: 1; }
-.view:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.view:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 2px; }
 .view:active { transform: translateY(1px); }
 @media (hover: hover) {
-  .view[aria-pressed='false']:hover { opacity: 0.92; }
+  .view[aria-pressed='false']:hover { opacity: 0.86; }
 }
 /* Trazo que se desplaza entre los dos rótulos. */
 .viewsMark {
@@ -266,7 +266,7 @@
   max-width: 46ch;
   font-size: 0.84rem;
   line-height: var(--lead-body);
-  opacity: 0.74;
+  opacity: 0.78;
 }
 
 /* ── Lámina sellada: misma pauta, solo la silueta ── */

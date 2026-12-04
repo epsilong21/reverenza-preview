@@ -8,15 +8,15 @@ const BP = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 const E  = `${BP}/editions-study`
 const A  = `${BP}/reverenza-art`
 
-const COLOR_EN: Record<string, string> = {
-  'blake-ancient':  'Washed Black',
-  'crucifixion':    'Off White',
-  'head-of-christ': 'Midnight Black',
-  'saint-peter':    'Charcoal',
-  'madonna':        'Slate Blue',
-  'pedreria':       'Cream',
-  'cortes':         'Stone',
-  'mesh-negra':     'Black',
+const COLOR_ES: Record<string, string> = {
+  'blake-ancient':  'Negro lavado',
+  'crucifixion':    'Crudo',
+  'head-of-christ': 'Negro',
+  'saint-peter':    'Negro carbón',
+  'madonna':        'Azul pizarra',
+  'pedreria':       'Crudo',
+  'cortes':         'Taupe',
+  'mesh-negra':     'Negro',
 }
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
@@ -404,7 +404,7 @@ export function ReverenzaSequenceV70({
         <div className={styles.garmentArea} aria-live="polite" aria-atomic="true">
           {MAIN.map((g, i) => {
             const roman   = g.presentation.plate?.numeral ?? ROMAN[i]
-            const colorEn = COLOR_EN[g.id] ?? ''
+            const colorEs = COLOR_ES[g.id] ?? ''
             const cardAr  = (g.views.front.width / g.views.front.height).toFixed(3)
 
             return (
@@ -432,7 +432,7 @@ export function ReverenzaSequenceV70({
                           src={g.views.front.src}
                           width={g.views.front.width}
                           height={g.views.front.height}
-                          alt={`${g.name} — front`}
+                          alt={`${g.name} — frente`}
                           className={styles.garmentImg}
                           priority={i === 0}
                           draggable={false}
@@ -444,7 +444,7 @@ export function ReverenzaSequenceV70({
                           src={g.views.back.src}
                           width={g.views.back.width}
                           height={g.views.back.height}
-                          alt={`${g.name} — back`}
+                          alt={`${g.name} — espalda`}
                           className={styles.garmentImg}
                           draggable={false}
                           sizes="(max-width: 699px) 80vw, (max-width: 1440px) 50vw, 44vw"
@@ -459,20 +459,20 @@ export function ReverenzaSequenceV70({
                   <div className={styles.garmentMeta}>
                     <span className={styles.garmentNum}>{String(i + 1).padStart(2, '0')}</span>
                     <span className={styles.metaDivider} aria-hidden="true">—</span>
-                    <span className={styles.garmentColorEn}>{colorEn}</span>
+                    <span className={styles.garmentColorEn}>{colorEs}</span>
                   </div>
                   <h2 className={styles.garmentName}>{g.name}</h2>
-                  <p className={styles.phaseHint}     aria-hidden="true">Scroll to reveal back</p>
-                  <p className={styles.phaseHintBack}  aria-hidden="true">Back view</p>
-                  <span className="sr-only">{g.name}, {colorEn}</span>
+                  <p className={styles.phaseHint}     aria-hidden="true">Desliza para ver espalda</p>
+                  <p className={styles.phaseHintBack}  aria-hidden="true">Vista posterior</p>
+                  <span className="sr-only">{g.name}, {colorEs}</span>
                   <div className={styles.garmentActions}>
                     <a
                       href={`#prenda-${g.id}`}
                       className={styles.ctaSeeDetails}
                       tabIndex={mounted && activeGarmentIdx === i ? 0 : -1}
-                      aria-label={`See details for ${g.name}`}
+                      aria-label={`Ver ficha de ${g.name}`}
                     >
-                      See details <span aria-hidden="true">→</span>
+                      Ver ficha <span aria-hidden="true">→</span>
                     </a>
                   </div>
                 </div>
@@ -487,10 +487,10 @@ export function ReverenzaSequenceV70({
           </p>
           <h1 ref={titleRef} className={styles.title}>REVERENZA</h1>
           <p ref={sublineRef} className={styles.subline}>
-            <em>Eight garments. A reverence to sacred painting.</em>
+            <em>Ocho prendas. Una reverencia a la pintura sagrada.</em>
           </p>
           <a ref={ctaRef} href={collectionAnchor} className={styles.cta} tabIndex={isOpening ? 0 : -1}>
-            Discover the collection <span aria-hidden="true">↓</span>
+            Descubrir la colección <span aria-hidden="true">↓</span>
           </a>
         </div>
 
@@ -503,9 +503,9 @@ export function ReverenzaSequenceV70({
           <p className={styles.closingKicker}>MNFSTO — ART DEPT · MMXXVI</p>
           <h2 className={styles.closingTitle}>REVERENZA</h2>
           <p className={styles.closingTagline}>
-            <em>Eight garments. A reverence to sacred painting.</em>
+            <em>Ocho prendas. Una reverencia a la pintura sagrada.</em>
           </p>
-          <ul className={styles.closingList} aria-label="Garments in this collection">
+          <ul className={styles.closingList} aria-label="Prendas de la colección">
             {MAIN.map((g, i) => (
               <li key={g.id} className={styles.closingItem}>
                 <span aria-hidden="true">{ROMAN[i]}</span>
@@ -518,7 +518,7 @@ export function ReverenzaSequenceV70({
             className={styles.closingCta}
             tabIndex={isClosing ? 0 : -1}
           >
-            See the full collection <span aria-hidden="true">↓</span>
+            Ver la colección completa <span aria-hidden="true">↓</span>
           </a>
         </div>
 
@@ -536,7 +536,7 @@ export function ReverenzaSequenceV70({
           className={styles.backBtn}
           data-visible={activeGarmentIdx > 0 || isClosing}
           onClick={scrollToTop}
-          aria-label="Back to top"
+          aria-label="Volver al inicio"
         >
           <span aria-hidden="true">↑</span>
         </button>
@@ -558,13 +558,13 @@ export function ReverenzaSequenceV70({
             />
             <div className={styles.fallbackInfo}>
               <span className={styles.fallbackName} style={{ color: g.theme.fg }}>{g.name}</span>
-              <span className={styles.fallbackColorEn}>{COLOR_EN[g.id]}</span>
+              <span className={styles.fallbackColorEn}>{COLOR_ES[g.id]}</span>
               <a
                 href={`#prenda-${g.id}`}
                 className={styles.fallbackCta}
                 style={{ color: g.theme.fg }}
               >
-                See details →
+                Ver ficha →
               </a>
             </div>
           </div>

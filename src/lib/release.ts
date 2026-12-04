@@ -46,15 +46,15 @@ export { SEALED_CHAPTER, SEALED_THEME } from './releaseShapes'
 
 const BP = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 
-const COLOR_EN: Record<string, string> = {
-  'blake-ancient': 'Washed Black',
-  crucifixion: 'Off White',
-  'head-of-christ': 'Midnight Black',
-  'saint-peter': 'Charcoal',
-  madonna: 'Slate Blue',
-  pedreria: 'Cream',
-  cortes: 'Stone',
-  'mesh-negra': 'Black',
+const COLOR_ES: Record<string, string> = {
+  'blake-ancient': 'Negro lavado',
+  crucifixion: 'Crudo',
+  'head-of-christ': 'Negro',
+  'saint-peter': 'Negro carbón',
+  madonna: 'Azul pizarra',
+  pedreria: 'Crudo',
+  cortes: 'Taupe',
+  'mesh-negra': 'Negro',
 }
 
 const ART_SRC: Record<string, PublicImage> = {
@@ -115,7 +115,7 @@ export function cinemaUnits(now: number, mode: ReverenzaMode): CinemaUnit[] {
       ordinal: ordinalOf(g.order),
       numeral,
       name: g.name,
-      colorEn: COLOR_EN[g.id] ?? '',
+      color: COLOR_ES[g.id] ?? '',
       layout: g.presentation.layout,
       theme: g.theme,
       chapter: CHAPTERS[g.id] ?? SEALED_CHAPTER,

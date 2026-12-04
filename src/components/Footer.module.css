@@ -9,10 +9,18 @@
   margin: 0; text-align: center;
   font-family: var(--font-display); font-weight: 500; font-size: 14.6cqi; line-height: 0.84; letter-spacing: 0.005em;
 }
+.tagline {
+  margin: clamp(1.4rem, 3.6svh, 2.4rem) 0 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2.4cqi, 1.6rem);
+  line-height: 1.2;
+  color: color-mix(in srgb, var(--bone) 56%, transparent);
+}
 .row {
-  margin-top: clamp(2rem, 6svh, 4rem); padding-top: 1rem; border-top: 1px solid rgb(236 230 216 / 0.3);
+  margin-top: clamp(2.4rem, 7svh, 4.8rem); padding-top: 1rem; border-top: 1px solid rgb(236 230 216 / 0.3);
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem;
-  font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
+  font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase;
 }
 .row p { margin: 0; }
 .links { list-style: none; margin: 0; padding: 0; display: flex; gap: 1rem; }

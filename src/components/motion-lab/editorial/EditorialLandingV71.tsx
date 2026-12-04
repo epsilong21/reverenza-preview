@@ -7,8 +7,8 @@ import { COLLECTION } from './editorialSystem'
 import { ReverenzaSequenceV70 } from './ReverenzaSequenceV70'
 
 const NAV_LINKS = [
-  { href: '#coleccion-fichas', label: 'Collection' },
-  { href: '#prenda-blake-ancient', label: 'Garments' },
+  { href: '#coleccion-fichas', label: 'Colección' },
+  { href: '#prenda-blake-ancient', label: 'Prendas' },
 ] as const
 
 /**

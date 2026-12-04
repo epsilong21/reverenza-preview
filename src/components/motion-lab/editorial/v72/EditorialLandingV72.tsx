@@ -48,14 +48,14 @@ export function EditorialLandingV72() {
   const paper = first.released ? first.theme.bg : SEALED_THEME.bg
   // El ancla de la primera prenda depende de si está publicada (id real) o sellada (ordinal opaco).
   const navLinks = [
-    { href: '#coleccion-fichas', label: 'Collection' },
-    { href: first.released ? `#prenda-${first.id}` : `#prenda-${first.ordinal}`, label: 'Garments' },
+    { href: '#coleccion-fichas', label: 'Colección' },
+    { href: first.released ? `#prenda-${first.id}` : `#prenda-${first.ordinal}`, label: 'Prendas' },
   ]
 
   return (
     <>
       <a className="skip-link" href="#coleccion-fichas">
-        Skip to collection
+        Saltar a la colección
       </a>
       <FlowNav links={navLinks} />
       <main>

@@ -18,14 +18,14 @@ const nowIso = process.argv[3] ?? new Date().toISOString()
 
 /** Datos de escena que viven en `src/lib/release.ts`, no en la ficha. */
 const EXTRA = {
-  cortes: ['Stone', 'rgba(190,170,140,0.20)'],
+  cortes: ['Taupe', 'rgba(190,170,140,0.20)'],
   'mesh-negra': ['rgba(170,185,200,0.18)'],
-  'saint-peter': ['Charcoal', 'rgba(170,155,110,0.22)'],
-  madonna: ['Slate Blue', 'rgba(90,140,190,0.20)'],
-  pedreria: ['Cream', 'rgba(230,210,160,0.25)'],
-  'head-of-christ': ['Midnight Black', 'rgba(210,130,50,0.28)'],
-  crucifixion: ['Off White', 'rgba(190,70,30,0.26)'],
-  'blake-ancient': ['Washed Black', 'rgba(220,170,60,0.32)'],
+  'saint-peter': ['Negro carbón', 'rgba(170,155,110,0.22)'],
+  madonna: ['Azul pizarra', 'rgba(90,140,190,0.20)'],
+  pedreria: ['rgba(230,210,160,0.25)'],
+  'head-of-christ': ['rgba(210,130,50,0.28)'],
+  crucifixion: ['rgba(190,70,30,0.26)'],
+  'blake-ancient': ['Negro lavado', 'rgba(220,170,60,0.32)'],
 }
 
 /**
@@ -92,9 +92,11 @@ if (!fs.existsSync(manifestPath)) {
 }
 
 /* 4. Las ocho unidades siguen ahí. */
-const page = files.find((f) => /reverenza-v72[\\/]index\.html$/.test(f) || /reverenza-v72\.html$/.test(f))
+const ROUTE = process.env.RELEASE_ROUTE ?? 'reverenza-v73'
+const pageRe = new RegExp(`${ROUTE}([\\\\/]index)?\\.html$`)
+const page = files.find((f) => pageRe.test(f))
 if (!page) {
-  failures.push('no se encontró la página de lanzamiento (reverenza-v72)')
+  failures.push(`no se encontró la página de lanzamiento (${ROUTE})`)
 } else {
   const html = fs.readFileSync(page, 'utf8')
   // Solo las secciones; `prenda-07-title` es el rótulo al que apunta `aria-labelledby`.

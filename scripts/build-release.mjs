@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const APP = path.join(ROOT, 'src/app')
 const STASH = path.join(ROOT, '.release-stash')
-const ROUTE = 'reverenza-v72'
+const ROUTE = process.env.RELEASE_ROUTE ?? 'reverenza-v73'
 
 const base = process.argv[2] ?? ''
 const now = process.env.REVERENZA_NOW ?? new Date().toISOString()

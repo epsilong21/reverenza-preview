@@ -41,7 +41,7 @@ export interface ReleasedCinema {
   ordinal: string
   numeral: string
   name: string
-  colorEn: string
+  color: string
   layout: string
   theme: { bg: string; fg: string; accent: string }
   chapter: Chapter

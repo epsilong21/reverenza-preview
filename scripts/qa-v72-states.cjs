@@ -18,7 +18,8 @@ const ROOT = path.join(__dirname, '..')
 const QA = path.join(ROOT, '.qa-release')
 const LIVE = path.join(QA, 'live')
 const PORT = 4102
-const URL_ = `http://localhost:${PORT}/motion-lab/reverenza-v72`
+const ROUTE = process.env.RELEASE_ROUTE ?? 'reverenza-v73'
+const URL_ = `http://localhost:${PORT}/motion-lab/${ROUTE}`
 
 const T_ANTES = '2026-11-24T18:00:00Z'
 const RESERVED = {

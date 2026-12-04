@@ -401,7 +401,7 @@ export function ReverenzaSequenceV72({
                           src={u.views.front.src}
                           width={u.views.front.width}
                           height={u.views.front.height}
-                          alt={`${u.name} — front`}
+                          alt={`${u.name} — frente`}
                           className={styles.garmentImg}
                           priority={i === 0}
                           draggable={false}
@@ -413,7 +413,7 @@ export function ReverenzaSequenceV72({
                           src={u.views.back.src}
                           width={u.views.back.width}
                           height={u.views.back.height}
-                          alt={`${u.name} — back`}
+                          alt={`${u.name} — espalda`}
                           className={styles.garmentImg}
                           draggable={false}
                           sizes="(max-width: 699px) 80vw, (max-width: 1440px) 50vw, 44vw"
@@ -441,23 +441,23 @@ export function ReverenzaSequenceV72({
                   {u.released && (
                     <>
                       <span className={styles.metaDivider} aria-hidden="true">—</span>
-                      <span className={styles.garmentColorEn}>{u.colorEn}</span>
+                      <span className={styles.garmentColorEn}>{u.color}</span>
                     </>
                   )}
                 </div>
                 {u.released ? (
                   <>
                     <h2 className={styles.garmentName}>{u.name}</h2>
-                    <p className={styles.phaseHint} aria-hidden="true">Scroll to reveal back</p>
-                    <p className={styles.phaseHintBack} aria-hidden="true">Back view</p>
-                    <span className="sr-only">{u.name}, {u.colorEn}</span>
+                    <p className={styles.phaseHint} aria-hidden="true">Desliza para ver espalda</p>
+                    <p className={styles.phaseHintBack} aria-hidden="true">Vista posterior</p>
+                    <span className="sr-only">{u.name}, {u.color}</span>
                   </>
                 ) : (
                   <>
                     <h2 className={`${styles.garmentName} ${sealed.name}`} aria-hidden="true">
                       <span className={sealed.redacted} />
                     </h2>
-                    <span className="sr-only">{`Garment ${u.ordinal}, not yet revealed`}</span>
+                    <span className="sr-only">{`Prenda ${u.ordinal}, aún sin revelar`}</span>
                   </>
                 )}
                 <div className={styles.garmentActions}>
@@ -465,9 +465,9 @@ export function ReverenzaSequenceV72({
                     href={anchorOf(u)}
                     className={styles.ctaSeeDetails}
                     tabIndex={mounted && activeGarmentIdx === i ? 0 : -1}
-                    aria-label={u.released ? `See details for ${u.name}` : `See garment ${u.ordinal}`}
+                    aria-label={u.released ? `Ver ficha de ${u.name}` : `Ver prenda ${u.ordinal}`}
                   >
-                    See details <span aria-hidden="true">→</span>
+                    Ver ficha <span aria-hidden="true">→</span>
                   </a>
                 </div>
               </div>
@@ -481,10 +481,10 @@ export function ReverenzaSequenceV72({
           </p>
           <h1 ref={titleRef} className={styles.title}>REVERENZA</h1>
           <p ref={sublineRef} className={styles.subline}>
-            <em>Eight garments. A reverence to sacred painting.</em>
+            <em>Ocho prendas. Una reverencia a la pintura sagrada.</em>
           </p>
           <a ref={ctaRef} href={collectionAnchor} className={styles.cta} tabIndex={isOpening ? 0 : -1}>
-            Discover the collection <span aria-hidden="true">↓</span>
+            Descubrir la colección <span aria-hidden="true">↓</span>
           </a>
         </div>
 
@@ -497,9 +497,9 @@ export function ReverenzaSequenceV72({
           <p className={styles.closingKicker}>MNFSTO — ART DEPT · MMXXVI</p>
           <h2 className={styles.closingTitle}>REVERENZA</h2>
           <p className={styles.closingTagline}>
-            <em>Eight garments. A reverence to sacred painting.</em>
+            <em>Ocho prendas. Una reverencia a la pintura sagrada.</em>
           </p>
-          <ul className={styles.closingList} aria-label="Garments in this collection">
+          <ul className={styles.closingList} aria-label="Prendas de la colección">
             {units.map((u) => (
               <li key={keyOf(u)} className={styles.closingItem} data-sealed={u.released ? undefined : 'true'}>
                 <span aria-hidden="true">{u.numeral}</span>
@@ -508,7 +508,7 @@ export function ReverenzaSequenceV72({
             ))}
           </ul>
           <a href={collectionAnchor} className={styles.closingCta} tabIndex={isClosing ? 0 : -1}>
-            See the full collection <span aria-hidden="true">↓</span>
+            Ver la colección completa <span aria-hidden="true">↓</span>
           </a>
         </div>
 
@@ -522,7 +522,7 @@ export function ReverenzaSequenceV72({
           className={styles.backBtn}
           data-visible={activeGarmentIdx > 0 || isClosing}
           onClick={scrollToTop}
-          aria-label="Back to top"
+          aria-label="Volver al inicio"
         >
           <span aria-hidden="true">↑</span>
         </button>
@@ -554,9 +554,9 @@ export function ReverenzaSequenceV72({
                 <span className={styles.fallbackName} style={{ color: th.fg }}>
                   {u.released ? u.name : u.teaser}
                 </span>
-                <span className={styles.fallbackColorEn}>{u.released ? u.colorEn : ''}</span>
+                <span className={styles.fallbackColorEn}>{u.released ? u.color : ''}</span>
                 <a href={anchorOf(u)} className={styles.fallbackCta} style={{ color: th.fg }}>
-                  See details →
+                  Ver ficha →
                 </a>
               </div>
             </div>

@@ -2,13 +2,13 @@
 // Capturas: hueco sellado en el cine, lámina sellada y una lámina publicada (comparación con V7.1).
 const { chromium } = require('playwright')
 const path = require('path')
-const OUT = path.join(__dirname, '..', 'docs', 'qa-v72')
+const OUT = path.join(__dirname, '..', 'docs', 'qa-v73')
 
 ;(async () => {
   const b = await chromium.launch({ channel: 'chrome' })
   for (const [W, H, tag] of [[1440, 900, 'd1440'], [390, 844, 'm390']]) {
     const p = await b.newPage({ viewport: { width: W, height: H }, isMobile: W < 500, hasTouch: W < 500 })
-    await p.goto('http://localhost:4103/motion-lab/reverenza-v72', { waitUntil: 'networkidle' })
+    await p.goto(`http://localhost:4103/motion-lab/${process.env.RELEASE_ROUTE ?? 'reverenza-v73'}`, { waitUntil: 'networkidle' })
     await p.waitForTimeout(1500)
 
     const geo = await p.evaluate(() => {
