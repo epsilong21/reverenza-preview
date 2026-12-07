@@ -1,0 +1,4 @@
+Isabella
+Created by John Stracke with PfaEdit 1.0 (http://pfaedit.sf.net).
+Released under the GNU Lesser General Public License (LGPL).
+Full license text: http://www.thibault.org/fonts/isabella/
